@@ -1,0 +1,2 @@
+[functions.nearby-events]
+verify_jwt = false
