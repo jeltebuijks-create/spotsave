@@ -14,13 +14,13 @@
     en:{
       'nav.home':'Home','nav.map':'Map','nav.saved':'Saved','nav.discover':'Discover','nav.friends':'Friends','nav.profile':'Profile','nav.settings':'Settings',
       'home.eyebrow':'YOUR LITTLE CORNER OF THE WORLD','home.title':'Places are better when they’re remembered.','home.description':'Your saved moments and nearby inspiration, together in one place.','home.save':'Save location',
-      'settings.localNote':'Your places stay on this device.','settings.eyebrow':'YOUR APP, YOUR WAY','settings.title':'App settings','settings.language':'Language','settings.languageHint':'Choose the language used in SpotSave.','settings.privacy':'Privacy','settings.privacyHint':'Places and photos are stored in this browser.','settings.manage':'Manage',
+      'settings.localNote':'Your places stay on this device.','settings.eyebrow':'YOUR APP, YOUR WAY','settings.title':'App settings','settings.language':'Language','settings.languageHint':'Choose the language used in SpotSave.','settings.style':'App style','settings.styleHint':'Choose a premium accent for SpotSave.','settings.visibility':'Account visibility','settings.visibilityPrivate':'Only accepted friends can find and view your account.','settings.visibilityPublic':'Anyone can find your account; sharing remains with friends.','settings.visibilityPrivateOption':'Private','settings.visibilityPublicOption':'Public','settings.privacy':'Privacy','settings.privacyHint':'Places and photos are stored in this browser.','settings.manage':'Manage',
       'settings.radius':'Nearby search radius','settings.radiusHint':'How far SpotSave looks for places and events.','settings.autoRefresh':'Refresh as I move','settings.autoRefreshHint':'Update nearby places when your live location moves.','settings.followMap':'Keep map centered on me','settings.followMapHint':'Follow your location until you move the map yourself.','settings.clearNearby':'Clear nearby cache','settings.clearNearbyHint':'Fetch fresh map and event results next time.',
       'location.off':'Live location is off','location.on':'Live location is on · updates while SpotSave is open','location.waiting':'Waiting for location permission…','location.turnOn':'Turn on live location','location.turnOff':'Turn off live location','location.label':'Live location',
       'map.findActivities':'Find things to do','map.recenter':'Center on me','map.reset':'Show nearby places ↗','map.saved':'Saved','map.selected':'Selected','map.nearby':'Nearby things to do','map.nearbyHint':'Finding nearby places…','map.explore':'Explore the map','map.placeSelected':'Place selected','map.saveTitle':'Save where you are','map.saveHint':'We’ll find your location when you tap save.',
       'discover.eyebrow':'REAL PLACES AROUND YOU','discover.title':'Something good is nearby.','discover.description':'Nearby places come from OpenStreetMap. Upcoming Ticketmaster events appear below when configured.','discover.within':'Within','discover.everything':'Everything','discover.sports':'Sports & play','discover.food':'Food & drink','discover.nature':'Nature & water','discover.culture':'Culture','discover.nightlife':'Going out','discover.shopping':'Shops','events.title':'Upcoming events nearby','events.description':'Ticketmaster listings, dates and ticket links.','events.show':'Show events','events.hide':'Hide events',
-      'friends.title':'Your people, one good plan away.','friends.limitation':'Keep a local list of friends and share invitations from this device. Online posts and messages aren’t available yet.','friends.eyebrow':'YOUR INVITES','friends.people':'People to explore with','friends.local':'Saved on this device','friends.add':'Add person','friends.empty':'Add someone, then share an invite or a place with them.','friends.invite':'Invite','friends.sharePlace':'Share latest place','friends.message':'Message link','friends.remove':'Remove',
-      'profile.places':'Saved places','profile.outings':'Outings','profile.private':'Private','profile.onDevice':'Stored on this device','profile.eyebrow':'YOUR SPOTSAVE ACCOUNT','profile.edit':'Edit profile','profile.account':'ACCOUNT','profile.saveAccount':'Save account profile','profile.collectionEyebrow':'YOUR PLACES','profile.outingsEyebrow':'PLANS','profile.newOuting':'New outing','profile.emptyPlaces':'Your saved places will appear here.','profile.emptyOutings':'Your outing plans will appear here.','profile.deleteData':'Delete local places',
+      'friends.title':'Your people, one good plan away.','friends.limitation':'Find real SpotSave friends, share places and plan together.','friends.eyebrow':'YOUR INVITES','friends.people':'People to explore with','friends.local':'Saved on this device','friends.add':'Add person','friends.empty':'Search for a username to add your first friend.','friends.invite':'Invite','friends.sharePlace':'Share latest place','friends.message':'Message','friends.remove':'Remove',
+      'profile.places':'Saved places','profile.viewPlaces':'View all saved places','profile.outings':'Outings','profile.private':'Private','profile.onDevice':'Stored on this device','profile.eyebrow':'YOUR SPOTSAVE ACCOUNT','profile.edit':'Edit profile','profile.account':'ACCOUNT','profile.saveAccount':'Save account profile','profile.collectionEyebrow':'YOUR PLACES','profile.outingsEyebrow':'PLANS','profile.newOuting':'New outing','profile.emptyPlaces':'Your saved places will appear here.','profile.emptyOutings':'Your outing plans will appear here.','profile.deleteData':'Delete local places',
       'auth.eyebrow':'YOUR PLACES, YOUR PEOPLE','auth.title':'A good place to start.','auth.intro':'Sign in to pick up where you left off, or make an account to start saving places.','auth.loginTab':'Sign in','auth.signupTab':'Create account','auth.loginTitle':'Welcome back','auth.loginIntro':'Sign in to your SpotSave account.','auth.signupTitle':'Make yourself at home','auth.signupIntro':'Create an account to save places and explore with friends.','auth.google':'Continue with Google','auth.orEmail':'or continue with email','auth.email':'Email address','auth.password':'Password','auth.forgot':'Forgot password?','auth.passwordHint':'Use at least 8 characters.','auth.loginSubmit':'Sign in','auth.signupSubmit':'Create account','auth.newHere':'New to SpotSave?','auth.haveAccount':'Already have an account?','auth.createAccount':'Create an account','auth.signIn':'Sign in','auth.cardTitle':'A spot worth saving','auth.cardHint':'Your next memory starts nearby.','auth.pointPlaces':'Your places, always close','auth.pointFriends':'Find new places with friends','auth.resetTitle':'Reset your password','auth.resetIntro':'We’ll send a secure password reset link to your email.','auth.backToLogin':'Back to sign in','auth.sendReset':'Send reset link','auth.recoveryEyebrow':'SECURE ACCOUNT RECOVERY','auth.recoveryTitle':'Choose a new password.','auth.recoveryIntro':'Use a password you haven’t used on SpotSave before.','auth.newPassword':'New password','auth.updatePassword':'Update password','auth.resetSent':'If an account exists for that email, a password reset link is on its way.','auth.signupSent':'Check your email to confirm your new account.','auth.signinError':'Could not sign in:','auth.signupError':'Could not create your account:','auth.googleError':'Could not continue with Google:','auth.resetError':'Could not send a reset link:','auth.passwordError':'Could not update your password:','auth.finishEyebrow':'MAKE IT YOURS','auth.finishTitle':'Set up your profile.','auth.finishIntro':'Choose the name friends will see and a unique username.','auth.displayName':'Display name','auth.username':'Username','auth.usernameHint':'3–24 lowercase letters, numbers or underscores.','auth.finish':'Finish account setup','auth.signOut':'Sign out','auth.setupEyebrow':'ONE QUICK SETUP STEP','auth.setupTitle':'Connect your account service.','auth.setupIntro':'SpotSave requires an account to continue. Add your Supabase project URL and public anon key to supabase-config.js, then apply the provided schema.','auth.setupLink':'Open setup guide','auth.loadingEyebrow':'SECURELY CONNECTING','auth.loadingTitle':'Getting your account ready…','auth.loadingIntro':'This may take a moment.',
       'camera.placeName':'Place name','camera.category':'Category','camera.note':'Add a note',
       'category.food':'Food & drink','category.nature':'Nature','category.culture':'Culture','category.stay':'Stay','category.shopping':'Shopping','category.other':'Other'
@@ -28,13 +28,13 @@
     nl:{
       'nav.home':'Home','nav.map':'Kaart','nav.saved':'Bewaard','nav.discover':'Ontdekken','nav.friends':'Vrienden','nav.profile':'Profiel','nav.settings':'Instellingen',
       'home.eyebrow':'JOUW EIGEN PLEKJE OP DE WERELD','home.title':'Mooie plekken zijn er om te bewaren.','home.description':'Je herinneringen en leuke plekken in de buurt, samen op één plek.','home.save':'Locatie opslaan',
-      'settings.localNote':'Je plekken blijven op dit apparaat.','settings.eyebrow':'JOUW APP, JOUW KEUZE','settings.title':'App-instellingen','settings.language':'Taal','settings.languageHint':'Kies de taal van SpotSave.','settings.privacy':'Privacy','settings.privacyHint':'Plekken en foto’s worden in deze browser bewaard.','settings.manage':'Beheren',
+      'settings.localNote':'Je plekken blijven op dit apparaat.','settings.eyebrow':'JOUW APP, JOUW KEUZE','settings.title':'App-instellingen','settings.language':'Taal','settings.languageHint':'Kies de taal van SpotSave.','settings.style':'Appstijl','settings.styleHint':'Kies een luxe accentkleur voor SpotSave.','settings.visibility':'Zichtbaarheid account','settings.visibilityPrivate':'Alleen geaccepteerde vrienden kunnen je account vinden en bekijken.','settings.visibilityPublic':'Iedereen kan je account vinden; delen blijft voor vrienden.','settings.visibilityPrivateOption':'Privé','settings.visibilityPublicOption':'Openbaar','settings.privacy':'Privacy','settings.privacyHint':'Plekken en foto’s worden in deze browser bewaard.','settings.manage':'Beheren',
       'settings.radius':'Zoekafstand in de buurt','settings.radiusHint':'Hoe ver SpotSave zoekt naar plekken en evenementen.','settings.autoRefresh':'Verversen als ik beweeg','settings.autoRefreshHint':'Werk plekken in de buurt bij als je live locatie verandert.','settings.followMap':'Kaart bij mijn locatie houden','settings.followMapHint':'Volg je locatie totdat je de kaart zelf verplaatst.','settings.clearNearby':'Buurtcache wissen','settings.clearNearbyHint':'Haal de volgende keer nieuwe kaart- en evenementresultaten op.',
       'location.off':'Live locatie staat uit','location.on':'Live locatie staat aan · bijgewerkt zolang SpotSave open is','location.waiting':'Wachten op locatietoestemming…','location.turnOn':'Live locatie aanzetten','location.turnOff':'Live locatie uitzetten','location.label':'Live locatie',
       'map.findActivities':'Zoek leuke dingen','map.recenter':'Mijn locatie','map.reset':'Toon plekken in de buurt ↗','map.saved':'Bewaard','map.selected':'Geselecteerd','map.nearby':'Leuke dingen in de buurt','map.nearbyHint':'Leuke plekken in de buurt zoeken…','map.explore':'Ontdek de kaart','map.placeSelected':'Plek geselecteerd','map.saveTitle':'Locatie opslaan','map.saveHint':'We zoeken je locatie als je op opslaan tikt.',
       'discover.eyebrow':'ECHTE PLEKKEN OM JE HEEN','discover.title':'Er is iets leuks in de buurt.','discover.description':'Plekken komen van OpenStreetMap. Hieronder staan Ticketmaster-evenementen als die zijn ingesteld.','discover.within':'Binnen','discover.everything':'Alles','discover.sports':'Sport & spel','discover.food':'Eten & drinken','discover.nature':'Natuur & water','discover.culture':'Cultuur','discover.nightlife':'Uitgaan','discover.shopping':'Winkels','events.title':'Evenementen in de buurt','events.description':'Ticketmaster-evenementen, data en ticketlinks.','events.show':'Toon evenementen','events.hide':'Verberg evenementen',
       'friends.title':'Samen eropuit, met jouw mensen.','friends.limitation':'Bewaar vrienden lokaal en deel uitnodigingen vanaf dit apparaat. Online berichten en posts zijn nog niet beschikbaar.','friends.eyebrow':'JOUW UITNODIGINGEN','friends.people':'Mensen om mee op pad te gaan','friends.local':'Bewaard op dit apparaat','friends.add':'Persoon toevoegen','friends.empty':'Voeg iemand toe en deel daarna een uitnodiging of plek.','friends.invite':'Uitnodigen','friends.sharePlace':'Nieuwste plek delen','friends.message':'Berichtlink','friends.remove':'Verwijderen',
-      'profile.places':'Bewaarde plekken','profile.outings':'Uitjes','profile.private':'Privé','profile.onDevice':'Op dit apparaat opgeslagen','profile.eyebrow':'JOUW SPOTSAVE-ACCOUNT','profile.edit':'Profiel bewerken','profile.account':'ACCOUNT','profile.saveAccount':'Accountprofiel opslaan','profile.collectionEyebrow':'JOUW PLEKKEN','profile.outingsEyebrow':'PLANNEN','profile.newOuting':'Nieuw uitje','profile.emptyPlaces':'Je bewaarde plekken verschijnen hier.','profile.emptyOutings':'Je uitjes verschijnen hier.','profile.deleteData':'Lokale plekken wissen',
+      'profile.places':'Bewaarde plekken','profile.viewPlaces':'Bekijk alle bewaarde plekken','profile.outings':'Uitjes','profile.private':'Privé','profile.onDevice':'Op dit apparaat opgeslagen','profile.eyebrow':'JOUW SPOTSAVE-ACCOUNT','profile.edit':'Profiel bewerken','profile.account':'ACCOUNT','profile.saveAccount':'Accountprofiel opslaan','profile.collectionEyebrow':'JOUW PLEKKEN','profile.outingsEyebrow':'PLANNEN','profile.newOuting':'Nieuw uitje','profile.emptyPlaces':'Je bewaarde plekken verschijnen hier.','profile.emptyOutings':'Je uitjes verschijnen hier.','profile.deleteData':'Lokale plekken wissen',
       'auth.eyebrow':'JOUW PLEKKEN, JOUW MENSEN','auth.title':'Een mooie plek om te beginnen.','auth.intro':'Log in om verder te gaan waar je was, of maak een account om plekken te bewaren.','auth.loginTab':'Inloggen','auth.signupTab':'Account maken','auth.loginTitle':'Welkom terug','auth.loginIntro':'Log in op je SpotSave-account.','auth.signupTitle':'Voel je thuis','auth.signupIntro':'Maak een account om plekken te bewaren en met vrienden te ontdekken.','auth.google':'Doorgaan met Google','auth.orEmail':'of ga verder met e-mail','auth.email':'E-mailadres','auth.password':'Wachtwoord','auth.forgot':'Wachtwoord vergeten?','auth.passwordHint':'Gebruik minimaal 8 tekens.','auth.loginSubmit':'Inloggen','auth.signupSubmit':'Account maken','auth.newHere':'Nieuw bij SpotSave?','auth.haveAccount':'Heb je al een account?','auth.createAccount':'Account maken','auth.signIn':'Inloggen','auth.cardTitle':'Een plek om te bewaren','auth.cardHint':'Je volgende herinnering begint dichtbij.','auth.pointPlaces':'Je plekken altijd bij de hand','auth.pointFriends':'Ontdek nieuwe plekken met vrienden','auth.resetTitle':'Wachtwoord opnieuw instellen','auth.resetIntro':'We sturen een beveiligde link om je wachtwoord opnieuw in te stellen.','auth.backToLogin':'Terug naar inloggen','auth.sendReset':'Herstellink versturen','auth.recoveryEyebrow':'BEVEILIGD ACCOUNTHERSTEL','auth.recoveryTitle':'Kies een nieuw wachtwoord.','auth.recoveryIntro':'Kies een wachtwoord dat je nog niet voor SpotSave gebruikt.','auth.newPassword':'Nieuw wachtwoord','auth.updatePassword':'Wachtwoord wijzigen','auth.resetSent':'Als er een account met dit e-mailadres bestaat, komt de herstellink eraan.','auth.signupSent':'Controleer je e-mail om je nieuwe account te bevestigen.','auth.signinError':'Inloggen is niet gelukt:','auth.signupError':'Account aanmaken is niet gelukt:','auth.googleError':'Inloggen met Google is niet gelukt:','auth.resetError':'De herstellink kon niet verstuurd worden:','auth.passwordError':'Wachtwoord wijzigen is niet gelukt:','auth.finishEyebrow':'MAAK HET VAN JOU','auth.finishTitle':'Stel je profiel in.','auth.finishIntro':'Kies de naam die vrienden zien en een unieke gebruikersnaam.','auth.displayName':'Weergavenaam','auth.username':'Gebruikersnaam','auth.usernameHint':'3–24 kleine letters, cijfers of underscores.','auth.finish':'Account instellen','auth.signOut':'Afmelden','auth.setupEyebrow':'EEN KORTE INSTELSTAP','auth.setupTitle':'Koppel je accountservice.','auth.setupIntro':'SpotSave vereist een account. Vul de Supabase-project-URL en openbare anon key in supabase-config.js in en voer daarna het meegeleverde schema uit.','auth.setupLink':'Open de installatiegids','auth.loadingEyebrow':'VEILIG VERBINDEN','auth.loadingTitle':'Je account wordt klaargemaakt…','auth.loadingIntro':'Dit kan even duren.',
       'camera.placeName':'Naam van de plek','camera.category':'Categorie','camera.note':'Notitie toevoegen',
       'category.food':'Eten & drinken','category.nature':'Natuur','category.culture':'Cultuur','category.stay':'Overnachten','category.shopping':'Winkelen','category.other':'Overig'
@@ -137,10 +137,11 @@
       const saved=JSON.parse(localStorage.getItem('spotsave-profile')||'{}');
       const avatar=typeof saved.avatar==='string'&&saved.avatar.startsWith('data:image/jpeg;base64,')&&saved.avatar.length<=MAX_PROFILE_AVATAR_LENGTH?saved.avatar:'';
       const accent=PROFILE_ACCENTS.has(saved.accent)?saved.accent:DEFAULT_PROFILE_ACCENT;
-      return {name:typeof saved.name==='string'?saved.name:'Your little atlas',bio:typeof saved.bio==='string'?saved.bio:'A personal collection of places to keep.',avatar,accent};
+      const appStyle=['navy','blue','sage','violet','sunset'].includes(saved.appStyle)?saved.appStyle:'navy';
+      return {name:typeof saved.name==='string'?saved.name:'Your little atlas',bio:typeof saved.bio==='string'?saved.bio:'A personal collection of places to keep.',avatar,accent,appStyle};
     } catch (error) {
       console.warn('Saved profile settings could not be read:',error);
-      return {name:'Your little atlas',bio:'A personal collection of places to keep.',avatar:'',accent:DEFAULT_PROFILE_ACCENT};
+      return {name:'Your little atlas',bio:'A personal collection of places to keep.',avatar:'',accent:DEFAULT_PROFILE_ACCENT,appStyle:'navy'};
     }
   }
   function readPreference(key,fallback) {
@@ -169,13 +170,15 @@
   const supabasePublicKey=typeof supabaseConfig.supabaseAnonKey==='string'?supabaseConfig.supabaseAnonKey.trim():'';
   const validSupabaseProjectUrl=/^https:\/\/[^/?#]+\/?$/.test(supabaseProjectUrl)
     ||/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/?$/.test(supabaseProjectUrl);
-  const ACCOUNT_GATE_ENABLED=Boolean(validSupabaseProjectUrl&&supabasePublicKey);
+  const ownerEmail=typeof supabaseConfig.ownerEmail==='string'?supabaseConfig.ownerEmail.trim().toLowerCase():'';
+  const OWNER_LOCAL_BYPASS=ownerEmail==='jeltebuijks@icloud.com';
+  const ACCOUNT_GATE_ENABLED=Boolean(validSupabaseProjectUrl&&supabasePublicKey&&!OWNER_LOCAL_BYPASS);
   const state = {
-    db:null, places:[], outings:[], map:null, mapInitialized:false, detailMap:null, markers:new Map(),markerIcons:new Map(), userMarker:null,userAccuracyCircle:null,sharedMapMarkers:new Map(),
+    db:null, places:[], outings:[], map:null, mapInitialized:false, detailMap:null, markers:new Map(),markerIcons:new Map(),markerPhotoUrls:new Map(), userMarker:null,userAccuracyCircle:null,sharedMapMarkers:new Map(),
     currentPosition:null,currentAccuracy:0, selected:null, selectedMarker:null, stream:null,
     facing:'environment', capturedBlob:null, cameraStage:'closed', cameraAutoCapture:false, replacingId:null, cameraRequestId:0,
     saveBusy:false,         discover:[], discoverVisibleCount:48,discoverKind:'all',discoverView:'for-you',discoverSearchTerm:'',discoverInterests:readDiscoverInterests(),smartPlan:[],smartPlanSaved:false,discoverController:null,discoverLoading:false,discoverError:'',discoverSource:'Overpass',nominatimLastRequestAt:0,
-    discoverCache:new Map(), discoverMarkers:new Map(), discoverLoadedAt:0, discoverRadius:0, discoverCenter:null, discoverScope:'nearby', discoverSaveId:'', savedView:'grid',overpassEndpointIndex:0,photoController:null,spinLocationController:null,spinOptions:[],spinRotation:0,spinSelectedId:'',spinBusy:false,spinRoundId:0,
+    discoverCache:new Map(), discoverMarkers:new Map(), discoverLoadedAt:0, discoverRadius:0, discoverCenter:null, discoverScope:'nearby', discoverSaveId:'', savedView:'grid',overpassEndpointIndex:0,photoController:null,spinLocationController:null,spinOptions:[],spinRotation:0,spinSelectedId:'',spinBusy:false,spinRoundId:0,mapRenderTimer:0,
     events:[], eventMarkers:new Map(), eventCache:new Map(), eventRequestId:0, eventPanelOpen:false,eventStatusMessage:'',eventPromise:null, supabase:null, socialUser:null, socialProfile:null,
     socialFriends:[], socialRequests:[], socialOutgoing:[], socialPosts:[], socialChatFriend:null,socialLoadingUserId:'',
     sharedMaps:[],activeSharedMap:null,sharedMapChannel:null,sharedMapsChannel:null,sharedMapRefreshTimer:0,sharedMapRequestId:0,sharedMapDetailRequestId:0,sharedMapStatusMessage:'',sharedMapStatusError:false,authGateRequested:false,
@@ -185,7 +188,7 @@
     locationWatchId:null, locationReady:false, locationRequest:null, followLocation:false,
     autoRefreshDiscover:readPreference('spotsave-auto-refresh-discover','true')!=='false',
     discoveryRadiusPreference:readDiscoveryRadius(),language:readLanguage(), friends:readFriends(),
-    profile:readProfile()
+    profile:readProfile(),accountVisibility:readPreference('spotsave-account-visibility','private'),appStyle:readProfile().appStyle
   };
   const t=key=>translations[state.language]?.[key]||translations.en[key]||key;
   const escapeHtml = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -246,10 +249,35 @@
     if(discoverRadius)discoverRadius.value=String(state.discoveryRadiusPreference);
     ['#settings-auto-refresh','#profile-auto-refresh'].forEach(selector=>{const refresh=$(selector);if(refresh)refresh.checked=state.autoRefreshDiscover;});
     ['#settings-follow-map','#profile-follow-map'].forEach(selector=>{const follow=$(selector);if(follow)follow.checked=state.followLocation;});
+    const styleSelect=$('#profile-style');
+    if(styleSelect)styleSelect.value=state.appStyle;
+    const visibilitySelect=$('#profile-visibility');
+    if(visibilitySelect)visibilitySelect.value=state.accountVisibility;
+    const visibilityHint=$('#profile-visibility-hint');
+    if(visibilityHint)visibilityHint.textContent=state.accountVisibility==='public'
+      ?(state.language==='nl'?'Iedereen kan je account zoeken; delen blijft voor vrienden.':'Anyone can find your account; sharing remains with friends.')
+      :(state.language==='nl'?'Alleen vrienden kunnen je account vinden en bekijken.':'Only accepted friends can find and view your account.');
+    const visibilityStat=$('#profile-visibility-stat');
+    if(visibilityStat)visibilityStat.textContent=state.accountVisibility==='public'
+      ?(state.language==='nl'?'Openbaar':'Public')
+      :(state.language==='nl'?'Privé':'Private');
     const status=$('#settings-location-status');
     if(status)status.textContent=state.locationWatchId!==null
       ?state.locationReady?t('location.on'):t('location.waiting')
       :t('location.off');
+  }
+  function applyAppStyle(style='navy') {
+    const allowed=['navy','blue','sage','violet','sunset'];
+    state.appStyle=allowed.includes(style)?style:'navy';
+    document.body.classList.remove('app-theme-navy','app-theme-blue','app-theme-sage','app-theme-violet','app-theme-sunset');
+    document.body.classList.add(`app-theme-${state.appStyle}`);
+    savePreference('spotsave-app-style',state.appStyle);
+    if(state.profile){
+      const nextProfile={...state.profile,appStyle:state.appStyle};
+      state.profile=nextProfile;
+      try{localStorage.setItem('spotsave-profile',JSON.stringify(nextProfile));}
+      catch(error){console.warn('App style preference could not be persisted:',error);}
+    }
   }
   function request(store,mode,action) {
     return new Promise((resolve,reject)=>{
@@ -330,7 +358,7 @@
     state.map=L.map('map',{zoomControl:false,scrollWheelZoom:true})
       .setView(initialCenter?[initialCenter.lat,initialCenter.lng]:[20,0],initialCenter?13:2);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
+      maxZoom:19,keepBuffer:2,updateWhenIdle:false,updateWhenZooming:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
     }).addTo(state.map);
     L.control.zoom({position:'bottomright'}).addTo(state.map);
     state.map.on('click',event=>{
@@ -341,7 +369,10 @@
       if(state.page==='discover'||state.page==='map')findDiscover(true);
     });
     state.map.on('dragstart',()=>{state.followLocation=false;syncSettingsControls();});
-    state.map.on('moveend zoomend',()=>renderMapMarkers());
+    state.map.on('moveend zoomend',()=>{
+      window.clearTimeout(state.mapRenderTimer);
+      state.mapRenderTimer=window.setTimeout(renderMapMarkers,80);
+    });
     state.map.on('tileerror',()=>$('#map-error').classList.remove('hidden'));
     state.map.on('tileload',()=>$('#map-error').classList.add('hidden'));
     renderMapMarkers();
@@ -349,12 +380,27 @@
     if(state.selected)drawSelectedMarker();
     window.requestAnimationFrame(()=>state.map?.invalidateSize());
   }
-  function markerIcon(kind='saved') {
+  function markerIcon(kind='saved',photoUrl='') {
+    if(kind==='saved'&&photoUrl){
+      return L.divIcon({className:'',html:`<div class="custom-marker saved has-photo"><img src="${escapeHtml(photoUrl)}" alt=""><span aria-hidden="true"></span></div>`,iconSize:[36,36],iconAnchor:[18,18]});
+    }
     if(state.markerIcons.has(kind))return state.markerIcons.get(kind);
     const symbol=kind==='selected'?'⌖':kind==='discover'?'✳':kind==='event'?'♪':kind==='user'?'●':kind==='shared'?'✦':'•';
     const icon=L.divIcon({className:'',html:`<div class="custom-marker ${kind}"><span>${symbol}</span></div>`,iconSize:[30,36],iconAnchor:[15,34]});
     state.markerIcons.set(kind,icon);
     return icon;
+  }
+  function savedMarkerPhotoUrl(place) {
+    const id=String(place.id),cached=state.markerPhotoUrls.get(id);
+    if(place.photo instanceof Blob){
+      if(cached?.photo===place.photo)return cached.url;
+      if(cached)URL.revokeObjectURL(cached.url);
+      const url=URL.createObjectURL(place.photo);
+      state.markerPhotoUrls.set(id,{photo:place.photo,url});
+      return url;
+    }
+    if(cached){URL.revokeObjectURL(cached.url);state.markerPhotoUrls.delete(id);}
+    return safeExternalUrl(place.imageUrl)||'';
   }
   function syncMapMarkerLayer(markerMap,places,kind,onSelect=id=>openDetail(id)) {
     const activeIds=new Set();
@@ -362,14 +408,17 @@
       if(!Number.isFinite(place.lat)||!Number.isFinite(place.lng))return;
       const id=String(place.id);
       activeIds.add(id);
+      const photoUrl=kind==='saved'?savedMarkerPhotoUrl(place):'';
       let marker=markerMap.get(id);
       if(!marker) {
-        marker=L.marker([place.lat,place.lng],{icon:markerIcon(kind)}).addTo(state.map);
+        marker=L.marker([place.lat,place.lng],{icon:markerIcon(kind,photoUrl)}).addTo(state.map);
+        marker._spotsavePhotoUrl=photoUrl;
         marker.bindTooltip(escapeHtml(place.name),{direction:'top',offset:[0,-29]});
         marker.on('click',()=>onSelect(place.id));
         markerMap.set(id,marker);
         return;
       }
+      if(kind==='saved'&&marker._spotsavePhotoUrl!==photoUrl){marker.setIcon(markerIcon(kind,photoUrl));marker._spotsavePhotoUrl=photoUrl;}
       const point=marker.getLatLng();
       if(point.lat!==place.lat||point.lng!==place.lng)marker.setLatLng([place.lat,place.lng]);
       const name=escapeHtml(place.name);
@@ -379,6 +428,10 @@
       if(activeIds.has(id))return;
       marker.remove();
       markerMap.delete(id);
+      if(kind==='saved'){
+        const cached=state.markerPhotoUrls.get(id);
+        if(cached){URL.revokeObjectURL(cached.url);state.markerPhotoUrls.delete(id);}
+      }
     });
   }
   function renderMapMarkers() {
@@ -572,11 +625,30 @@
     results.innerHTML='<div class="search-result"><span>Searching OpenStreetMap…</span></div>';
     results.classList.remove('hidden');
     try{
-      const url=new URL('https://nominatim.openstreetmap.org/search');
-      url.search=new URLSearchParams({q:query,format:'jsonv2',addressdetails:'1',limit:'6'});
-      const response=await fetch(url,{headers:{'Accept-Language':navigator.language||'en'},signal:controller.signal});
-      if(!response.ok)throw new Error('Place search is unavailable right now.');
-      const matches=await response.json();results.replaceChildren();
+      let matches=[];
+      try {
+        const url=new URL('https://nominatim.openstreetmap.org/search');
+        url.search=new URLSearchParams({q:query,format:'jsonv2',addressdetails:'1',limit:'8','accept-language':navigator.language||'en'});
+        const response=await fetch(url,{headers:{Accept:'application/json','Accept-Language':navigator.language||'en'},signal:controller.signal});
+        if(response.ok)matches=await response.json();
+      } catch(error) {
+        if(error.name==='AbortError')throw error;
+      }
+      if(!Array.isArray(matches)||!matches.length){
+        const url=new URL('https://photon.komoot.io/api/');
+        url.search=new URLSearchParams({q:query,lang:(navigator.language||'en').split('-')[0],limit:'8'});
+        const response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal});
+        if(!response.ok)throw new Error('Place search is unavailable right now.');
+        const data=await response.json();
+        matches=(Array.isArray(data.features)?data.features:[]).flatMap(feature=>{
+          const properties=feature.properties||{},coordinates=feature.geometry?.coordinates||[];
+          const lat=Number(coordinates[1]),lng=Number(coordinates[0]);
+          if(!Number.isFinite(lat)||!Number.isFinite(lng)||!properties.name)return[];
+          const address=[properties.name,properties.locality,properties.city,properties.state,properties.country].filter((value,index,all)=>value&&all.indexOf(value)===index).join(', ');
+          return[{name:properties.name,display_name:address,lat:String(lat),lon:String(lng),osm_type:properties.osm_type==='R'?'relation':properties.osm_type==='W'?'way':'node',osm_id:properties.osm_id,addresstype:properties.type||properties.osm_value||'place',address:{city:properties.city||properties.locality||'',state:properties.state||'',country:properties.country||''}}];
+        });
+      }
+      results.replaceChildren();
       if(!matches.length){results.innerHTML='<div class="search-result"><span>No places found. Try a nearby town or address.</span></div>';return;}
       sortNominatimResults(matches,query).forEach(item=>{
         const button=document.createElement('button');button.className='search-result';
@@ -777,18 +849,19 @@
     renderProfileAvatar($('#profile-avatar'),name);
     $('#profile-place-count').textContent=String(state.places.length);
     $('#profile-outing-count').textContent=String(state.outings.length);
+    const visibilityStat=$('#profile-visibility-stat');
+    if(visibilityStat)visibilityStat.textContent=state.socialUser
+      ?(state.accountVisibility==='public'?(state.language==='nl'?'Openbaar':'Public'):(state.language==='nl'?'Privé':'Private'))
+      :(state.language==='nl'?'Privé':'Private');
     $('.profile-account-card')?.classList.toggle('hidden',!state.socialUser);
     const accountLabel=$('#social-account-label');
     if(accountLabel&&state.socialUser)accountLabel.textContent=`${state.socialUser.email||state.socialProfile?.username||'SpotSave member'}${state.socialProfile?.username?` · @${state.socialProfile.username}`:''}`;
+    syncSettingsControls();
     const savedList=$('#profile-saved-list'),savedEmpty=$('#profile-saved-empty');
     if(savedList&&savedEmpty){
       savedList.replaceChildren();
-      savedEmpty.classList.toggle('hidden',state.places.length>0);
-      state.places.forEach(place=>{
-        const row=document.createElement('article');row.className='profile-item-row';
-        row.innerHTML=`<div class="profile-item-icon" aria-hidden="true">⌖</div><div class="profile-item-copy"><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml([place.category,place.address].filter(Boolean).join(' · ')||'Saved place')}</small></div><button class="button button-secondary" type="button" data-profile-place="${escapeHtml(place.id)}">${state.language==='nl'?'Open':'Open'}</button>`;
-        savedList.append(row);
-      });
+      savedList.classList.add('hidden');
+      savedEmpty.classList.add('hidden');
     }
     const outingList=$('#profile-outings-list'),outingEmpty=$('#profile-outings-empty');
     if(outingList&&outingEmpty){
@@ -802,7 +875,13 @@
       });
     }
     const chip=$('.profile-chip');
-    if(chip){$('strong',chip).textContent=name;$('small',chip).textContent='Saved on this device';renderProfileAvatar($('.avatar',chip),name);}
+    if(chip){
+      $('strong',chip).textContent=name;
+      $('small',chip).textContent=state.socialUser
+        ?(state.accountVisibility==='public'?(state.language==='nl'?'Openbaar account':'Public account'):(state.language==='nl'?'Privé account':'Private account'))
+        :'Saved on this device';
+      renderProfileAvatar($('.avatar',chip),name);
+    }
   }
   function renderProfileAvatar(element,name) {
     if(!element)return;
@@ -892,9 +971,17 @@
       let accountError=null;
       if(state.supabase&&state.socialUser){
         try{
-          const {data,error}=await state.supabase.from('profiles').update({display_name:next.name,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name').single();
-          if(error)throw error;
+          let profileResult=await state.supabase.from('profiles').update({display_name:next.name,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name,account_visibility,app_theme').single();
+          if(profileResult.error&&/account_visibility|app_theme|column/i.test(profileResult.error.message||'')){
+            profileResult=await state.supabase.from('profiles').update({display_name:next.name,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name').single();
+          }
+          if(profileResult.error)throw profileResult.error;
+          const data=profileResult.data;
           state.socialProfile=data;
+          state.accountVisibility=data.account_visibility==='public'?'public':'private';
+          state.appStyle=data.app_theme||state.appStyle;
+          applyAppStyle(state.appStyle);
+          savePreference('spotsave-account-visibility',state.accountVisibility);
         }catch(error){
           accountError=error;
           state.socialProfile={...state.socialProfile,display_name:next.name};
@@ -961,6 +1048,21 @@
     redirect.search='';
     redirect.hash='';
     return redirect.toString();
+  }
+  async function authProviderEnabled(provider) {
+    if(!supabaseProjectUrl||!supabasePublicKey)return false;
+    try {
+      const response=await fetch(`${supabaseProjectUrl}/auth/v1/settings`,{
+        headers:{apikey:supabasePublicKey,Authorization:`Bearer ${supabasePublicKey}`}
+      });
+      if(!response.ok)return null;
+      const settings=await response.json();
+      if(provider==='email')return Boolean(settings.email?.enabled);
+      return Boolean(settings.external?.[provider]?.enabled);
+    } catch(error) {
+      console.info(`Auth provider "${provider}" status could not be checked:`,error.message);
+      return null;
+    }
   }
   function hasCompleteAccountProfile(profile) {
     return Boolean(profile&&profile.display_name?.trim()&&/^[a-z0-9_]{3,24}$/.test(profile.username||'')&&!/^user_[0-9a-f]{18}$/i.test(profile.username||''));
@@ -1091,11 +1193,21 @@
     if(state.socialLoadingUserId===userId)return;
     state.socialLoadingUserId=userId;state.authAccountLoading=true;renderAuthGate();
     try {
-      const {data:profile,error}=await state.supabase.from('profiles')
-        .select('id,username,display_name').eq('id',userId).maybeSingle();
-      if(error)throw error;
+      let profileResult=await state.supabase.from('profiles')
+        .select('id,username,display_name,account_visibility,app_theme').eq('id',userId).maybeSingle();
+      if(profileResult.error&&/account_visibility|app_theme|column/i.test(profileResult.error.message||'')){
+        profileResult=await state.supabase.from('profiles')
+          .select('id,username,display_name').eq('id',userId).maybeSingle();
+      }
+      if(profileResult.error)throw profileResult.error;
+      const profile=profileResult.data;
       if(state.socialUser?.id!==userId)return;
       state.socialProfile=profile;
+      state.accountVisibility=profile?.account_visibility==='public'?'public':'private';
+      state.appStyle=profile?.app_theme||state.profile.appStyle||'navy';
+      state.profile={...state.profile,appStyle:state.appStyle};
+      applyAppStyle(state.appStyle);
+      savePreference('spotsave-account-visibility',state.accountVisibility);
       $('#social-display-name').value=profile?.display_name||state.profile.name||'';
       $('#social-username').value=profile?.username||'';
       await Promise.all([loadSocialGraph(),loadSocialFeed(),loadSharedMaps()]);
@@ -1124,11 +1236,21 @@
     if(!displayName){setSocialStatus('Add a display name for your profile.',true);setAuthStatus('Add a display name for your profile.',true);setProfileAccountStatus('Add a display name for your profile.',true);return;}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try {
-      const {data,error}=await state.supabase.from('profiles')
-        .upsert({id:state.socialUser.id,username,display_name:displayName,updated_at:new Date().toISOString()},{onConflict:'id'})
-        .select('id,username,display_name').single();
-      if(error)throw error;
+      let profileResult=await state.supabase.from('profiles')
+        .upsert({id:state.socialUser.id,username,display_name:displayName,account_visibility:state.accountVisibility,app_theme:state.appStyle,updated_at:new Date().toISOString()},{onConflict:'id'})
+        .select('id,username,display_name,account_visibility,app_theme').single();
+      if(profileResult.error&&/account_visibility|app_theme|column/i.test(profileResult.error.message||'')){
+        profileResult=await state.supabase.from('profiles')
+          .upsert({id:state.socialUser.id,username,display_name:displayName,updated_at:new Date().toISOString()},{onConflict:'id'})
+          .select('id,username,display_name').single();
+      }
+      if(profileResult.error)throw profileResult.error;
+      const data=profileResult.data;
       state.socialProfile=data;
+      state.accountVisibility=data.account_visibility==='public'?'public':'private';
+      state.appStyle=data.app_theme||state.appStyle;
+      applyAppStyle(state.appStyle);
+      savePreference('spotsave-account-visibility',state.accountVisibility);
       $('#social-display-name').value=data.display_name;
       $('#social-username').value=data.username;
       setSocialStatus('Your SpotSave profile was saved.');
@@ -2461,7 +2583,7 @@
     state.spinBusy=true;
     button.disabled=true;
     updateSpinControls();
-    wheel.style.transition=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform 4.6s cubic-bezier(.08,.72,.08,1)';
+    wheel.style.transition=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform 2.4s cubic-bezier(.08,.72,.08,1)';
     state.spinRotation=targetRotation;
     wheel.style.transform=`rotate(${targetRotation}deg)`;
     await new Promise(resolve=>{
@@ -3218,6 +3340,39 @@
       catch(error){toast(`Could not save your language preference: ${error.message}`,true);}
       applyLanguage();
     });
+    $('#profile-style').addEventListener('change',async event=>{
+      const style=event.currentTarget.value;
+      applyAppStyle(style);
+      if(state.supabase&&state.socialUser){
+        try{
+          const {data,error}=await state.supabase.from('profiles').update({app_theme:style,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name,account_visibility,app_theme').single();
+          if(error&&/app_theme|column/i.test(error.message||'')){
+            setProfileAccountStatus(state.language==='nl'?'Appstijl lokaal opgeslagen. Voer het nieuwste SQL-schema uit om deze instelling synchroniseren.':'App style saved locally. Run the latest SQL schema to sync this setting.',true);
+            return;
+          }
+          if(error)throw error;
+          state.socialProfile=data;
+          setProfileAccountStatus(state.language==='nl'?'Appstijl opgeslagen.':'App style saved.');
+        }catch(error){setProfileAccountStatus(`Could not save app style: ${error.message}`,true);}
+      }
+    });
+    $('#profile-visibility').addEventListener('change',async event=>{
+      state.accountVisibility=event.currentTarget.value==='public'?'public':'private';
+      savePreference('spotsave-account-visibility',state.accountVisibility);
+      syncSettingsControls();
+      if(state.supabase&&state.socialUser){
+        try{
+          const {data,error}=await state.supabase.from('profiles').update({account_visibility:state.accountVisibility,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name,account_visibility,app_theme').single();
+          if(error&&/account_visibility|column/i.test(error.message||'')){
+            setProfileAccountStatus(state.language==='nl'?'Zichtbaarheid lokaal opgeslagen. Voer het nieuwste SQL-schema uit om deze instelling synchroniseren.':'Account visibility saved locally. Run the latest SQL schema to sync this setting.',true);
+            return;
+          }
+          if(error)throw error;
+          state.socialProfile=data;
+          setProfileAccountStatus(state.language==='nl'?'Accountzichtbaarheid opgeslagen.':'Account visibility saved.');
+        }catch(error){setProfileAccountStatus(`Could not save account visibility: ${error.message}`,true);}
+      }
+    });
     $('#locate-button').addEventListener('click',async()=>{try{await locateAndCenter();}catch(error){toast(error.message,true);}});
     $('#map-reset').addEventListener('click',()=>{
       if(state.map){
@@ -3231,7 +3386,7 @@
       }
       state.selected=null;updateSelection();if(state.selectedMarker)state.selectedMarker.remove();
     });
-    $('#place-search').addEventListener('input',event=>{window.clearTimeout(state.searchTimer);state.searchTimer=window.setTimeout(()=>searchPlaces(event.target.value),1000);});
+    $('#place-search').addEventListener('input',event=>{window.clearTimeout(state.searchTimer);state.searchTimer=window.setTimeout(()=>searchPlaces(event.target.value),350);});
     $('#place-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchPlaces(event.currentTarget.value);}if(event.key==='Escape')$('#search-results').classList.add('hidden');});
     document.addEventListener('click',event=>{if(!event.target.closest('.search-wrap'))$('#search-results').classList.add('hidden');});
     $('#saved-search').addEventListener('input',renderPlaces);$('#category-filter').addEventListener('change',renderPlaces);
@@ -3322,10 +3477,10 @@
       state.authGateRequested=false;state.authStatusMessage='';renderAuthGate();
     });
     $('#invite-friend').addEventListener('click',inviteFriend);
-    $('#share-app-link').addEventListener('click',inviteFriend);
+    $('#share-app-link')?.addEventListener('click',inviteFriend);
     $('#edit-profile').addEventListener('click',profileEditor);
-    $('#friend-form').addEventListener('submit',addFriend);
-    $('#friends-list').addEventListener('click',event=>{
+    $('#friend-form')?.addEventListener('submit',addFriend);
+    $('#friends-list')?.addEventListener('click',event=>{
       const invite=event.target.closest('[data-friend-invite]');
       const sharePlaceButton=event.target.closest('[data-friend-place]');
       const remove=event.target.closest('[data-friend-remove]');
@@ -3386,6 +3541,12 @@
       try {
         if(!state.supabase)throw new Error('Account sign-in is not configured.');
         const password=$('#auth-password').value;
+        const emailEnabled=await authProviderEnabled('email');
+        if(emailEnabled===false){
+          throw new Error(state.language==='nl'
+            ?'E-mailinloggen is in dit Supabase-project nog niet ingeschakeld. Zet Email aan in Authentication → Providers.'
+            :'Email sign-in is not enabled for this Supabase project yet. Enable Email in Authentication → Providers.');
+        }
         const result=state.authMode==='signup'
           ?await state.supabase.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl(),data:{display_name:email.split('@')[0]}}})
           :await state.supabase.auth.signInWithPassword({email,password});
@@ -3408,6 +3569,12 @@
         const button=$('#auth-google');button.disabled=true;setAuthStatus('');
         try{
           if(!state.supabase)throw new Error('Google sign-in is not configured.');
+          const googleEnabled=await authProviderEnabled('google');
+          if(googleEnabled===false){
+            throw new Error(state.language==='nl'
+              ?'Google is in dit Supabase-project nog niet ingeschakeld. Stel het providersecret in Supabase en Google Cloud in.'
+              :'Google is not enabled for this Supabase project yet. Configure the provider in Supabase and Google Cloud.');
+          }
           const {error}=await state.supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirectUrl()}});
           if(error)throw error;
         }catch(error){setAuthStatus(`${t('auth.googleError')} ${error.message}`,true);button.disabled=false;}
@@ -3427,6 +3594,12 @@
         const button=$('#auth-reset-form button[type="submit"]');button.disabled=true;setAuthStatus('');
         try{
           if(!state.supabase)throw new Error('Password recovery is not configured.');
+          const emailEnabled=await authProviderEnabled('email');
+          if(emailEnabled===false){
+            throw new Error(state.language==='nl'
+              ?'E-mailwachtwoordherstel is nog niet beschikbaar. Zet Email aan in Supabase Authentication → Providers.'
+              :'Email password recovery is not available yet. Enable Email in Supabase Authentication → Providers.');
+          }
           const email=$('#auth-reset-email').value.trim().toLowerCase();
           const {error}=await state.supabase.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});
           if(error)throw error;
@@ -3515,7 +3688,7 @@
     });
   }
   async function init() {
-    bindEvents();switchPage('home');applyLanguage();
+    bindEvents();applyAppStyle(state.profile.appStyle||state.appStyle);switchPage('home');applyLanguage();
     const eventTimeTimer=window.setInterval(()=>{
       const hadEvents=state.events.length>0;
       pruneExpiredEvents();

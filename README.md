@@ -1,18 +1,25 @@
 # SpotSave
 
-SpotSave is a no-build web app for keeping a private local map of places, finding nearby places and upcoming events, and planning trips together on shared maps. Local places, photos, outings, private notes and profile settings use this browser's IndexedDB. Configure Supabase to enable account access, real friends and shared maps; once valid project credentials are configured, users must sign in to use the app.
+SpotSave is a no-build web app for keeping a private local map of places, finding nearby places and upcoming events, and planning trips together on shared maps. Local places, photos, outings, private notes and profile settings use this browser's IndexedDB. Configure Supabase to enable account access, real friends and shared maps. The configured owner address `jeltebuijks@icloud.com` opens the app directly on this device; Supabase sign-in is only requested when the owner wants friends or shared maps.
 
 ## Run it
 
 Camera and location access require a secure origin: use `localhost` or HTTPS, not an ordinary `file://` page. Serve this folder with a static web server such as VS Code Live Server.
 
-The map and place discovery use public services and need an internet connection. Until Supabase is configured, SpotSave remains available in local-only mode; account and social features cannot be used. With valid Supabase settings, sign-in is required before entering the app. Live Ticketmaster listings additionally need the event-function setup below. Never put a Ticketmaster API key, Google client secret or Supabase service-role key in browser code.
+The map and place discovery use public services and need an internet connection. Until Supabase is configured, SpotSave remains available in local-only mode; account and social features cannot be used. For the configured owner address, the app starts directly and local discovery/saving remains available without account sign-in. Friends and shared maps still require Supabase sign-in. Live Ticketmaster listings additionally need the event-function setup below. Never put a Ticketmaster API key, Google client secret or Supabase service-role key in browser code.
 
 ## Supabase setup
 
 1. Create a Supabase project and enable the **Email** provider in **Authentication → Providers**. Email/password sign-in and new-account registration are built in; choose whether users must confirm their email. Add the exact HTTPS app URL (or your localhost development URL) to the Supabase site URL and allowed redirect URLs.
-2. To offer Google sign-in, create a Google OAuth client in Google Cloud Console. Add Supabase's callback URL (`https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google, then enable **Google** under Supabase **Authentication → Providers** and enter the Google client ID and secret there. Do not put the Google client secret in SpotSave. Add the hosted app URL to Supabase's redirect allow list as well.
-3. Run the SQL in [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It creates profiles, friend requests, shared trip maps, invited map members, shared places and ideas, accepted-friend-only posts, comments, likes, direct messages, private photo buckets and row-level/storage policies. If you already set up SpotSave before, run the updated schema again to add the shared-map tables and policies.
+2. To enable Google sign-in:
+   - Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+   - Open **APIs & Services → OAuth consent screen**, configure the app, and add the Google accounts allowed to test the app.
+   - Open **APIs & Services → Credentials → Create credentials → OAuth client ID** and choose **Web application**.
+   - Add `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` under **Authorized redirect URIs**.
+   - Copy the Google client ID and client secret, open **Supabase → Authentication → Providers → Google**, enable it, and paste both values there.
+   - In **Supabase → Authentication → URL Configuration**, add the exact SpotSave origin used for testing, including `http://localhost:PORT` for Live Server, to **Site URL** and **Redirect URLs**.
+   - Keep the Google client secret only in Supabase. SpotSave's browser code only calls Supabase and uses no Google secret or service key.
+3. Run the SQL in [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It creates profiles, friend requests, shared trip maps, invited map members, shared places and ideas, accepted-friend-only posts, comments, likes, direct messages, private photo buckets and row-level/storage policies. If you already set up SpotSave before, run the updated schema again to add the shared-map tables, profile privacy/theme columns and policies.
 4. Add the project URL and its public/publishable anon key to [`supabase-config.js`](./supabase-config.js). These two browser values are designed to be public; database row-level security is what protects users' data. Do not use a `service_role` key here.
 5. Install and log in to the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), link the project, then deploy the event function from this folder:
 
@@ -26,7 +33,7 @@ The map and place discovery use public services and need an internet connection.
    Get a Discovery API key from the [Ticketmaster Developer Portal](https://developer.ticketmaster.com/). Keep it in Supabase secrets; it is read only by the Edge Function and is never sent to the browser. The function is configured for public event lookup, validates coordinates/radius, bounds result size and uses the schema's private database-backed rate limiter (20 requests per minute per caller and a 4,500-request rolling daily project cap). It uses the server-side Supabase secret key already injected into Edge Functions, never a key in browser code.
 6. Users can sign in or create an account with email/password (or Google, if configured), recover passwords, and choose a display name and username. Search for a friend's exact username and send a request; they must accept it before you can invite them to a map. Create a shared map, invite accepted friends, then add saved places or selected map pins, photos and ideas. Only places explicitly added to a shared map are uploaded; local places otherwise remain on the device.
 
-The sign-in gate activates automatically when a valid Supabase project URL and public anon/publishable key are present in `supabase-config.js`. Without those settings, the app stays in local-only mode rather than locking users out. Ticketmaster is optional: without its key/function, Discover still provides real OpenStreetMap places and external event-search links, but not Ticketmaster event cards.
+The sign-in gate activates automatically for general deployments with valid Supabase project settings. It is bypassed locally when `ownerEmail` is set to `jeltebuijks@icloud.com`, so this owner can open and use the app without signing in. Online friends and shared maps still require a signed-in account. Without Supabase settings, the app stays in local-only mode rather than locking users out. Ticketmaster is optional: without its key/function, Discover still provides real OpenStreetMap places and external event-search links, but not Ticketmaster event cards.
 
 ## What's included
 

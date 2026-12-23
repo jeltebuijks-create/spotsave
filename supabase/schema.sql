@@ -4,9 +4,38 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null unique check (username ~ '^[a-z0-9_]{3,24}$'),
   display_name text not null default '',
+  account_visibility text not null default 'private',
+  app_theme text not null default 'navy',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists account_visibility text not null default 'private',
+  add column if not exists app_theme text not null default 'navy';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'profiles_account_visibility_check'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_account_visibility_check
+      check (account_visibility in ('private', 'public'));
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'profiles_app_theme_check'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_app_theme_check
+      check (app_theme in ('navy', 'blue', 'sage', 'violet', 'sunset'));
+  end if;
+end;
+$$;
 
 create or replace function public.create_spotsave_profile()
 returns trigger
@@ -313,7 +342,12 @@ $$;
 
 drop policy if exists "Signed-in users can find profiles" on public.profiles;
 create policy "Signed-in users can find profiles"
-  on public.profiles for select to authenticated using (true);
+  on public.profiles for select to authenticated
+  using (
+    id = (select auth.uid())
+    or account_visibility = 'public'
+    or public.is_spotsave_friend(id)
+  );
 
 drop policy if exists "Users can create their profile" on public.profiles;
 create policy "Users can create their profile"
