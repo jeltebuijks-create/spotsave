@@ -1050,20 +1050,30 @@
     return redirect.toString();
   }
   async function authProviderEnabled(provider) {
-    if(!supabaseProjectUrl||!supabasePublicKey)return false;
-    try {
-      const response=await fetch(`${supabaseProjectUrl}/auth/v1/settings`,{
-        headers:{apikey:supabasePublicKey,Authorization:`Bearer ${supabasePublicKey}`}
-      });
-      if(!response.ok)return null;
-      const settings=await response.json();
-      if(provider==='email')return Boolean(settings.email?.enabled);
-      return Boolean(settings.external?.[provider]?.enabled);
-    } catch(error) {
-      console.info(`Auth provider "${provider}" status could not be checked:`,error.message);
-      return null;
+  if (!supabaseProjectUrl || !supabasePublicKey) return null;
+
+  try {
+    const response = await fetch(`${supabaseProjectUrl}/auth/v1/settings`, {
+      headers: {
+        apikey: supabasePublicKey,
+        Authorization: `Bearer ${supabasePublicKey}`
+      }
+    });
+
+    if (!response.ok) return null;
+
+    const settings = await response.json();
+
+    if (provider === 'email') {
+      return settings.external?.email === true;
     }
+
+    return settings.external?.[provider] === true;
+  } catch (error) {
+    console.info(`Auth provider "${provider}" status could not be checked:`, error.message);
+    return null;
   }
+}
   function hasCompleteAccountProfile(profile) {
     return Boolean(profile&&profile.display_name?.trim()&&/^[a-z0-9_]{3,24}$/.test(profile.username||'')&&!/^user_[0-9a-f]{18}$/i.test(profile.username||''));
   }
