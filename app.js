@@ -215,8 +215,8 @@
     document.body.dataset.mode=mode;
     document.querySelectorAll('[data-display-mode]').forEach(select=>select.value=mode);
   }
-  Object.assign(translations.nl,{"trip.people":"Vrienden","trip.maps":"Gedeelde kaarten","trip.own":"Mijn kaart","trip.switch":"Kaart kiezen","trip.add":"Plek en foto toevoegen","trip.help":"Zoek op gebruikersnaam en stuur een verzoek. Zodra jullie vrienden zijn, kun je elkaar uitnodigen via Gedeelde kaarten.","trip.steps":"Geef je kaart een naam. Kies daarna wie er mee mag doen. Open de kaart en tik op een plek om een foto toe te voegen.","trip.username":"Exacte gebruikersnaam","trip.tap":"Tik op de kaart om een plek met foto toe te voegen.","trip.visible":"Zichtbaar voor alle leden van","trip.upload":"Bezig met toevoegen…","trip.done":"Plek toegevoegd aan","trip.fail":"Toevoegen mislukt. Controleer de foto en probeer opnieuw.","trip.invite":"Uitnodigingslink delen ↗","trip.group":"Samen op pad","trip.title":"Vrienden","trip.account":"JOUW NETWERK","trip.feed":"Vrienden en berichten","trip.private":"Standaard privé","trip.find":"Vriend toevoegen","trip.requests":"Verzoeken","trip.list":"Mijn vrienden","trip.posts":"Plekken van vrienden","trip.share":"Deel mijn laatst bewaarde plek","trip.search":"Zoeken","trip.refresh":"Vernieuwen","trip.saved":"Bewaarde plekken","trip.together":"Samen iets ontdekken"});
-  Object.assign(translations.en,{"trip.people":"Friends","trip.maps":"Shared maps","trip.own":"My map","trip.switch":"Choose a map","trip.add":"Add place and photo","trip.help":"Search by username and send a request. Once you are friends, invite each other under Shared maps.","trip.steps":"Name your map, then choose who can join. Open the map and tap a spot to add a photo.","trip.username":"Exact username","trip.tap":"Tap the map to add a place with a photo.","trip.visible":"Visible to all members of","trip.upload":"Adding…","trip.done":"Place added to","trip.fail":"Unable to save. Check the photo and try again.","trip.invite":"Share invite link ↗","trip.group":"Explore together","trip.title":"Friends","trip.account":"YOUR NETWORK","trip.feed":"Friends and messages","trip.private":"Private by default","trip.find":"Find a friend","trip.requests":"Requests","trip.list":"My friends","trip.posts":"Friends’ places","trip.share":"Share my latest saved place","trip.search":"Search","trip.refresh":"Refresh","trip.saved":"Saved places","trip.together":"Find somewhere together"});
+  Object.assign(translations.nl,{"trip.people":"Vrienden","trip.maps":"Gedeelde kaarten","trip.own":"Mijn kaart","trip.switch":"Kaart kiezen","trip.add":"Plek en foto toevoegen","trip.help":"Zoek op gebruikersnaam en stuur een verzoek. Zodra jullie vrienden zijn, kun je elkaar uitnodigen via Gedeelde kaarten.","trip.steps":"Geef je kaart een naam. Kies daarna wie er mee mag doen. Open de kaart en tik op een plek om een foto toe te voegen.","trip.username":"Naam of @gebruikersnaam","trip.tap":"Tik op de kaart om een plek met foto toe te voegen.","trip.visible":"Zichtbaar voor alle leden van","trip.upload":"Bezig met toevoegen…","trip.done":"Plek toegevoegd aan","trip.fail":"Toevoegen mislukt. Controleer de foto en probeer opnieuw.","trip.invite":"Uitnodigingslink delen ↗","trip.group":"Samen op pad","trip.title":"Vrienden","trip.account":"JOUW NETWERK","trip.feed":"Vrienden en berichten","trip.private":"Standaard privé","trip.find":"Vriend toevoegen","trip.requests":"Verzoeken","trip.list":"Mijn vrienden","trip.posts":"Plekken van vrienden","trip.share":"Deel mijn laatst bewaarde plek","trip.search":"Zoeken","trip.refresh":"Vernieuwen","trip.saved":"Bewaarde plekken","trip.together":"Samen iets ontdekken"});
+  Object.assign(translations.en,{"trip.people":"Friends","trip.maps":"Shared maps","trip.own":"My map","trip.switch":"Choose a map","trip.add":"Add place and photo","trip.help":"Search by username and send a request. Once you are friends, invite each other under Shared maps.","trip.steps":"Name your map, then choose who can join. Open the map and tap a spot to add a photo.","trip.username":"Name or @username","trip.tap":"Tap the map to add a place with a photo.","trip.visible":"Visible to all members of","trip.upload":"Adding…","trip.done":"Place added to","trip.fail":"Unable to save. Check the photo and try again.","trip.invite":"Share invite link ↗","trip.group":"Explore together","trip.title":"Friends","trip.account":"YOUR NETWORK","trip.feed":"Friends and messages","trip.private":"Private by default","trip.find":"Find a friend","trip.requests":"Requests","trip.list":"My friends","trip.posts":"Friends’ places","trip.share":"Share my latest saved place","trip.search":"Search","trip.refresh":"Refresh","trip.saved":"Saved places","trip.together":"Find somewhere together"});
   Object.assign(translations.nl,{"trip.none":"Geen nieuwe verzoeken.","trip.empty":"Zoek op gebruikersnaam om een vriend toe te voegen.","trip.emptyFeed":"Nog geen gedeelde plekken. Deel een bewaarde plek met je vrienden.","trip.accept":"Accepteren","trip.decline":"Weigeren","trip.message":"Bericht","trip.remove":"Verwijderen","trip.cancel":"Annuleren","trip.addFriend":"Verzoek sturen","trip.sent":"Verzoek verstuurd","trip.already":"Jullie zijn al vrienden","trip.self":"Dit ben jij.","trip.incoming":"wil vrienden worden","trip.privacy":"Alleen vrienden zien wat je deelt. Je eigen kaart blijft privé.","trip.tapName":"Nieuwe plek"});
   Object.assign(translations.en,{"trip.none":"No new friend requests.","trip.empty":"Search for a username to add your first friend.","trip.emptyFeed":"No shared places yet. Add a friend, then share a saved place.","trip.accept":"Accept","trip.decline":"Decline","trip.message":"Message","trip.remove":"Remove","trip.cancel":"Cancel","trip.addFriend":"Add friend","trip.sent":"Request sent","trip.already":"Already friends","trip.self":"This is your account.","trip.incoming":"sent a request","trip.privacy":"Only friends see what you share. Your personal map stays private.","trip.tapName":"New place"});
   function applyLanguage() {
@@ -267,6 +267,7 @@
     if(visibilityHint)visibilityHint.textContent=state.accountVisibility==='public'
       ?(state.language==='nl'?'Iedereen kan je account zoeken; delen blijft voor vrienden.':'Anyone can find your account; sharing remains with friends.')
       :(state.language==='nl'?'Alleen vrienden kunnen je account vinden en bekijken.':'Only accepted friends can find and view your account.');
+    renderFriendIdentity();
     const visibilityStat=$('#profile-visibility-stat');
     if(visibilityStat)visibilityStat.textContent=state.accountVisibility==='public'
       ?(state.language==='nl'?'Openbaar':'Public')
@@ -373,7 +374,7 @@
       back.focus({preventScroll:true});
       back.scrollIntoView({block:'start'});
     }
-    if(page==='friends'&&state.socialUser)void refreshSharedMaps();
+    if(page==='friends'&&state.socialUser){void refreshSharedMaps();refreshRequests();}
     if(page==='map')renderSharedMapControls();
     if((page==='map'||page==='discover')&&state.locationWatchId===null){
       let shouldTrack=true;
@@ -1247,6 +1248,7 @@
     renderAuthMode();renderAuthGate();
   }
   function renderSocial() {
+    renderFriendIdentity();
     const account=$('#social-account');
     const status=$('#social-status');
     const connect=$('#connect-social-account');
@@ -1297,7 +1299,7 @@
         state.authMode='login';
         state.authStatusMessage='';
         state.authAccountLoading=Boolean(nextUser);
-        state.socialProfile=null;state.socialLoadingUserId='';
+        state.socialProfile=null;state.socialLoadingUserId='';state.socialSearchResult=null;$('#social-search-result').replaceChildren();
         state.socialFriends=[];state.socialRequests=[];state.socialOutgoing=[];state.socialPosts=[];state.socialChatFriend=null;
         state.sharedMaps=[];state.activeSharedMap=null;closeSharedMapChannel();closeSharedMapsChannel();
         if(!nextUser&&state.selected?.source==='shared'){
@@ -1423,11 +1425,14 @@
       if(state.socialUser?.id!==userId)return;
       profileById=new Map((profiles||[]).map(profile=>[profile.id,profile]));
     }
-    const partner=edge=>profileById.get(edge.requester_id===userId?edge.addressee_id:edge.requester_id);
+    const partner=edge=>{
+      const id=edge.requester_id===userId?edge.addressee_id:edge.requester_id;
+      return profileById.get(id)||(edge.status==='pending'?{id,username:'',display_name:state.language==='nl'?'Privéaccount':'Private account'}:null);
+    };
     state.socialFriends=(edges||[]).filter(edge=>edge.status==='accepted').map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
     state.socialRequests=(edges||[]).filter(edge=>edge.status==='pending'&&edge.addressee_id===userId).map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
     state.socialOutgoing=(edges||[]).filter(edge=>edge.status==='pending'&&edge.requester_id===userId).map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
-    renderSocialGraph();
+    renderSocialGraph();renderSocialSearchResult();
   }
   function renderSocialGraph() {
     const requests=$('#social-requests'),friends=$('#social-friends');
@@ -1436,7 +1441,7 @@
     if(!state.socialRequests.length)requests.innerHTML='<div class="social-empty">'+t("trip.none")+'</div>';
     state.socialRequests.forEach(edge=>{
       const card=document.createElement('article');card.className='social-person';
-      card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>@${escapeHtml(edge.profile.username)} ${t("trip.incoming")}</small></div><div class="social-person-actions"><button class="button button-primary" data-social-accept="${escapeHtml(edge.id)}">${t("trip.accept")}</button><button class="button button-secondary" data-social-decline="${escapeHtml(edge.id)}">${t("trip.decline")}</button></div>`;
+      card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>${edge.profile.username?'@'+escapeHtml(edge.profile.username):''} ${t("trip.incoming")}</small></div><div class="social-person-actions"><button class="button button-primary" data-social-accept="${escapeHtml(edge.id)}">${t("trip.accept")}</button><button class="button button-secondary" data-social-decline="${escapeHtml(edge.id)}">${t("trip.decline")}</button></div>`;
       requests.append(card);
     });
     const allFriends=[
@@ -1446,39 +1451,80 @@
     if(!allFriends.length)friends.innerHTML='<div class="social-empty">'+t("trip.empty")+'</div>';
     allFriends.forEach(edge=>{
       const card=document.createElement('article');card.className='social-person';
-      card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>@${escapeHtml(edge.profile.username)}${edge.pending?' · '+t('trip.sent'):''}</small></div><div class="social-person-actions">${edge.pending?`<button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.cancel")}</button>`:`<button class="button button-secondary" data-social-message="${escapeHtml(edge.profile.id)}">${t("trip.message")}</button><button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.remove")}</button>`}</div>`;
+      card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>${edge.profile.username?'@'+escapeHtml(edge.profile.username):''}${edge.pending?' · '+t('trip.sent'):''}</small></div><div class="social-person-actions">${edge.pending?`<button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.cancel")}</button>`:`<button class="button button-secondary" data-social-message="${escapeHtml(edge.profile.id)}">${t("trip.message")}</button><button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.remove")}</button>`}</div>`;
       friends.append(card);
     });
     renderSocialSearchResult();
     renderSharedMaps();
   }
-  function renderSocialSearchResult() {
-    const target=$('#social-search-result');
-    if(!target)return;
-    target.replaceChildren();
-    const profile=state.socialSearchResult;
-    if(!profile)return;
-    const alreadyFriend=state.socialFriends.some(edge=>edge.profile.id===profile.id);
-    const alreadyPending=state.socialOutgoing.some(edge=>edge.addressee_id===profile.id);
-    const card=document.createElement('div');card.className='social-search-result';
-    card.innerHTML=`<span><strong>${escapeHtml(profile.display_name||profile.username)}</strong><small>@${escapeHtml(profile.username)}</small></span>${profile.id===state.socialUser?.id?'<small>'+t("trip.self")+'</small>':alreadyFriend?'<small>'+t("trip.already")+'</small>':alreadyPending?'<small>'+t("trip.sent")+'</small>':`<button class="button button-primary" data-social-add="${escapeHtml(profile.id)}">${t("trip.addFriend")}</button>`}`;
-    target.append(card);
+  function renderFriendIdentity(){
+    const nl=state.language==='nl';
+    const isPrivate=state.accountVisibility!=='public';
+    const name=state.socialProfile?.username;
+    $('#friend-handle').textContent=name?'@'+name+' · '+(isPrivate?(nl?'Privé':'Private'):(nl?'Openbaar':'Public')):'';
+    $('#friend-visibility').textContent=nl?'Zichtbaarheid wijzigen':'Change visibility';
   }
-  async function searchSocialUser(event) {
+  function refreshRequests(){
+    if(!state.socialUser)return;
+    loadSocialGraph().then(renderSocialSearchResult).catch(error=>setSocialStatus(error.message,true));
+  }
+  function renderSocialSearchResult(){
+    const target=$('#social-search-result');
+    target.replaceChildren();
+    const results=state.socialSearchResult;
+    if(!results)return;
+    const nl=state.language==='nl';
+    if(!results.length){
+      target.textContent=nl?'Geen zichtbaar profiel gevonden. Controleer de gebruikersnaam of vraag je vriend om de accountzichtbaarheid op Openbaar te zetten.':'No visible profile found. Check the username or ask your friend to set their account to Public.';
+    }
+    for(const profile of results){
+      const incoming=state.socialRequests.some(edge=>edge.requester_id===profile.id);
+      const label=profile.id===state.socialUser?.id?t('trip.self')
+        :state.socialFriends.some(edge=>edge.profile.id===profile.id)?t('trip.already')
+        :state.socialOutgoing.some(edge=>edge.addressee_id===profile.id)?t('trip.sent')
+        :incoming?(nl?'Zie Verzoeken':'See requests'):'';
+      const card=document.createElement('div');card.className='social-search-result';
+      card.innerHTML='<span><strong>'+escapeHtml(profile.display_name||profile.username)+'</strong><small>@'+escapeHtml(profile.username)+'</small></span>';
+      const action=document.createElement(label?'small':'button');
+      if(!label){
+        action.type='button';action.className='button button-primary';action.dataset.socialAdd=profile.id;
+      }
+      action.textContent=label||t('trip.addFriend');
+      card.append(action);target.append(card);
+    }
+  }
+  async function searchSocialUser(event){
     event.preventDefault();
     if(!state.supabase||!state.socialUser)return;
-    const username=$('#social-search-username').value.trim().toLowerCase();
-    if(!/^[a-z0-9_]{3,24}$/.test(username)){setSocialStatus('Enter a username with 3–24 lowercase letters, numbers or underscores.',true);return;}
+    const userId=state.socialUser.id;
+    const term=$('#social-search-username').value.trim().replace(/^@/,'').trim();
+    state.socialSearchResult=null;renderSocialSearchResult();
+    if(!term){$('#social-search-username').focus();return;}
     const button=$('#social-search-form button');button.disabled=true;
-    try {
-      const {data,error}=await state.supabase.from('profiles')
-        .select('id,username,display_name').eq('username',username).maybeSingle();
-      if(error)throw error;
-      state.socialSearchResult=data;
-      setSocialStatus(data?'Account found. Send a request to connect.':'No SpotSave account has that username.');
-      renderSocialSearchResult();
-    } catch(error) {setSocialStatus(`Could not search for that account: ${error.message}`,true);}
-    finally {button.disabled=false;}
+    try{
+      const find=()=>state.supabase.from('profiles').select('id,username,display_name');
+      const username=term.toLowerCase();
+      const queries=[];
+      if(/^[a-z0-9_]{3,24}$/.test(username))queries.push(find().eq('username',username));
+      const literal=term.replace(/[\\%_]/g,c=>String.fromCharCode(92)+c);
+      if(!term.includes('*')){
+        queries.push(find().ilike('display_name',literal).limit(10));
+        if(term.length>=3){
+          queries.push(find().ilike('username',literal+'%').limit(10));
+          queries.push(find().ilike('display_name',literal+'%').limit(10));
+        }
+      }else queries.push(find().eq('display_name',term).limit(10));
+      const replies=await Promise.all(queries);
+      if(state.socialUser?.id!==userId)return;
+      const matches=new Map();
+      for(const {data,error} of replies){
+        if(error)throw error;
+        for(const row of data||[])matches.set(row.id,row);
+      }
+      state.socialSearchResult=[...matches.values()].slice(0,10);
+      setSocialStatus(t('trip.privacy'));renderSocialSearchResult();
+    }catch(error){setSocialStatus(error.message,true);}
+    finally{button.disabled=false;}
   }
   async function sendSocialFriendRequest(profileId) {
     if(!state.supabase||!state.socialUser||profileId===state.socialUser.id)return;
@@ -1487,7 +1533,7 @@
         .insert({requester_id:state.socialUser.id,addressee_id:profileId,status:'pending'});
       if(error)throw error;
       await loadSocialGraph();
-      setSocialStatus('Friend request sent.');
+      renderSocialSearchResult();setSocialStatus(t('trip.sent'));
     } catch(error) {setSocialStatus(`Could not send friend request: ${error.message}`,true);}
   }
   async function handleFriendRequest(id,accept) {
@@ -1497,7 +1543,7 @@
         ?await state.supabase.from('friendships').update({status:'accepted'}).eq('id',id).eq('addressee_id',state.socialUser.id).eq('status','pending')
         :await state.supabase.from('friendships').delete().eq('id',id).eq('addressee_id',state.socialUser.id).eq('status','pending');
       if(result.error)throw result.error;
-      await loadSocialGraph();setSocialStatus(accept?'Friend request accepted.':'Friend request declined.');
+      await loadSocialGraph();renderSocialSearchResult();setSocialStatus(accept?'Friend request accepted.':'Friend request declined.');
     } catch(error) {setSocialStatus(`Could not update this friend request: ${error.message}`,true);}
   }
   async function removeSocialFriend(id) {
@@ -3875,6 +3921,12 @@
     }));
     $('#social-profile-form').addEventListener('submit',saveSocialProfile);
     $('#auth-profile-form').addEventListener('submit',saveSocialProfile);
+    $('#refresh-requests').onclick=refreshRequests;
+    $('#friend-visibility').onclick=()=>{
+      switchPage('profile');
+      $('#profile-visibility').scrollIntoView({block:'center'});
+      $('#profile-visibility').focus({preventScroll:true});
+    };
     $('#social-search-form').addEventListener('submit',searchSocialUser);
     $('#social-account').addEventListener('click',handleSocialClick);
     $('#social-feed').addEventListener('submit',event=>{

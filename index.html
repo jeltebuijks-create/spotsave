@@ -298,9 +298,10 @@
             <p class="trip-help" data-i18n="trip.help"></p><div class="social-columns">
               <section class="social-subsection">
                 <h4 data-i18n="trip.find">Find a friend</h4>
-                <form id="social-search-form" class="social-form-row"><input id="social-search-username" maxlength="24" required data-i18n-placeholder="trip.username" placeholder="Search exact username" aria-label="Search a friend's username"><button class="button button-secondary" type="submit" data-i18n="trip.search">Search</button></form>
-                <div id="social-search-result"></div>
-                <h4 data-i18n="trip.requests">Friend requests</h4><div id="social-requests" class="social-list"></div>
+                <div class="friend-identity"><span id="friend-handle"></span><button type="button" class="text-link" id="friend-visibility"></button></div>
+                <form id="social-search-form" class="social-form-row"><input id="social-search-username" maxlength="60" required data-i18n-placeholder="trip.username" placeholder="Search exact username" aria-label="Search by name or username"><button class="button button-secondary" type="submit" data-i18n="trip.search">Search</button></form>
+                <div id="social-search-result" aria-live="polite"></div>
+                <div class="social-section-title"><h4 data-i18n="trip.requests">Friend requests</h4><button class="text-link" type="button" id="refresh-requests" data-i18n="trip.refresh">Refresh</button></div><div id="social-requests" class="social-list"></div>
                 <h4 data-i18n="trip.list">Your friends</h4><div id="social-friends" class="social-list"></div>
               </section>
               <section class="social-subsection">

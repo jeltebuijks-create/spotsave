@@ -218,3 +218,9 @@ body[data-mode="dark"] .friend-tabs button[aria-pressed=true]{color:#111624;back
 #map-shared-place-form :is(input,textarea){font-size:16px}
 #map-shared-place-form label,#map-shared-place-form small{font-size:13px}
 #page-friends .shared-map-place-photo img{object-fit:cover}
+
+.friend-identity{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:12px 0;font-size:13px}
+#social-search-result{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#social-search-result:not(:empty){margin-top:12px}
+#social-search-result .social-search-result{flex-wrap:wrap;gap:8px;margin:6px 0;font-size:14px}
+#social-search-result small{display:block;font-size:13px}
