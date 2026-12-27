@@ -1,0 +1,220 @@
+/* Night palette, preserving each profile accent */
+body:where([data-mode="dark"])[class*="app-theme-"]{
+  color-scheme:dark;--light:#a6c1ff;--ink:#f4f6ff;--muted:#b3bace;--line:#ffffff1a;
+  --theme-ink:var(--ink);--theme-paper:#090a0f;--theme-accent:var(--light);
+  --theme-accent-soft:color-mix(in srgb,var(--light) 15%,#10131c);
+  --theme-accent-faint:#171a26;--theme-accent-dark:var(--light);
+  --navy:var(--light);--card:#161923;--serif:system-ui,sans-serif;
+  background:radial-gradient(ellipse at 10% 12%,#16213d99,transparent 52%),radial-gradient(ellipse at 92% 60%,#291d494f,transparent 58%),#090a0f;
+  background-attachment:fixed
+}
+body:where([data-mode="dark"]).app-theme-blue{--light:#7fcfff}
+body:where([data-mode="dark"]).app-theme-sage{--light:#8ce4c6}
+body:where([data-mode="dark"]).app-theme-violet{--light:#c8abff}
+body:where([data-mode="dark"]).app-theme-sunset{--light:#ffa999}
+body:where([data-mode="dark"])[class] .app-shell,body:where([data-mode="dark"])[class] .app-shell main,body:where([data-mode="dark"])[class] .app-shell .page{background:transparent}
+body:where([data-mode="dark"])[class] :is(.mobile-nav,.topbar,.sidebar){
+ background:#10121bee!important;border-color:var(--line);backdrop-filter:blur(24px);box-shadow:0 12px 40px #0004
+}
+body:where([data-mode="dark"])[class] .app-shell .brand-mark{background:none;color:var(--light)}
+body:where([data-mode="dark"])[class] :is(.mobile-nav,.sidebar) .nav-item{color:var(--muted);transition:background .2s,color .2s}
+body:where([data-mode="dark"])[class] :is(.mobile-nav,.sidebar) .nav-item.active{color:var(--light);background:var(--theme-accent-soft)}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(.search-wrap,.icon-button,.filter-pill,.map-type-button,.view-toggle,.map-label,.map-legend,.map-nearby-status,.map-recenter,.interest-pill,.discover-view-button,.dialog-close,.local-only-badge,.inline-status,.shared-map-connect,.search-results,.search-result,.event-card,.spin-location-search,.discover-interest-label){
+ background:#1b1f2c;color:#e3e8fa;border-color:var(--line)
+}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+ background:#10131c;color:var(--ink);border-color:#ffffff26;outline-color:var(--light)
+}
+body:where([data-mode="dark"])[class] .app-shell .search-wrap input{background:none}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) input::placeholder{color:#acb3c9}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(.feed-aside-card,.feed-card,.feed-empty,.live-location-strip,.profile-section,.profile-settings,.profile-account-card,.profile-stats,.social-card,.friends-info,.discover-roulette,.smart-plan-panel,.discover-feed-tools,.discover-empty-state,.discover-card,.discover-friend-card,.map-save-card,.welcome-card,.place-card,.outing-card,.saved-card,.settings-card,.shared-map-card,.social-post,.detail-body,.discover-teaser,.recent-section,.profile-place-card,.profile-outing-card,.social-empty,.shared-map-detail,.shared-map-subsection,.social-person,.social-row,.shared-map-item,.shared-map-place,.shared-map-idea,.spin-result-card,.detail-content,.form-card,.event-panel),body:where([data-mode="dark"])[class] .dialog{
+  color:var(--ink);border:1px solid var(--line);background:linear-gradient(125deg,#1b1f2c,#11131d);box-shadow:0 12px 38px #0002,inset 0 1px #ffffff05;border-radius:20px
+}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(h1,h2,h3,h4,h5,strong,label,.setting-row,.profile-stats,.collection-summary,.save-copy,.map-toolbar,.spin-result-title,.discover-card-title){color:var(--ink);border-color:var(--line)}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(p,small,.setting-row small,.profile-stats span,.live-location-strip,.spin-location-status,.spin-result,.save-copy span,.feed-caption,.map-nearby-status,.social-status,.social-empty,.profile-empty,.place-meta,.collection-summary span,.discover-meta,.discover-status,.empty-state,.feed-card time){color:var(--muted)}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(.eyebrow,.text-link,.quiet-link,.save-kicker,.tag,.empty-illustration,.teaser-icon,.friends-symbol,.profile-avatar,.spin-intro .eyebrow){color:var(--light)}
+body:where([data-mode="dark"])[class] .app-shell :is(.empty-illustration,.friends-symbol,.teaser-icon,.profile-avatar,.feed-photo-fallback,.profile-place-placeholder,.place-placeholder){background:var(--theme-accent-soft)}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) .button{border-radius:13px;font-size:13px;transition:background .2s,transform .2s}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) .button:active{transform:scale(.97)}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) .button-secondary{background:#ffffff08;color:var(--ink);border:1px solid #ffffff26;box-shadow:none}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) .button-secondary:hover{background:#ffffff19}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) :is(.button-primary,.button-primary strong,.filter-pill.active,.interest-pill.active,.view-toggle.active,.discover-view-button.active){
+ background:#f6f7ff;color:#10121a;border-color:transparent;box-shadow:none
+}
+body:where([data-mode="dark"])[class] :is(.app-shell,.dialog) .button-primary:hover{background:#dae6ff}
+body:where([data-mode="dark"])[class] .app-shell .button-primary strong{background:none}
+body:where([data-mode="dark"])[class] .app-shell .home-save-icon{color:#18254a;background:#dce7ff}
+body:where([data-mode="dark"])[class] .app-shell .feed-welcome{
+ background:linear-gradient(100deg,#151b30 5%,#151c33a1 54%,#28204466),url('night-map.svg') center 38%/cover,#131520;
+ border:1px solid #ffffff21;box-shadow:0 20px 55px #0003;border-radius:26px
+}
+body:where([data-mode="dark"])[class] .app-shell .feed-welcome h2{
+ font:650 clamp(32px,3.55vw,52px)/1.07 system-ui,sans-serif;letter-spacing:-.055em;max-width:19ch;
+ background:linear-gradient(115deg,#fff 25%,var(--light) 75%,#c9adff);background-clip:text;color:transparent;text-wrap:balance
+}
+body:where([data-mode="dark"])[class] .app-shell .feed-welcome p{font-size:15px;line-height:1.55;color:#c4cce1}
+body:where([data-mode="dark"])[class] .app-shell :is(.feed-empty,.feed-aside-card) p{font-size:14px;line-height:1.55}
+body:where([data-mode="dark"])[class] .app-shell :is(.feed-aside-card,.feed-empty,.feed-section-heading) h3{font:600 21px/1.2 system-ui,sans-serif;letter-spacing:-.04em}
+body:where([data-mode="dark"])[class] .app-shell .eyebrow{font-size:10px;letter-spacing:.13em}
+body:where([data-mode="dark"])[class] .app-shell .feed-empty{background:radial-gradient(ellipse at top,#24304c77,transparent 70%),#12151f}
+body:where([data-mode="dark"])[class] .map-column{background:#131622}
+body:where([data-mode="dark"])[class] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.48) brightness(1.35)}
+body:where([data-mode="dark"])[class] .app-shell .spin-center{background:#161c32;color:#fff}
+#repeat-tour{float:right;margin-left:10px}
+@media(max-width:600px){
+ body:where([data-mode="dark"])[class] .app-shell .feed-welcome{border-radius:22px;padding:22px}
+ body:where([data-mode="dark"])[class] .app-shell .feed-welcome h2{font-size:30px}
+ body:where([data-mode="dark"])[class] .app-shell .feed-welcome p{font-size:14px}
+ body:where([data-mode="dark"])[class] .app-shell .button{font-size:12px}
+ #repeat-tour{float:none;margin:0 0 16px}
+}
+#tour-progress{height:4px;border-radius:4px;background:#ffffff1a;overflow:hidden;margin-bottom:20px}
+#tour-progress:before{content:"";display:block;width:var(--progress);height:100%;background:linear-gradient(90deg,#81adff,#cca7ff)}
+#first-tour .tour-art{position:relative;display:grid;place-items:center;height:190px;border-radius:20px;border:1px solid #ffffff15;background:radial-gradient(ellipse,#34477755,#0c10207a),url('night-map.svg') center/cover,#101525;overflow:hidden}
+.sample-scene{position:absolute;inset:0 0 42px;display:grid;place-items:center}
+#first-tour .sample-land,.sample-pin,.sample-wheel,.sample-team{display:none}
+#first-tour[data-step="0"] .sample-land{display:block;width:180px;border:5px solid white;box-shadow:0 8px 26px #0006;transform:rotate(-5deg);border-radius:8px}
+[data-step="1"] .sample-pin{display:block;background:#ff9f0a;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 0 12px #ffffff12,0 0 32px #ff9f0a88}
+.sample-pin:before{content:"";position:absolute;inset:13px;border-radius:50%;background:white}
+.tried .sample-pin{background:#397bff;box-shadow:0 0 0 12px #ffffff12,0 0 30px #397bff}
+[data-step="2"] .sample-wheel{display:block;width:101px;aspect-ratio:1;border:4px solid white;border-radius:50%;background:radial-gradient(circle,#fff 10%,transparent 11%),conic-gradient(#62c6ab 45deg,#ffbf65 0 90deg,#ff7979 0 135deg,#ad96ff 0 180deg,#61bcea 0 225deg,#f390b7 0 270deg,#a4cf65 0 315deg,#ffda68 0);transition:transform 1.1s cubic-bezier(.12,.7,.25,1)}
+.tried .sample-wheel{transform:rotate(610deg)}
+[data-step="3"] .sample-team{display:flex;padding-left:13px}
+.sample-team b{display:grid;place-items:center;width:58px;aspect-ratio:1;border-radius:50%;background:#5564ae;border:3px solid #161929;margin-left:-13px;font-size:20px}
+.sample-team b:nth-child(2){background:#884a84}
+.sample-team b:last-child{background:#227b76}
+#tour-example{position:absolute;bottom:15px;background:#f1f5ff;color:#141624;border:0;border-radius:30px;font-weight:650;font-size:14px;padding:12px 22px}
+#first-tour[data-step="1"] #tour-example:before{content:"";position:absolute;inset:-130px -50px 0}
+#auth-gate #tour-example:disabled{opacity:1;background:#c1fae5}
+#tour-hint{margin:12px 0 20px;font-size:13px;line-height:1.45;color:#c1cbe4}
+#tour-count{text-transform:uppercase;letter-spacing:1.6px}
+#auth-gate #tour-heading{font-size:clamp(24px,5vw,30px);letter-spacing:-.04em}
+#tour-copy{font-size:15px;margin-bottom:0}
+#first-tour .tour-actions{margin-top:20px}
+@media(prefers-reduced-motion:reduce){.sample-wheel{transition:none!important}}
+
+:where([data-mode="dark"]) #page-discover .discover-roulette,:where([data-mode="dark"]) .map-mode #page-map .map-save-card{
+ background:radial-gradient(ellipse at 42% 0%,#28334d88,transparent 65%),#151925;
+ color:var(--ink);border:1px solid #ffffff20;box-shadow:0 12px 40px #0004
+}
+:where([data-mode="dark"]) :is(#page-map #selection-title,#page-discover .spin-intro h3){color:var(--ink)}
+:where([data-mode="dark"]) :is(#page-map #selection-subtitle,#page-discover .spin-result,#page-discover .spin-location-status){color:var(--muted)}
+:where([data-mode="dark"]) #page-map .button-primary span{color:#121827}
+#toast-region{bottom:calc(100px + env(safe-area-inset-bottom));pointer-events:none}
+#page-home .feed-welcome{gap:20px}
+#page-home .feed-welcome h2{margin-bottom:12px}
+#page-home .feed-aside-card{padding:22px}
+#page-home .feed-empty{padding:40px 18px}
+#page-home .feed-aside-card h3{margin:12px 0}
+#page-home .feed-empty .button{margin-top:12px}
+#page-home .feed-aside-card p{margin-bottom:16px}
+#page-home .feed-aside-card .text-link,#page-home .quiet-link{font-size:12px}
+#page-home .feed-section-heading{gap:10px}
+#page-home .feed-section-heading .quiet-link{flex-shrink:0}
+#page-home .live-location-strip{font-size:12px}
+#page-home .live-location-strip button{font-size:12px}
+#auth-gate #first-tour .tour-art{isolation:isolate}
+@media(max-width:500px){
+ #page-home .feed-section-heading{align-items:end}
+ #page-home .live-location-strip{flex-wrap:wrap}
+ #page-home .feed-section-heading .quiet-link{font-size:11px}
+}
+
+body:has(.map-mode) #toast-region{bottom:calc(205px + env(safe-area-inset-bottom))}
+
+#page-profile .profile-account-heading>div{min-width:0;overflow-wrap:anywhere}
+#page-profile .profile-account-heading button{flex-shrink:0}
+#page-profile .social-profile-form label,#page-profile .setting-row small,#page-profile .social-profile-form small,#profile-account-status{font-size:13px;line-height:1.45}
+#page-profile .social-profile-form input{font-size:16px}
+body[data-mode="dark"] #profile-account-status{color:#9de4c8}
+body[data-mode="dark"] #profile-account-status.is-error{color:#ffb5bb}
+body[data-mode="dark"] .profile-account-card :is(label,span:not(.eyebrow),strong){color:#f4f6ff}
+body[data-mode="light"]{color-scheme:light}
+body[data-mode="light"] :is(.app-shell,.dialog) :is(.eyebrow,.text-link,.quiet-link,.setting-row small,.profile-stats span,.social-profile-form small,.profile-account-card label,.profile-section p,.profile-page-header p,.feed-aside-card p,.feed-empty p,.feed-welcome p,.map-save-card .save-copy span){color:#45516a}
+body[data-mode="light"] :is(.app-shell,.dialog) .button-primary{background:var(--theme-accent-dark);color:#fff}
+body[data-mode="light"] .topbar{background:var(--theme-accent-dark)!important}
+body[data-mode="light"] .app-shell .home-save-icon{color:#18254a}
+body[data-mode="light"] .profile-account-card :is(input,strong,button){color:#192137}
+body[data-mode="light"] .profile-account-card input{background:#fff}
+body[data-mode="light"] .app-shell .mobile-brand-line{color:white}
+body[data-mode="light"] .app-shell .brand-mark{background:none;color:white}
+body[data-mode="light"] .app-shell .profile-avatar{color:var(--theme-accent-dark)}
+body[data-mode="light"] .mobile-nav .nav-item.active{color:var(--theme-accent-dark)!important}
+body[data-mode="light"] .app-shell .nav-item:not(.active){color:#45516a}
+
+body[data-mode="light"] .topbar .brand-mark circle:first-of-type{fill:var(--theme-accent-dark)}
+body[data-mode="light"] .app-shell .setting-row strong{color:#1f293d}
+body[data-mode="light"] .app-shell .setting-row select{color:#1f293d;background:#fff}
+body[data-mode="dark"] #page-profile .setting-row select{color:#f4f6ff;background:#10131c}
+body[data-mode="dark"] .app-shell .profile-account-card{background:#161923;border-color:#ffffff20}
+
+/* Keep the foreground and panel colours together for results and saved content. */
+body[data-mode="dark"] #spin-result{
+  background:#101421;color:#f5f7ff;border-color:#ffffff26;box-shadow:0 12px 30px #0003
+}
+body[data-mode="dark"] #spin-result :is(p,.spin-result-credit,.eyebrow),
+body[data-mode="dark"] #spin-candidate-count{color:#c3cee9}
+body[data-mode="dark"] #spin-result .spin-result-hours{background:#242d44;color:#e1e9ff!important}
+body[data-mode="dark"] #spin-result .spin-result-photo{background:linear-gradient(130deg,#283755,#30314b)}
+body[data-mode="dark"] #spin-result .spin-result-placeholder{color:#c3d6ff}
+body[data-mode="dark"] #page-discover .spin-pointer{color:var(--light);text-shadow:0 1px 4px #0e162a}
+body[data-mode="dark"] :is(.app-shell,.dialog) :is(.outing-place-choice,.outing-stop,.outing-reorder button,.feed-comment,.feed-action,.data-chip,.category-chip,.detail-note,.detail-meta,.shared-map-member,.shared-map-place-card,.social-search-result,.social-message,.friend-card,.smart-plan-stop,.social-post-comment,.event-card-body,.discover-card-body,.place-card-body,.event-live-status,.search-result:hover,.profile-photo-input,.feed-comment-form button){
+ background:#222a3c;color:#edf2ff;border-color:#ffffff24
+}
+body[data-mode="dark"] :is(.app-shell,.dialog) :is(.place-card-meta,.place-card-meta span,.detail-address,.detail-meta,.feed-card-header small,.saved-card-actions,.form-field label,.distance-label,.discover-description,.event-venue,.card-source-link,.photo-credit,.social-person-info small,.social-message small,.social-post-body,.friend-card-info small,.feed-note,.feed-comment,.spin-location-status,.search-result span,.outing-place-choice small){color:#c2cce3}
+body[data-mode="light"] :is(.app-shell,.dialog) :is(.place-card-meta,.detail-address,.feed-card-header small,.form-field label,.discover-description,.event-venue,.card-source-link,.photo-credit,.feed-note,.feed-comment,.spin-location-status,.outing-place-choice small,.empty-state p,.collection-summary,.outing-stop,.quiet-link,.text-link,.collection-back){color:#40516c}
+body[data-mode] #activity-wheel .wheel-place-label small{color:#101b34}
+body[data-mode] #spin-discover-button{color:white;background:#172b4d}
+
+body[data-mode="light"] :is(.mobile-nav .nav-item:not(.active),.search-icon,.search-wrap kbd,.view-toggle:not(.active),.form-intro,.form-field small,.local-only-badge,.feed-card-header span,.feed-card-body p,.feed-action,.feed-action span,.feed-photo-fallback,.distance-filter,.distance-label,.place-card-body p,.saved-card-actions>span,.image-fallback){
+  color:#40516c
+}
+body[data-mode="dark"] :is(.saved-card-actions>span,.feed-card-header span,.outing-place-choice label,.outing-place-choice span){color:#ced8ef}
+body[data-mode="dark"] :is(.discover-card .place-image .image-fallback,.image-fallback,.event-image-fallback){background:linear-gradient(145deg,#29344e,#202536);color:#bfceec}
+body[data-mode="dark"] .saved-card-actions{border-color:var(--line)}
+body[data-mode] .favorite-button{background:#fff;color:#354464}
+body[data-mode] .favorite-button.is-favorite{color:#b32a4a}
+body[data-mode] .saved-card-actions>span{font-size:11px}
+body[data-mode] .outing-place-choice{font-size:13px}
+body[data-mode="dark"] .outing-place-choice input[type=checkbox]{accent-color:#a6c1ff}
+
+body[data-mode="light"] :is(.detail-note,.detail-note small,.detail-meta,.detail-meta span,.settings-card p,.event-image-fallback){color:#40516c}
+
+#map-switch{pointer-events:auto;min-width:0;width:min(230px,48vw);text-overflow:ellipsis;border-radius:14px;padding:11px 12px;border:1px solid #8794ad55;background:white;color:#18253d;font-size:14px;font-weight:650;box-shadow:0 6px 24px #0002}
+body[data-mode="dark"] #map-switch{background:#161c2b;color:#f5f7ff}
+#map-add-shared-place{white-space:normal;flex-shrink:0;max-width:48%}
+#map-target,#selection-title{overflow-wrap:anywhere}
+#map-target{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#page-map .save-copy{min-width:0}
+#page-map .custom-marker.shared.has-photo{border:3px solid #9d7afb}
+#page-map .custom-marker.shared:not(.has-photo){background:#7548bf;color:white}
+.friend-tabs{display:flex;gap:6px;border-radius:16px;background:#8894b41c;padding:5px;margin-bottom:16px;width:fit-content;max-width:100%}
+.friend-tabs button{border:0;background:transparent;color:inherit;font-weight:600;font-size:14px;padding:12px 18px;border-radius:12px;cursor:pointer}
+.friend-tabs button[aria-pressed=true]{background:var(--theme-accent-dark);color:white}
+body[data-mode="dark"] .friend-tabs button[aria-pressed=true]{color:#111624;background:var(--light)}
+#page-friends .trip-help{font-size:14px;line-height:1.55;margin:12px 0;max-width:68ch}
+#page-friends .social-card h4{font-size:16px;margin:16px 0 10px}
+#page-friends :is(.social-empty,.inline-status,.shared-map-card-copy small,.shared-map-member,.shared-map-place-copy p,.social-person-info small,.social-post-body,.shared-map-idea-copy p){font-size:13px;line-height:1.5}
+#page-friends :is(input,textarea,select){min-width:0;font-size:14px;min-height:42px}
+#page-friends .social-subsection,#page-friends .shared-map-card-copy{min-width:0;overflow-wrap:anywhere}
+#shared-map-detail{scroll-margin-top:94px}
+#map-shared-place-form input[type=file]{padding:10px;height:auto;max-width:100%}
+#trip-upload-status{font-size:14px;overflow-wrap:anywhere}
+#page-friends .friends-info:has(#connect-social-account.hidden){display:none}
+@media(max-width:700px){
+ #page-map .map-toolbar:has(#map-switch:not(.hidden)){height:auto;flex-wrap:wrap;gap:6px;align-items:flex-start}
+ #page-map .map-toolbar:has(#map-switch:not(.hidden)) .map-tools{display:flex;flex-wrap:wrap;gap:4px}
+ #page-friends :is(.social-section-title,.shared-map-detail-actions,.section-heading,.shared-map-create-form,.social-form-row){flex-wrap:wrap;gap:8px}
+ #page-friends .friend-tabs{width:100%}
+ #page-friends .friend-tabs button{flex:1;padding:10px 4px;font-size:13px}
+}
+
+#shared-map-status:empty,#page-friends .inline-status:empty{display:none}
+#page-friends .friends-info:has(#connect-social-account:not(.hidden)) ~ #people-panel{display:none}
+#page-friends:has([data-friend-panel="maps"][aria-pressed="true"]) .friends-info{display:none}
+#page-friends #shared-maps-card:has(#shared-map-account-content:not(.hidden)) [data-i18n="friends.sharedDescription"]{display:none}
+#page-friends .shared-map-card-copy strong,#page-friends .social-person-info strong{font-size:15px}
+#shared-map-detail .social-section-title{flex-wrap:wrap}
+#map-shared-place-form :is(input,textarea){font-size:16px}
+#map-shared-place-form label,#map-shared-place-form small{font-size:13px}
+#page-friends .shared-map-place-photo img{object-fit:cover}

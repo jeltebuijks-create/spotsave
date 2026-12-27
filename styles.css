@@ -675,7 +675,7 @@ body[class*="app-theme-"] .auth-gate-card{border-color:color-mix(in srgb,var(--t
 #page-discover .discover-roulette .spin-intro .eyebrow{font-size:8px}
 #page-discover .discover-roulette .spin-location-status{min-height:18px}
 #page-discover .spin-game{min-height:270px}
-#page-discover .activity-wheel{width:min(210px,58vw);height:min(210px,58vw)}
+
 #page-discover .discover-grid{gap:12px}
 #page-discover .discover-card{border-radius:16px}
 
@@ -686,7 +686,7 @@ body[class*="app-theme-"] .auth-gate-card{border-color:color-mix(in srgb,var(--t
     padding:12px;
   }
   #page-discover .spin-game{min-height:250px}
-  #page-discover .activity-wheel{width:190px;height:190px}
+
   #page-discover .discover-filters{overflow:hidden}
   #page-discover .filter-pills{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
   #page-discover .filter-pill{flex:none}
@@ -1231,10 +1231,7 @@ body[class*="app-theme-"] .auth-gate-card{border-color:color-mix(in srgb,var(--t
     #page-discover .spin-game{
       min-height:250px;
     }
-    #page-discover .activity-wheel{
-      width:190px;
-      height:190px;
-    }
+
     #page-discover .discover-grid{
       grid-template-columns:repeat(2,minmax(0,1fr));
     }
@@ -1431,9 +1428,43 @@ body[class*="app-theme-"] .auth-gate-card{border-color:color-mix(in srgb,var(--t
 body[class*="app-theme-"] .custom-marker.saved{background:#397bff}
 body[class*="app-theme-"] .custom-marker.selected{background:#ff9f0a}
 body[class*="app-theme-"] .custom-marker.discover{background:#34c759}
-.spin-wheel-wrap{position:relative!important}
-.spin-wheel-wrap>.spin-center{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important}
-.spin-wheel-wrap>.spin-center:hover{transform:translate(-50%,-50%) scale(1.06)!important}
+/* Both layers use the same square, even while the wheel turns. */
+#page-discover .spin-wheel-wrap{
+  width:min(100%,270px);aspect-ratio:1;container-type:inline-size;
+  grid-template:100% / 100%;place-items:center
+}
+#activity-wheel,#spin-discover-button{
+  position:relative;inset:auto;grid-area:1/1;margin:0;box-sizing:border-box;transform-origin:center
+}
+#activity-wheel{width:100%;height:100%;--spin-radius:-34cqi}
+#spin-discover-button{width:clamp(62px,29cqi,78px);height:auto;aspect-ratio:1;padding:5px}
+#activity-wheel .wheel-place-label{width:29cqi;font-size:clamp(7px,3.2cqi,9px);color:#101b34}
+#activity-wheel .wheel-place-label small{color:inherit}
+#page-discover .spin-pointer{top:-13px}
+#page-discover .spin-game{min-width:0;align-items:center}
+#page-discover .spin-outcome{width:100%;container-type:inline-size}
+@media(min-width:601px){
+  #page-discover .spin-game{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.15fr)}
+}
+@media(max-width:600px){
+  #page-discover .spin-game{padding-top:12px}
+  #page-discover .spin-wheel-wrap{flex:none}
+}
+.collection-back{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px;margin-bottom:12px;scroll-margin-top:94px}
+.collection-back span:first-child{font-size:20px}
+#spin-result{grid-template-columns:minmax(0,1fr);padding:14px;gap:12px;background:#fff;color:#152139}
+#spin-result .spin-result-photo{width:100%;height:112px}
+#spin-result .spin-result-copy h4{font-size:18px;color:inherit}
+#spin-result .spin-result-copy p,#spin-result .spin-result-credit,#spin-result .eyebrow,#spin-candidate-count{font-size:12px;color:#465571;line-height:1.55}
+#spin-result .spin-result-links .button{font-size:12px;white-space:normal;min-height:39px;overflow-wrap:anywhere}
+#spin-result .spin-result-hours{font-size:12px!important}
+@container (min-width:430px){
+  #spin-result{grid-template-columns:110px minmax(0,1fr)}
+}
+@media(max-width:420px){
+  #profile-outings-section .section-heading,#profile-saved-section .section-heading{align-items:flex-start;flex-direction:column;gap:12px}
+}
+
 .custom-marker.has-photo{width:36px;height:36px;overflow:hidden;border:2px solid #fff;border-radius:50%;background:#fff;transform:none;box-shadow:0 2px 9px #172b4d55}
 .custom-marker.has-photo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .custom-marker.has-photo span{display:none}

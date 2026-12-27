@@ -10,25 +10,66 @@
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="night.css">
 </head>
-<body>
-  <section id="auth-gate" class="auth-gate hidden" aria-labelledby="auth-title">
+<body class="auth-locked">
+  <div id="launch" hidden>
+    <div class="story-world" aria-hidden="true">
+      <div class="story-memory alps"><img data-photo="1470770841072-f978cf4d019e" alt=""></div>
+      <div class="story-memory coast"><img data-photo="1507525428034-b723cf961d3e" alt=""></div>
+      <div class="story-memory kyoto"><img data-photo="1493976040374-85c8e12f0c0e" alt=""></div>
+    </div>
+    <div class="story-brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5a11.5 11.5 0 0 0-11.5 11.6C8.5 23 20 36.5 20 36.5S31.5 23 31.5 15.1A11.5 11.5 0 0 0 20 3.5Z" fill="currentColor"/><circle cx="20" cy="15" r="5.1" fill="#fff"/><circle cx="20" cy="15" r="2.1" fill="currentColor"/></svg><strong>SpotSave</strong><span>Every place has a story.</span></div>
+  </div>
+  <script>
+    (() => {
+      const splash=document.getElementById('launch');
+      const replayIntro=true;
+      try{if(!replayIntro&&localStorage.getItem('spotsave-launch-v1'))return;}catch{}
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!reduced)splash.querySelectorAll('[data-photo]').forEach(img=>img.src='intro/'+img.dataset.photo+'.jpg');
+      splash.hidden=false;
+      document.body.classList.add('launching');
+      setTimeout(()=>{
+        try{localStorage.setItem('spotsave-launch-v1','1');}catch{}
+        document.body.classList.remove('launching');
+        splash.remove();
+      },reduced?650:4800);
+    })();
+  </script>
+  <section id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
     <div class="auth-gate-card">
       <a class="brand auth-brand" href="#" aria-label="SpotSave">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5a11.5 11.5 0 0 0-11.5 11.6C8.5 23 20 36.5 20 36.5S31.5 23 31.5 15.1A11.5 11.5 0 0 0 20 3.5Z" fill="currentColor"/><circle cx="20" cy="15" r="5.1" fill="#fff"/><circle cx="20" cy="15" r="2.1" fill="currentColor"/></svg>
         <span>spot<span class="brand-heavy">save</span></span>
       </a>
-      <div id="auth-login-panel">
+    <div id="first-tour" class="hidden" aria-live="polite">
+      <div id="tour-content">
+        <div id="tour-progress"></div>
+        <div class="tour-art">
+          <div class="sample-scene" aria-hidden="true">
+            <svg viewBox="0 0 230 114" class="sample-land"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#635ebb"/><stop offset="1" stop-color="#ffba9b"/></linearGradient></defs>
+              <rect width="230" height="114" fill="url(#sky)"/><circle cx="157" cy="47" r="20" fill="#ffe1b4"/>
+              <path d="M0 81L62 30 92 59 113 42 167 78 206 54 230 74V114H0" fill="#524774"/>
+              <path d="M0 76Q91 62 230 82V114H0" fill="#998cc6"/><path d="M0 53Q25 58 112 86L0 100M230 63Q207 85 143 90L230 98" fill="#232342"/>
+              <path stroke="#ffd7c3" d="M143 81h25m-21 5h16m-12 5h8"/>
+            </svg>
+            <span class="sample-pin"></span><span class="sample-wheel"></span>
+            <div class="sample-team"><b>J</b><b>M</b><b>S</b></div>
+          </div>
+          <button type="button" id="tour-example"></button>
+        </div>
+        <div id="tour-hint"></div>
+        <b id="tour-count"></b><h1 id="tour-heading"></h1><p id="tour-copy"></p>
+      </div>
+      <div class="tour-actions"><button type="button" id="tour-back"></button><button type="button" class="button button-primary" id="tour-next"></button></div>
+    </div>
+      <div id="auth-login-panel" class="hidden">
         <div class="auth-layout">
           <div class="auth-story">
-            <span class="eyebrow" data-i18n="auth.eyebrow">YOUR PLACES, YOUR PEOPLE</span>
-            <h1 id="auth-title" data-i18n="auth.title">A good place to start.</h1>
-            <p class="auth-intro" data-i18n="auth.intro">Sign in to pick up where you left off, or make an account to start saving places.</p>
-            <div class="auth-story-visual" aria-hidden="true">
-              <div class="auth-map-lines"></div><span class="auth-map-pin"><svg viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-              <div class="auth-map-card"><span class="auth-map-card-dot"></span><span><strong data-i18n="auth.cardTitle">A spot worth saving</strong><small data-i18n="auth.cardHint">Your next memory starts nearby.</small></span><b>↗</b></div>
-            </div>
-            <div class="auth-story-points"><span><i>✓</i><span data-i18n="auth.pointPlaces">Your places, always close</span></span><span><i>✓</i><span data-i18n="auth.pointFriends">Find new places with friends</span></span></div>
+            <h1 id="auth-title">Your world. <span>Your memories.</span></h1>
+            <p class="auth-intro">Discover, save and share the places that matter.</p>
           </div>
           <div class="auth-form-panel">
             <div class="auth-mode-tabs" role="tablist" aria-label="Account access">
@@ -41,11 +82,13 @@
               <button class="button button-google" id="auth-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.2C14.2 15.6 18.7 12 24 12Z"/></svg><span data-i18n="auth.google">Continue with Google</span></button>
               <div class="auth-divider"><span data-i18n="auth.orEmail">or continue with email</span></div>
               <form id="auth-email-form" class="auth-form">
+                <div class="registration-only hidden"><label id="name-label" for="auth-name">Name</label><input id="auth-name" maxlength="60" autocomplete="name" required disabled></div>
                 <label for="auth-email" data-i18n="auth.email">Email address</label>
                 <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
                 <div class="auth-password-label"><label for="auth-password" data-i18n="auth.password">Password</label><button class="text-link" id="auth-forgot-link" type="button" data-i18n="auth.forgot">Forgot password?</button></div>
                 <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="••••••••">
                 <small id="auth-password-hint" class="auth-password-hint hidden" data-i18n="auth.passwordHint">Use at least 8 characters.</small>
+                <div class="registration-only hidden"><label id="confirm-label" for="auth-confirm">Confirm password</label><input id="auth-confirm" type="password" minlength="8" autocomplete="new-password" required disabled></div>
                 <button class="button button-primary" id="auth-submit" type="submit" data-i18n="auth.loginSubmit">Sign in</button>
               </form>
               <p id="auth-switch-prompt" class="auth-switch-prompt"><span id="auth-switch-label">New to SpotSave?</span> <button id="auth-switch-action" type="button" data-auth-mode="signup">Create an account</button></p>
@@ -93,7 +136,7 @@
         <p class="auth-intro" data-i18n="auth.setupIntro">SpotSave requires an account to continue. Add your Supabase project URL and public anon key to supabase-config.js, then apply the provided schema.</p>
         <a class="button button-primary" href="README.md" target="_blank" rel="noopener noreferrer" data-i18n="auth.setupLink">Open setup guide</a>
       </div>
-      <div id="auth-loading-panel" class="hidden" role="status" aria-live="polite">
+      <div id="auth-loading-panel" role="status" aria-live="polite">
         <span class="eyebrow" data-i18n="auth.loadingEyebrow">SECURELY CONNECTING</span>
         <h1 data-i18n="auth.loadingTitle">Getting your account ready…</h1>
         <p class="auth-intro" data-i18n="auth.loadingIntro">This may take a moment.</p>
@@ -131,18 +174,18 @@
       <section id="page-home" class="page content-page feed-page">
         <div class="feed-welcome"><div><span class="eyebrow" data-i18n="home.eyebrow">YOUR LITTLE CORNER OF THE WORLD</span><h2 data-i18n="home.title">Places are better when they’re remembered.</h2><p data-i18n="home.description">Your saved moments and nearby inspiration, together in one place.</p></div><button class="button button-primary home-save-cta" id="home-primary-save"><span class="home-save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h3l1.5-2h5L16 8h3v11H5z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span><span><strong data-i18n="home.save">Save location</strong></span><b aria-hidden="true">→</b></button></div>
         <div class="live-location-strip"><span class="live-dot"></span><span id="home-location-status" data-i18n="location.off">Live location is off</span><button class="text-link" id="home-location-toggle" type="button" data-i18n="location.turnOn">Turn on</button></div>
-        <div class="feed-layout"><div><div class="section-heading feed-section-heading"><div><span class="eyebrow">YOUR RECENT MEMORIES</span><h3>From your little atlas</h3></div><button class="quiet-link" data-page="saved">All saved places →</button></div><div id="feed-list" class="feed-list"></div></div><aside class="feed-aside"><div class="feed-aside-card"><span class="eyebrow">A FRESH IDEA</span><h3>Make today a little more interesting.</h3><p>Find real parks, sports spots, cafés and places around you.</p><button class="button button-secondary" data-page="discover">Explore nearby ↗</button></div><div class="feed-aside-card"><span class="eyebrow">YOUR PLANS</span><h3>Make an outing of it.</h3><p>Collect your favorite stops into one simple plan.</p><button class="text-link" data-page="outings">See your outings →</button></div></aside></div>
+        <div class="feed-layout"><div><div class="section-heading feed-section-heading"><div><span class="eyebrow" data-i18n="welcome.0">YOUR RECENT MEMORIES</span><h3 data-i18n="welcome.1">From your little atlas</h3></div><button class="quiet-link" data-page="saved" data-i18n="welcome.2">All saved places →</button></div><div id="feed-list" class="feed-list"></div></div><aside class="feed-aside"><div class="feed-aside-card"><span class="eyebrow" data-i18n="welcome.3">A FRESH IDEA</span><h3 data-i18n="welcome.4">Make today a little more interesting.</h3><p data-i18n="welcome.5">Find real parks, sports spots, cafés and places around you.</p><button class="button button-secondary" data-page="discover" data-i18n="welcome.6">Explore nearby ↗</button></div><div class="feed-aside-card"><span class="eyebrow" data-i18n="welcome.7">YOUR PLANS</span><h3 data-i18n="welcome.8">Make an outing of it.</h3><p data-i18n="welcome.9">Collect your favorite stops into one simple plan.</p><button class="text-link" data-page="outings" data-i18n="welcome.10">See your outings →</button></div></aside></div>
       </section>
       <section id="page-map" class="page page-home hidden">
         <div class="workspace">
           <div class="map-column">
-            <div class="map-toolbar"><div class="map-label"><span class="live-dot is-off" id="map-location-dot" aria-hidden="true"></span><span id="map-caption">Explore the map</span></div><div class="map-tools"><button class="map-type-button hidden" id="map-add-shared-place" type="button" data-i18n="friends.mapAddSelected">Add selected place to trip</button><button class="map-type-button" id="map-find-activities" data-i18n="map.findActivities">Find things to do</button><button class="map-type-button" id="map-live-location" data-i18n="location.turnOn">Turn on live location</button><button class="map-type-button" id="map-reset" data-i18n="map.reset">Show nearby places ↗</button></div></div>
+            <div class="map-toolbar"><select class="hidden" id="map-switch" aria-label="Kaart kiezen"></select><div class="map-label"><span class="live-dot is-off" id="map-location-dot" aria-hidden="true"></span><span id="map-caption">Explore the map</span></div><div class="map-tools"><button class="map-type-button" id="map-find-activities" data-i18n="map.findActivities">Find things to do</button><button class="map-type-button" id="map-live-location" data-i18n="location.turnOn">Turn on live location</button><button class="map-type-button" id="map-reset" data-i18n="map.reset">Show nearby places ↗</button></div></div>
             <div id="map" role="application" aria-label="Interactive map"></div>
             <button class="map-recenter" id="map-recenter" type="button" aria-label="Center on my live location" title="Center on my live location">◎</button>
             <div class="map-legend"><span><i class="legend-pin saved-pin"></i><span data-i18n="map.saved">Saved</span></span><span><i class="legend-pin selected-pin"></i><span data-i18n="map.selected">Selected</span></span><span><i class="legend-pin discover-pin"></i><span data-i18n="map.nearby">Nearby things to do</span></span></div>
             <div class="map-nearby-status" id="map-nearby-status" aria-live="polite">Load nearby activities to see their pins on the map.</div>
             <div class="map-error hidden" id="map-error"><strong>Map tiles couldn't load.</strong><span>You can still save places from your current location or search.</span></div>
-            <div class="map-save-card"><div class="save-copy"><span class="save-kicker">A PLACE WORTH REMEMBERING?</span><strong id="selection-title">Save where you are</strong><span id="selection-subtitle">We'll add the photo and details to your collection.</span></div><button class="button button-primary save-button" id="save-location"><span class="camera-glyph">◉</span> Save location <span class="button-arrow">→</span></button></div>
+            <div class="map-save-card hidden"><div class="save-copy"><span class="save-kicker" id="map-target">A PLACE WORTH REMEMBERING?</span><strong id="selection-title">Save where you are</strong><span id="selection-subtitle">We'll add the photo and details to your collection.</span></div><button class="button button-primary hidden" id="map-add-shared-place" type="button" data-i18n="trip.add">Add selected place to trip</button><button class="button button-primary save-button" id="save-location"><span class="camera-glyph">◉</span> <span data-i18n="home.save">Save location</span> <span class="button-arrow">→</span></button></div>
           </div>
           <aside class="home-aside">
             <section class="welcome-card"><div class="welcome-top"><span class="sun-icon">✳</span><span class="tag">YOUR PERSONAL MAP</span></div><h2>Little places.<br><em>Big memories.</em></h2><p>Save a spot before the moment slips away. Your photo, place and notes, all in one place.</p><button class="button button-primary" id="home-save-location">Save location</button><button class="text-link" data-page="saved">Your collection <span>→</span></button><div class="scribble" aria-hidden="true">⌁</div></section>
@@ -152,12 +195,13 @@
         </div>
       </section>
       <section id="page-saved" class="page content-page hidden">
+        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to profile</span></button>
         <div class="content-toolbar"><div><span class="eyebrow">YOUR PERSONAL ATLAS</span><h2>Places you want to keep.</h2></div><div class="toolbar-controls"><input id="saved-search" type="search" placeholder="Search your places" aria-label="Search saved places"><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option><option>Food & drink</option><option>Nature</option><option>Culture</option><option>Stay</option><option>Shopping</option><option>Other</option></select><button class="view-toggle active" data-view="grid" title="Grid view">▦</button><button class="view-toggle" data-view="list" title="List view">☷</button></div></div>
         <div class="collection-summary"><span id="collection-count">0 places collected</span><span>Only you can see these places on this device.</span></div><div id="saved-grid" class="saved-grid"></div>
         <div id="saved-empty" class="empty-state hidden"><div class="empty-illustration">⌖</div><h3>Your atlas is waiting.</h3><p>Save a place that made you pause. It’ll be right here when you want to find it again.</p><button class="button button-primary" data-page="home">Find a place <span>→</span></button></div>
       </section>
       <section id="page-discover" class="page content-page hidden">
-        <div class="content-toolbar discover-heading"><div><span class="eyebrow" data-i18n="discover.eyebrow">REAL PLACES AROUND YOU</span><h2 data-i18n="discover.title">Something good is nearby.</h2></div><button class="button button-secondary" id="refresh-discover">↻ &nbsp;Find near me</button></div>
+        <div class="content-toolbar discover-heading"><div><span class="eyebrow" data-i18n="discover.eyebrow">REAL PLACES AROUND YOU</span><h2 data-i18n="discover.title">Something good is nearby.</h2></div><button class="button button-secondary" id="refresh-discover">↻ <span data-i18n="welcome.14">Find near me</span></button></div>
         <section class="discover-roulette" aria-labelledby="spin-title">
           <div class="spin-intro">
             <span class="eyebrow" data-i18n="discover.spinEyebrow">YOUR NEXT LITTLE ADVENTURE</span>
@@ -244,23 +288,24 @@
         <div id="discover-grid" class="discover-grid"></div>
       </section>
       <section id="page-friends" class="page content-page hidden">
-        <div class="content-toolbar"><div><span class="eyebrow">GOOD PLACES, BETTER TOGETHER</span><h2>Friends.</h2></div><button class="button button-primary" id="invite-friend">Invite friend ↗</button></div>
+        <div class="content-toolbar"><div><span class="eyebrow" data-i18n="trip.group">GOOD PLACES, BETTER TOGETHER</span><h2 data-i18n="trip.title">Friends.</h2></div><button class="button button-primary" id="invite-friend" data-i18n="trip.invite">Invite friend ↗</button></div>
+        <div class="friend-tabs"><button type="button" aria-pressed="true" data-friend-panel="people" data-i18n="trip.people">Friends</button><button type="button" aria-pressed="false" data-friend-panel="maps" data-i18n="trip.maps">Shared maps</button></div>
         <div class="friends-info"><div class="friends-symbol">♧</div><div><button class="button button-primary" id="connect-social-account" type="button" data-i18n="friends.connect">Sign in or create an account</button></div></div>
-        <section class="social-card">
-          <div class="section-heading"><div><span class="eyebrow">YOUR SPOTSAVE ACCOUNT</span><h3>Friends, feed & messages</h3></div><span class="local-only-badge">Private by default</span></div>
+        <section class="social-card" id="people-panel">
+          <div class="section-heading"><div><span class="eyebrow" data-i18n="trip.account">YOUR SPOTSAVE ACCOUNT</span><h3 data-i18n="trip.feed">Friends, feed & messages</h3></div><span class="local-only-badge" data-i18n="trip.private">Private by default</span></div>
           <div id="social-status" class="inline-status" role="status" aria-live="polite">Online friend sharing isn’t available yet. Your places stay on this device.</div>
           <div id="social-account" class="social-account hidden">
-            <div class="social-columns">
+            <p class="trip-help" data-i18n="trip.help"></p><div class="social-columns">
               <section class="social-subsection">
-                <h4>Find a friend</h4>
-                <form id="social-search-form" class="social-form-row"><input id="social-search-username" maxlength="24" required placeholder="Search exact username" aria-label="Search a friend's username"><button class="button button-secondary" type="submit">Search</button></form>
+                <h4 data-i18n="trip.find">Find a friend</h4>
+                <form id="social-search-form" class="social-form-row"><input id="social-search-username" maxlength="24" required data-i18n-placeholder="trip.username" placeholder="Search exact username" aria-label="Search a friend's username"><button class="button button-secondary" type="submit" data-i18n="trip.search">Search</button></form>
                 <div id="social-search-result"></div>
-                <h4>Friend requests</h4><div id="social-requests" class="social-list"></div>
-                <h4>Your friends</h4><div id="social-friends" class="social-list"></div>
+                <h4 data-i18n="trip.requests">Friend requests</h4><div id="social-requests" class="social-list"></div>
+                <h4 data-i18n="trip.list">Your friends</h4><div id="social-friends" class="social-list"></div>
               </section>
               <section class="social-subsection">
-                <div class="social-section-title"><h4>Friends’ places</h4><button class="button button-secondary" id="social-refresh-feed" type="button">Refresh</button></div>
-                <button class="button button-primary" id="social-share-place" type="button">Share my latest saved place</button>
+                <div class="social-section-title"><h4 data-i18n="trip.posts">Friends’ places</h4><button class="button button-secondary" id="social-refresh-feed" type="button" data-i18n="trip.refresh">Refresh</button></div>
+                <button class="button button-primary" id="social-share-place" type="button" data-i18n="trip.share">Share my latest saved place</button>
                 <div id="social-feed" class="social-feed"></div>
               </section>
             </div>
@@ -271,12 +316,12 @@
             </section>
           </div>
         </section>
-        <section class="social-card shared-maps-card" id="shared-maps-card">
+        <section class="social-card shared-maps-card hidden" id="shared-maps-card">
           <div class="section-heading"><div><span class="eyebrow" data-i18n="friends.sharedEyebrow">PLAN IT TOGETHER</span><h3 data-i18n="friends.sharedTitle">Shared trip maps</h3><p data-i18n="friends.sharedDescription">Make a map for a holiday or day out. Everyone you invite can add places, photos and ideas.</p></div><button class="button button-secondary" id="shared-maps-refresh" type="button" data-i18n="friends.refresh">Refresh</button></div>
           <div id="shared-map-status" class="inline-status" role="status" aria-live="polite"></div>
           <div id="shared-map-connect" class="shared-map-connect hidden"><p data-i18n="friends.sharedConnect">Connect a SpotSave account to create shared maps and invite real friends.</p><button class="button button-primary" type="button" data-connect-account data-i18n="friends.connect">Sign in or create an account</button></div>
           <div id="shared-map-account-content" class="hidden">
-            <form id="shared-map-create-form" class="shared-map-create-form"><label class="visually-hidden" for="shared-map-name" data-i18n="friends.mapName">Trip or day-out name</label><input id="shared-map-name" name="name" maxlength="100" required data-i18n-placeholder="friends.mapNamePlaceholder" placeholder="For example: Summer holiday"><button class="button button-primary" type="submit" data-i18n="friends.createMap">Create a shared map</button></form>
+            <p class="trip-help" data-i18n="trip.steps"></p><form id="shared-map-create-form" class="shared-map-create-form"><label class="visually-hidden" for="shared-map-name" data-i18n="friends.mapName">Trip or day-out name</label><input id="shared-map-name" name="name" maxlength="100" required data-i18n-placeholder="friends.mapNamePlaceholder" placeholder="For example: Summer holiday"><button class="button button-primary" type="submit" data-i18n="friends.createMap">Create a shared map</button></form>
             <div id="shared-map-list" class="shared-map-list"></div>
             <div id="shared-map-empty" class="social-empty hidden" data-i18n="friends.noMaps">No shared maps yet. Create one, then invite accepted friends.</div>
             <section id="shared-map-detail" class="shared-map-detail hidden" aria-live="polite">
@@ -288,7 +333,7 @@
             </section>
           </div>
         </section>
-        <div class="friends-shortcuts"><button class="button button-secondary" data-page="saved">Saved places</button><button class="button button-secondary" data-page="discover">Find somewhere together</button></div>
+        <div class="friends-shortcuts"><button class="button button-secondary" data-page="saved" data-i18n="trip.saved">Saved places</button><button class="button button-secondary" data-page="discover" data-i18n="trip.together">Find somewhere together</button></div>
       </section>
       <section id="page-profile" class="page content-page hidden">
         <div class="profile-page-header"><div class="profile-avatar" id="profile-avatar">S</div><div><span class="eyebrow" data-i18n="profile.eyebrow">YOUR SPOTSAVE ACCOUNT</span><h2 id="profile-name-display">Your little atlas</h2><p id="profile-bio-display">A personal collection of places to keep.</p></div><button class="button button-secondary" id="edit-profile" data-i18n="profile.edit">Edit profile</button></div>
@@ -304,17 +349,15 @@
         <div class="profile-stats"><div><strong id="profile-place-count">0</strong><span data-i18n="profile.places">Saved places</span></div><div><strong id="profile-outing-count">0</strong><span data-i18n="profile.outings">Outings</span></div><div><strong id="profile-visibility-stat" data-i18n="profile.private">Private</strong><span data-i18n="profile.onDevice">Stored on this device</span></div></div>
         <section class="profile-section" id="profile-saved-section">
           <div class="section-heading"><div><span class="eyebrow" data-i18n="profile.collectionEyebrow">YOUR PLACES</span><h3 data-i18n="profile.places">Saved places</h3></div><button class="button button-secondary" id="profile-view-saved" type="button" data-page="saved"><span data-i18n="profile.viewPlaces">View all saved places</span> <span aria-hidden="true">→</span></button></div>
-          <div id="profile-saved-list" class="profile-item-list hidden"></div>
-          <p id="profile-saved-empty" class="profile-empty hidden" data-i18n="profile.emptyPlaces">Your saved places will appear here.</p>
         </section>
         <section class="profile-section" id="profile-outings-section">
-          <div class="section-heading"><div><span class="eyebrow" data-i18n="profile.outingsEyebrow">PLANS</span><h3 data-i18n="profile.outings">Outings</h3></div><button class="button button-secondary" id="profile-create-outing" type="button" data-i18n="profile.newOuting">New outing</button></div>
-          <div id="profile-outings-list" class="profile-item-list"></div>
-          <p id="profile-outings-empty" class="profile-empty" data-i18n="profile.emptyOutings">Your outing plans will appear here.</p>
+          <div class="section-heading"><div><span class="eyebrow" data-i18n="profile.outingsEyebrow">PLANS</span><h3 data-i18n="profile.outings">Outings</h3></div><button class="button button-secondary" id="profile-view-outings" type="button" data-page="outings"><span data-i18n="profile.viewOutings">View all outings</span> <span aria-hidden="true">→</span></button></div>
         </section>
         <section class="profile-settings">
+          <button class="button button-secondary" id="repeat-tour" type="button">View tutorial</button>
           <div class="section-heading"><div><span class="eyebrow" data-i18n="settings.eyebrow">YOUR APP, YOUR WAY</span><h3 data-i18n="settings.title">App settings</h3></div></div>
           <label class="setting-row" for="language-select"><span><strong data-i18n="settings.language">Language</strong><small data-i18n="settings.languageHint">Choose the language used in SpotSave.</small></span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="nl">Nederlands</option></select></label>
+          <label class="setting-row" for="profile-mode"><span><strong data-i18n="mode.label">Appearance</strong><small data-i18n="mode.hint">Choose light or dark independently of your accent colour.</small></span><select id="profile-mode" data-display-mode><option value="dark" data-i18n="mode.dark">Dark</option><option value="light" data-i18n="mode.light">Light</option></select></label>
           <label class="setting-row" for="profile-style"><span><strong data-i18n="settings.style">App style</strong><small data-i18n="settings.styleHint">Choose a premium accent for SpotSave.</small></span><select id="profile-style" aria-label="App style"><option value="navy">Navy</option><option value="blue">Blue</option><option value="sage">Sage</option><option value="violet">Violet</option><option value="sunset">Sunset</option></select></label>
           <label class="setting-row" for="profile-visibility"><span><strong data-i18n="settings.visibility">Account visibility</strong><small id="profile-visibility-hint" data-i18n="settings.visibilityPrivate">Only accepted friends can find and view your account.</small></span><select id="profile-visibility" aria-label="Account visibility"><option value="private" data-i18n="settings.visibilityPrivateOption">Private</option><option value="public" data-i18n="settings.visibilityPublicOption">Public</option></select></label>
           <div class="setting-row"><span><strong data-i18n="location.label">Live location</strong><small id="profile-location-status" data-i18n="location.off">Live location is off</small></span><button class="button button-secondary" id="profile-location-toggle" type="button" data-i18n="location.turnOn">Turn on</button></div>
@@ -326,12 +369,14 @@
         </section>
       </section>
       <section id="page-outings" class="page content-page hidden">
+        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to profile</span></button>
         <div class="content-toolbar"><div><span class="eyebrow">MAKE A DAY OF IT</span><h2>A few stops, one lovely outing.</h2><p>Put your saved places together into a simple plan.</p></div><button class="button button-primary" id="create-outing">＋ &nbsp;New outing</button></div>
         <div id="outings-list" class="outings-list"></div><div id="outings-empty" class="empty-state hidden"><div class="empty-illustration">↗</div><h3>Start with a little plan.</h3><p>Bring a few saved places together and make a day of it.</p><button class="button button-primary" id="create-outing-empty">Create an outing <span>→</span></button></div>
       </section>
       <section id="page-settings" class="page content-page hidden">
         <div class="content-toolbar"><div><span class="eyebrow">YOUR APP, YOUR WAY</span><h2>Settings & privacy.</h2><p>SpotSave keeps your places and photos on this device.</p></div></div>
         <div class="settings-layout">
+          <article class="settings-card"><div class="settings-card-content"><label class="setting-row" for="settings-mode"><span><strong data-i18n="mode.label">Appearance</strong><small data-i18n="mode.hint">Choose light or dark independently of your accent colour.</small></span><select id="settings-mode" data-display-mode><option value="dark" data-i18n="mode.dark">Dark</option><option value="light" data-i18n="mode.light">Light</option></select></label></div></article>
           <article class="settings-card"><span class="settings-symbol">◎</span><div class="settings-card-content"><h3>Location</h3><p id="settings-location-status">Live location is off. Browser permission is required; your location stays on this device.</p><div class="settings-actions"><button class="button button-secondary" id="settings-location-toggle" type="button">Turn on live location</button><button class="button button-secondary" id="settings-locate" type="button">Center map on me</button></div></div></article>
           <article class="settings-card"><span class="settings-symbol">⌖</span><div class="settings-card-content"><h3>Map & discovery</h3><label class="setting-row" for="settings-distance"><span><strong data-i18n="settings.radius">Nearby search radius</strong><small data-i18n="settings.radiusHint">How far SpotSave looks for places and events.</small></span><select id="settings-distance" aria-label="Nearby search radius"><option value="5000">5 km</option><option value="10000">10 km</option><option value="25000">25 km</option><option value="50000">50 km</option></select></label><label class="setting-row" for="settings-auto-refresh"><span><strong data-i18n="settings.autoRefresh">Refresh as I move</strong><small data-i18n="settings.autoRefreshHint">Update nearby places when your live location moves.</small></span><input id="settings-auto-refresh" type="checkbox" checked></label><label class="setting-row" for="settings-follow-map"><span><strong data-i18n="settings.followMap">Keep map centered on me</strong><small data-i18n="settings.followMapHint">Follow your location until you move the map yourself.</small></span><input id="settings-follow-map" type="checkbox"></label></div></article>
           <article class="settings-card"><span class="settings-symbol">↻</span><div class="settings-card-content"><h3>Nearby data</h3><p data-i18n="settings.clearNearbyHint">Fetch fresh map and event results next time.</p><button class="button button-secondary" id="settings-clear-cache" type="button" data-i18n="settings.clearNearby">Clear nearby cache</button></div></article>
@@ -351,6 +396,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script>
+    if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+      const preview=document.createElement('script');
+      preview.src='preview.local.js';
+      document.head.append(preview);
+    }
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
