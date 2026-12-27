@@ -1163,6 +1163,8 @@
     $('#auth-switch-prompt').classList.toggle('hidden',state.authResetOpen);
   }
   function authRedirectUrl() {
+    // Email and OAuth callbacks need a web URL when opened from disk.
+    if(location.protocol==='file:')return 'http://127.0.0.1:5500/index.html';
     const redirect=new URL(window.location.href);
     redirect.search='';
     redirect.hash='';
@@ -1279,6 +1281,10 @@
     }
     state.supabase=window.supabase.createClient(projectUrl,supabasePublicKey,{
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+    void authProviderEnabled('google').then(enabled=>{
+      $('#auth-google').classList.toggle('hidden',enabled===false);
+      $('.auth-divider').classList.toggle('hidden',enabled===false);
     });
     const {data:{subscription}}=state.supabase.auth.onAuthStateChange((event,session)=>{
       const nextUser=session?.user||null;
@@ -3772,11 +3778,28 @@
           ?await state.supabase.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl(),data:{display_name:name}}})
           :await state.supabase.auth.signInWithPassword({email,password});
         if(result.error)throw result.error;
-        if(signup&&!result.data.session)setAuthStatus(t('auth.signupSent'));
+        if(signup&&!result.data.session){
+          state.authMode='login';
+          $('#auth-email-form').reset();
+          $('#auth-email').value=email;
+          document.querySelectorAll('.secret-field button[aria-pressed="true"]').forEach(eye=>eye.click());
+          renderAuthMode();
+          setAuthStatus(state.language==='nl'
+            ?'Open de bevestigingslink in je e-mail. Als je daarna nog niet bent ingelogd, log hier in met je wachtwoord. Controleer ook je spammap.'
+            :'Open the confirmation link in your email. If you are still signed out, sign in here with your password. Check your spam folder too.');
+          $('#auth-status').scrollIntoView({block:'nearest'});
+        }
         else setAuthStatus('');
       } catch(error) {
         const label=signup?t('auth.signupError'):t('auth.signinError');
-        setAuthStatus(`${label} ${error.message}`,true);
+        const messages=state.language==='nl'?{
+          email_not_confirmed:'Bevestig eerst je e-mailadres via de link in je mailbox.',
+          invalid_credentials:'Controleer je e-mailadres en wachtwoord.',
+          over_email_send_rate_limit:'Er zijn te veel e-mails aangevraagd. Probeer het later opnieuw.',
+          signup_disabled:'Registratie staat uit in Supabase.'
+        }:{};
+        setAuthStatus(label+' '+(messages[error.code]||error.message),true);
+        $('#auth-status').scrollIntoView({block:'nearest'});
       }
       finally {button.disabled=false;}
     });
