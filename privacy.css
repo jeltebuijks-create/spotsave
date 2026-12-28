@@ -42,3 +42,7 @@ button.erase-visible{display:block;width:100%;min-height:54px;margin:20px 0 32px
 body[data-mode=dark] button.erase-visible{background:#391b27;color:#ffb5bc}
 #page-profile,#page-account{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 #erase-dialog{box-sizing:border-box}
+
+#erase-dialog .erase-help{display:block;color:#a9d8ff;padding:12px 0;text-decoration:underline}
+#map .leaflet-control-attribution,#detail-map .leaflet-control-attribution{font-size:11px!important;color:#16344d;background:#fffffff0}
+#map .leaflet-control-attribution a,#detail-map .leaflet-control-attribution a{color:#134262!important}

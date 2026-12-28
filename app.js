@@ -427,6 +427,15 @@
     if(page==='map')renderSharedMapControls();
     if((page==='map'||page==='discover')&&!state.discoverController&&(!state.discoverLoadedAt||Date.now()-state.discoverLoadedAt>300000))findDiscover();
   }
+  function addBaseMap(map) {
+    // Limit the referrer exception to public tiles. Never include a path or query.
+    map.attributionControl.setPrefix(false);
+    return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      maxZoom:19,keepBuffer:2,updateWhenIdle:true,updateWhenZooming:false,
+      referrerPolicy:'strict-origin',
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
+    }).addTo(map);
+  }
   function initMap() {
     if(state.mapInitialized)return;
     state.mapInitialized=true;
@@ -438,9 +447,7 @@
     const initialCenter=state.discoverCenter||state.currentPosition||state.selected;
     state.map=L.map('map',{zoomControl:false,scrollWheelZoom:true})
       .setView(initialCenter?[initialCenter.lat,initialCenter.lng]:[20,0],initialCenter?13:2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      maxZoom:19,keepBuffer:2,updateWhenIdle:false,updateWhenZooming:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
-    }).addTo(state.map);
+    addBaseMap(state.map);
     L.control.zoom({position:'bottomright'}).addTo(state.map);
     state.map.on('click',event=>{
       state.followLocation=false;
@@ -2580,8 +2587,8 @@
     $('#detail-content').innerHTML=`<div class="detail-photo">${photo}${photoCredit}</div><div class="detail-body"><span class="eyebrow">${escapeHtml(place.category||'PLACE')}</span><h2 id="detail-title">${escapeHtml(place.name)}</h2><div class="detail-address">${escapeHtml(place.address||`${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}`)}</div>${details}${eventDetails}${place.note?`<div class="detail-note">${escapeHtml(place.note)}</div>`:''}<div class="detail-meta"><span>${isSaved?`Saved ${timeLabel(place.createdAt)}`:isEvent?'Ticketmaster event':'OpenStreetMap place'}</span><span>${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}</span></div><div id="detail-map" class="detail-map"></div><div class="detail-actions">${isSaved?`<button class="button button-secondary" id="edit-place">Edit details</button><button class="button button-secondary" id="detail-favorite">♡ Favorite</button><button class="button button-secondary" id="replace-photo">${place.photo?'Replace photo':'Add a photo'}</button>${place.photo?'<button class="button button-danger-outline" id="remove-photo">Remove photo</button>':''}<button class="button button-danger-outline" id="delete-place">Delete place</button>`:`<button class="button button-primary" id="save-discovered">${isEvent?'Save event':'Save this place'} →</button>`}<button class="button button-secondary" id="share-detail-place">Share place ↗</button>${website}${mapLink}<a class="button button-secondary" href="${directions}" target="_blank" rel="noopener noreferrer">Directions ↗</a></div></div>`;
     $('#detail-modal').classList.remove('hidden');
     if(window.L)window.setTimeout(()=>{
-      state.detailMap=L.map('detail-map',{zoomControl:false,scrollWheelZoom:false,dragging:false,attributionControl:false}).setView([place.lat,place.lng],15);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(state.detailMap);
+      state.detailMap=L.map('detail-map',{zoomControl:false,scrollWheelZoom:false,dragging:false,attributionControl:true}).setView([place.lat,place.lng],15);
+      addBaseMap(state.detailMap);
       L.marker([place.lat,place.lng],{icon:markerIcon(isSaved?'saved':isEvent?'event':'selected')}).addTo(state.detailMap);
     },40);
     if(isSaved){
@@ -3914,24 +3921,41 @@
       field.value='';submit.disabled=true;field.disabled=false;result.textContent='';dialog.showModal();
     };
     $('#cancel-erase').onclick=()=>dialog.close();
-    field.oninput=()=>{submit.disabled=field.value!=='VERWIJDER';};
+    field.oninput=()=>{submit.disabled=field.value.trim().toUpperCase()!=='VERWIJDER';};
     dialog.oncancel=event=>{if(field.disabled)event.preventDefault();};
     submit.onclick=async()=>{
-      if(!verifiedId||field.value!=='VERWIJDER'||field.disabled)return;
+      if(!verifiedId||field.value.trim().toUpperCase()!=='VERWIJDER'||field.disabled)return;
       const account=verifiedId,dbName=scopedKey(DB_NAME);
       submit.disabled=true;field.disabled=true;$('#cancel-erase').disabled=true;
+      let deletionConfirmed=false;
       result.textContent='Je account wordt verwijderd…';
       try{
         const {data,error}=await state.supabase.functions.invoke('delete-account',{body:{confirm:'DELETE',account}});
         if(error?.context?.status===403||error?.context?.status===401){
           result.textContent='Meld je af en log opnieuw in. Bevestig binnen vijf minuten.';return;
         }
-        if(error||data?.result!=='deleted')throw Error();
+        if(error){
+          const response=error.context;
+          if(response?.status===404){
+            result.textContent='De verwijderdienst is nog niet gepubliceerd. Je account is niet verwijderd.';
+            return;
+          }
+          if(response?.status===503){
+            const details=await response.json().catch(()=>null);
+            if(details?.result==='inventory'){
+              result.textContent='De fotolijst kon niet worden gecontroleerd. Je account is niet verwijderd. Neem contact op met support.';
+              return;
+            }
+          }
+          throw error;
+        }
+        if(data?.result!=='deleted')throw Error();
+        deletionConfirmed=true;
       }catch{
         result.textContent='Verwijdering niet bevestigd. Mogelijk zijn al foto’s verwijderd. Probeer opnieuw of neem contact op met Support.';return;
       }finally{
-        $('#cancel-erase').disabled=false;
-        field.disabled=false;field.value='';
+        field.value='';
+        if(!deletionConfirmed){$('#cancel-erase').disabled=false;field.disabled=false;}
       }
       result.textContent='Account verwijderd. Lokale gegevens wissen…';
       state.db?.close();

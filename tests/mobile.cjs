@@ -1,7 +1,10 @@
 const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8').replaceAll('\r\n','\n');
 (async()=>{const browser=await require('playwright-core').webkit.launch({headless:true});try{
 const p=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce'});p.on('pageerror',e=>{console.error(e.message);process.exitCode=1;});
-await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/rest/v1/privacy_requests')return r.fulfill({status:201,headers:{'Access-Control-Allow-Origin':'*'}});
+const refs=[];await p.route('**/*',r=>{const u=new URL(r.request().url());
+if(u.hostname==='unpkg.com')return r.fulfill({path:require.resolve('leaflet/dist/'+u.pathname.split('/').pop()),headers:{'Access-Control-Allow-Origin':'*'}});
+if(u.hostname==='tile.openstreetmap.org'){refs.push(r.request().headers().referer);return r.abort();}
+if(u.pathname==='/')return r.fulfill({path:'index.html',headers:{'Referrer-Policy':'no-referrer'}});if(u.pathname==='/rest/v1/privacy_requests')return r.fulfill({status:201,headers:{'Access-Control-Allow-Origin':'*'}});
 if(u.hostname!=='localhost')return r.abort();
 const path=u.pathname.slice(1)||'index.html';
 if(path==='app.js')return r.fulfill({contentType:'text/javascript',body:read(path).replace('  init();',()=>`
@@ -43,12 +46,15 @@ click('back-account');click('open-privacy');click('back-privacy');
 const field=document.querySelector('#erase-check');
 document.querySelector('#erase-account').click();field.value='VERWIJDER';field.dispatchEvent(new Event('input'));
 const ok=!document.querySelector('#confirm-erase').disabled;
+test.state.supabase.functions={invoke:async()=>({error:{context:{status:404}}})};
+click('confirm-erase');await new Promise(r=>setTimeout(r,80));
+if(!document.querySelector('#erase-result').textContent.includes('gepubliceerd')||field.disabled)throw Error('missing 404 message');
 document.querySelector('#cancel-erase').click();
 test.state.socialPosts=[{id:'one',author_id:'bob',likes:[],comments:[],latitude:1,longitude:1,created_at:new Date().toISOString()}];
 test.renderSocialFeed();
 return [gps,ok,document.querySelectorAll('.safe-action').length,document.querySelector('#open-privacy').getBoundingClientRect().width,document.body.scrollWidth]
 }));
-console.log('photo',await p.evaluate(async()=>{const f=await new Promise(r=>document.createElement('canvas').toBlob(r));return (await test.prepareSharedPhoto(f)).type}));await p.evaluate(()=>window.emit('SIGNED_OUT',null));await p.waitForTimeout(600);console.log('logout',await p.evaluate(()=>document.body.className))
+if(!refs.length||refs.some(ref=>ref!=='http://localhost:5517/'))throw Error('Incorrect map referrer');console.log('Map referrer OK');console.log('photo',await p.evaluate(async()=>{const f=await new Promise(r=>document.createElement('canvas').toBlob(r));return (await test.prepareSharedPhoto(f)).type}));await p.evaluate(()=>window.emit('SIGNED_OUT',null));await p.waitForTimeout(600);console.log('logout',await p.evaluate(()=>document.body.className))
 for(const path of ['privacy','support','terms','delete-account','community-guidelines']){
 await p.goto('http://localhost:5517/'+path+'.html');
 if(path==='delete-account'||path==='support'){await p.fill('input[name=email]','test@example.org');await p.click('form button');await p.waitForTimeout(300);console.log(await p.textContent('#status'))}console.log(path,await p.evaluate(()=>[document.body.scrollWidth,document.querySelector('h1')?.textContent]))}
