@@ -1,10 +1,60 @@
 const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8').replaceAll('\r\n','\n');
-const {PGlite}=require('@electric-sql/pglite');(async()=>{const db=new PGlite(),run=q=>db.exec(q);await run("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated; create schema storage;create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security; grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated; create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;"); await run(read('supabase/schema.sql').replace(/create extension if not exists pgcrypto[^;]*;/i,'')); await run(read('supabase/security.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/retention.sql'));console.log('schema OK');const a="11111111-1111-4111-8111-111111111111",b=a.replaceAll("1","2"),c=a.replaceAll("1","3"),login=id=>run("set role authenticated;set request.jwt.claim.sub='"+id+"'"),check=async(table,n)=>{const actual=(await db.query('select * from '+table)).rows.length;if(actual!==n)throw Error(table+' '+actual+' expected '+n);console.log(table,n)};
+const {PGlite}=require('@electric-sql/pglite');(async()=>{const db=new PGlite(),run=q=>db.exec(q);await run("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated; create schema storage;create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security; grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated; create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;"); await run(read('supabase/schema.sql').replace(/create extension if not exists pgcrypto[^;]*;/i,'')); await run(read('supabase/security.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/social.sql'));await run(read('supabase/social.sql'));console.log('schema OK');const a="11111111-1111-4111-8111-111111111111",b=a.replaceAll("1","2"),c=a.replaceAll("1","3"),login=id=>run("set role authenticated;set request.jwt.claim.sub='"+id+"'"),check=async(table,n)=>{const actual=(await db.query('select * from '+table)).rows.length;if(actual!==n)throw Error(table+' '+actual+' expected '+n);console.log(table,n)};
 await run("insert into auth.users(id) values ('"+a+"'),('"+b+"'),('"+c+"')");await login(a);
 await run(`insert into public.friendships(requester_id,addressee_id,status) values ('${a}','${b}','pending')`);await login(b);await run("update friendships set status='accepted'");await login(a);
 const m=(await db.query(`insert into shared_maps(owner_id,name) values ('${a}','Test') returning id`)).rows[0].id;
 await run(`insert into shared_map_members(map_id,user_id,added_by) values ('${m}','${b}','${a}');insert into direct_messages(sender_id,recipient_id,body) values ('${a}','${b}','test');insert into posts(id,author_id,place_name,latitude,longitude,photo_path) values ('${a}','${a}','test',1,2,'${a}/${a}.jpg');insert into storage.objects(bucket_id,name) values ('feed-photos','${a}/${a}.jpg')`);await login(b);
 await run(`insert into shared_map_ideas(map_id,author_id,body) values ('${m}','${b}','test')`);
+
+// Social expansion with A and B already friends.
+const rejectWrite=async(statement,code='42501')=>{
+  try{await run(statement)}catch(error){if(error.code===code)return;throw error}
+  throw Error('Expected rejection: '+statement);
+};
+await login(a);
+await check("inbox where kind='accepted'",1);
+await rejectWrite(`insert into friendships(requester_id,addressee_id) values ('${a}','${b}')`,'23505');
+await login(c);
+await run("insert into social_options(requests) values(false)");
+await login(a);
+await rejectWrite(`insert into friendships(requester_id,addressee_id) values ('${a}','${c}')`);
+await login(c);await run("update social_options set requests=true");
+for(const decision of ['cancel','decline','accept']){
+ await login(a);
+ await run(`insert into friendships(requester_id,addressee_id) values ('${a}','${c}')`);
+ await login(c);await check("inbox where kind='request'",1);
+ if(decision==='cancel')await login(a);
+ if(decision!=='accept')await run(`delete from friendships where addressee_id='${c}'`);
+ else await run("update friendships set status='accepted'");
+}
+await login(a);
+await run(`insert into posts(id,author_id,direct_to,place_name,latitude,longitude,photo_path)
+ values ('${b}','${a}','${b}','Private',1,2,'${a}/${b}.jpg');
+ insert into storage.objects(bucket_id,name) values ('feed-photos','${a}/${b}.jpg')`);
+await login(c);await check('posts',1);await check('storage.objects',1);
+await rejectWrite(`insert into post_likes(post_id,user_id) values ('${b}','${c}')`);
+await login(b);
+await check('posts',2);await check('storage.objects',2);
+await run(`insert into post_likes(post_id,user_id) values ('${b}','${b}');
+ insert into post_comments(post_id,author_id,body) values ('${b}','${b}','hello');
+ update post_comments set body='edited'`);
+await login(a);
+await check("inbox where kind='like'",1);await check("inbox where kind='comment'",1);
+await run("update post_comments set body='not mine'");
+await check("post_comments where body='edited'",1);
+await run(`insert into post_comments(post_id,parent_id,author_id,body) select post_id,id,'${a}','reply' from post_comments`);
+await login(b);await check("inbox where kind='reply'",1);
+await run("update inbox set seen=true");await check('inbox where not seen',0);
+await run("delete from post_likes;delete from post_comments");await check('post_likes',0);await check('post_comments',1);
+await run(`insert into hidden_maps(map_id) values ('${m}')`);await check('hidden_maps',1);
+await run('delete from shared_maps');await check('shared_maps',1);
+await login(a);await check('hidden_maps',0);await check('shared_map_ideas',1);
+await run("insert into social_options(muted,share_feed) values(array['like'],false)");
+await login(b);await check('posts',1);
+await run(`insert into post_likes(post_id,user_id) values ('${b}','${b}')`);
+await login(a);await check("inbox where kind='like'",1);
+await run(`update social_options set share_feed=true;delete from storage.objects where name='${a}/${b}.jpg';delete from posts where id='${b}';delete from friendships where addressee_id='${c}'`);
+await login(b);await run("delete from hidden_maps");
 for(const id of [b,c]){await login(id);for(const t of ['shared_maps','shared_map_ideas','direct_messages','posts','storage.objects'])await check(t,id===b?1:0)}
 await run('set role anon');try{await check('posts',0);throw Error('anonymous grant')}catch(e){if(e.code!=='42501')throw e}console.log('anon denied');await login(b);await run(`insert into storage.objects(bucket_id,name) values ('shared-map-photos','${m}/${b}/${b}.jpg');insert into shared_map_places(id,map_id,added_by,place_name,latitude,longitude,photo_path) values ('${b}','${m}','${b}','test',2,3,'${m}/${b}/${b}.jpg')`);await login(a);await check('storage.objects',2);await login(c);await check('storage.objects',0);
 await login(b);

@@ -60,3 +60,11 @@ Gebruik Node 24 en een tijdelijke testmap buiten de webroot. Installeer daar lea
 Jelte Buijks beheert beide lijsten via Supabase Table Editor. Controleer dagelijks privacy_requests en safety_reports. De site verstuurt geen automatische e-mails. Reageer via een passend beveiligd kanaal en geef geen gegevens aan iemand van wie de identiteit onvoldoende vaststaat. Gebruik het supportformulier als openbaar contactpunt.
 
 Pas supabase/retention.sql toe na privacy.sql. Kies closed voor een afgesloten verzoek en resolved of dismissed voor een afgehandelde melding. Bij heropening wordt closed_at leeggemaakt. Bekijk dagelijks spotsave_retention_review in Supabase. Verifieer voor oudere gesloten zaken met lege closed_at de werkelijke sluitingsdatum handmatig. Wis de juiste afgehandelde rijen uiterlijk op erase_by uit de brontabel. De view toont alleen ID’s, bron en datums en wist niets automatisch. Controleer ook eventuele werkkopieën.
+
+## Sociale uitbreiding
+
+Voer na privacy.sql de migratie supabase/social.sql eerst in een testproject uit, daarna voor de frontendupdate in het doelproject. Controleer Realtime met twee aangemelde apparaten. Publiceer index.html, app.js, atlas.css, labels.js en qrcode.js samen met de bestaande bestanden. Voor Google koppelen zijn een geconfigureerde Google-provider, toegestane retouradressen en handmatig koppelen in Supabase nodig.
+
+Persoonlijke collecties, extra foto's en uitjes blijven per account op dit apparaat. De JSON-export is onversleuteld. Automatisch terugzetten en cloudsynchronisatie van deze gegevens ontbreken.
+
+Voer node tests/expansion.cjs uit vanuit de projectmap met dezelfde WebKit- en Leaflet-installatie als tests/mobile.cjs. Test echte e-mail, Google en live updates apart.

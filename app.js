@@ -2,7 +2,7 @@
   'use strict';
 
   const DB_NAME = 'spotsave-local';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const PLACE_STORE = 'places';
   const OUTING_STORE = 'outings';
   const DEFAULT_PROFILE_ACCENT = '#19385f';
@@ -12,32 +12,32 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const translations = {
     en:{
-      'nav.home':'Home','nav.map':'Map','nav.saved':'Saved','nav.discover':'Discover','nav.friends':'Friends','nav.profile':'Profile','nav.settings':'Settings','settings.openAccount':'Edit my profile','settings.safety':'Privacy and safety','settings.safetyDetails':'Visibility, location and blocked users','settings.erase':'Delete account',
-      'home.eyebrow':'YOUR LITTLE CORNER OF THE WORLD','home.title':'Places are better when they’re remembered.','home.description':'Your saved moments and nearby inspiration, together in one place.','home.save':'Save location',
-      'settings.localNote':'Your places stay on this device.','settings.eyebrow':'YOUR APP, YOUR WAY','settings.title':'App settings','settings.language':'Language','settings.languageHint':'Choose the language used in SpotSave.','settings.style':'App style','settings.styleHint':'Choose a premium accent for SpotSave.','settings.visibility':'Account visibility','settings.visibilityPrivate':'Only accepted friends can find and view your account.','settings.visibilityPublic':'Anyone can find your account; sharing remains with friends.','settings.visibilityPrivateOption':'Private','settings.visibilityPublicOption':'Public','settings.privacy':'Privacy','settings.privacyHint':'Places and photos are stored in this browser.','settings.manage':'Manage',
+      'nav.home':'Home','nav.map':'Map','nav.saved':'Saved','nav.discover':'Discover','nav.friends':'Friends','nav.profile':'Profile','nav.settings':'Settings','settings.openAccount':'Edit my profile','settings.safety':"Privacy and safety",'settings.safetyDetails':'Visibility, location and blocked users','settings.erase':"Delete account",
+      'home.eyebrow':'YOUR LITTLE CORNER OF THE WORLD','home.title':'Places are better when they’re remembered.','home.description':'Your saved moments and nearby inspiration, together in one place.','home.save':"Save location",
+      'settings.localNote':'Your places stay on this device.','settings.eyebrow':"YOUR APP, YOUR WAY",'settings.title':'App settings','settings.language':'Language','settings.languageHint':'Choose the language used in SpotSave.','settings.style':'App style','settings.styleHint':'Choose a premium accent for SpotSave.','settings.visibility':'Account visibility','settings.visibilityPrivate':'Only accepted friends can find and view your account.','settings.visibilityPublic':'Anyone can find your account; sharing remains with friends.','settings.visibilityPrivateOption':'Private','settings.visibilityPublicOption':'Public','settings.privacy':'Privacy','settings.privacyHint':'Places and photos are stored in this browser.','settings.manage':'Manage',
       'settings.radius':'Nearby search radius','settings.radiusHint':'How far SpotSave looks for places and events.','settings.autoRefresh':'Refresh as I move','settings.autoRefreshHint':'Update nearby places when your live location moves.','settings.followMap':'Keep map centered on me','settings.followMapHint':'Follow your location until you move the map yourself.','settings.clearNearby':'Clear nearby cache','settings.clearNearbyHint':'Fetch fresh map and event results next time.',
-      'location.off':'Live location is off','location.on':'Live location is on · updates while SpotSave is open','location.waiting':'Waiting for location permission…','location.turnOn':'Turn on live location','location.turnOff':'Turn off live location','location.label':'Live location',
-      'map.findActivities':'Find things to do','map.recenter':'Center on me','map.reset':'Show nearby places ↗','map.saved':'Saved','map.selected':'Selected','map.nearby':'Nearby things to do','map.nearbyHint':'Finding nearby places…','map.explore':'Explore the map','map.placeSelected':'Place selected','map.saveTitle':'Save where you are','map.saveHint':'We’ll find your location when you tap save.',
+      'location.off':'Live location is off','location.on':'Live location is on · updates while SpotSave is open','location.waiting':'Waiting for location permission…','location.turnOn':"Turn on live location",'location.turnOff':'Turn off live location','location.label':'Live location',
+      'map.findActivities':'Find things to do','map.recenter':'Center on me','map.reset':'Show nearby places ↗','map.saved':'Saved','map.selected':'Selected','map.nearby':'Nearby things to do','map.nearbyHint':'Finding nearby places…','map.explore':"Explore the map",'map.placeSelected':'Place selected','map.saveTitle':"Save where you are",'map.saveHint':'We’ll find your location when you tap save.',
       'discover.eyebrow':'REAL PLACES AROUND YOU','discover.title':'Something good is nearby.','discover.description':'Nearby places come from OpenStreetMap. Upcoming Ticketmaster events appear below when configured.','discover.within':'Within','discover.everything':'Everything','discover.sports':'Sports & play','discover.food':'Food & drink','discover.nature':'Nature & water','discover.culture':'Culture','discover.nightlife':'Going out','discover.shopping':'Shops','events.title':'Upcoming events nearby','events.description':'Ticketmaster listings, dates and ticket links.','events.show':'Show events','events.hide':'Hide events',
       'friends.title':'Your people, one good plan away.','friends.limitation':'Find real SpotSave friends, share places and plan together.','friends.eyebrow':'YOUR INVITES','friends.people':'People to explore with','friends.local':'Saved on this device','friends.add':'Add person','friends.empty':'Search for a username to add your first friend.','friends.invite':'Invite','friends.sharePlace':'Share latest place','friends.message':'Message','friends.remove':'Remove',
       'profile.places':'Saved places','profile.viewPlaces':'View all saved places','profile.outings':'Outings','profile.private':'Private','profile.onDevice':'Stored on this device','profile.eyebrow':'YOUR SPOTSAVE ACCOUNT','profile.edit':'Edit profile','profile.account':'ACCOUNT','profile.saveAccount':'Save account profile','profile.collectionEyebrow':'YOUR PLACES','profile.outingsEyebrow':'PLANS','profile.newOuting':'New outing','profile.emptyPlaces':'Your saved places will appear here.','profile.emptyOutings':'Your outing plans will appear here.','profile.deleteData':'Delete local places',
-      'auth.eyebrow':'YOUR PLACES, YOUR PEOPLE','auth.title':'A good place to start.','auth.intro':'Sign in to pick up where you left off, or make an account to start saving places.','auth.loginTab':'Sign in','auth.signupTab':'Create account','auth.loginTitle':'Welcome back','auth.loginIntro':'Sign in to your SpotSave account.','auth.signupTitle':'Make yourself at home','auth.signupIntro':'Create an account to save places and explore with friends.','auth.google':'Continue with Google','auth.orEmail':'or continue with email','auth.email':'Email address','auth.password':'Password','auth.forgot':'Forgot password?','auth.passwordHint':'Use at least 8 characters.','auth.loginSubmit':'Login','auth.signupSubmit':'Create account','auth.newHere':'New to SpotSave?','auth.haveAccount':'Already have an account?','auth.createAccount':'Create an account','auth.signIn':'Sign in','auth.cardTitle':'A spot worth saving','auth.cardHint':'Your next memory starts nearby.','auth.pointPlaces':'Your places, always close','auth.pointFriends':'Find new places with friends','auth.resetTitle':'Reset your password','auth.resetIntro':'We’ll send a secure password reset link to your email.','auth.backToLogin':'Back to sign in','auth.sendReset':'Send reset link','auth.recoveryEyebrow':'SECURE ACCOUNT RECOVERY','auth.recoveryTitle':'Choose a new password.','auth.recoveryIntro':'Use a password you haven’t used on SpotSave before.','auth.newPassword':'New password','auth.updatePassword':'Update password','auth.resetSent':'If an account exists for that email, a password reset link is on its way.','auth.signupSent':'Check your email to confirm your new account.','auth.signinError':'Could not sign in:','auth.signupError':'Could not create your account:','auth.googleError':'Could not continue with Google:','auth.resetError':'Could not send a reset link:','auth.passwordError':'Could not update your password:','auth.finishEyebrow':'MAKE IT YOURS','auth.finishTitle':'Set up your profile.','auth.finishIntro':'Choose the name friends will see and a unique username.','auth.displayName':'Display name','auth.username':'Username','auth.usernameHint':'3–24 lowercase letters, numbers or underscores.','auth.finish':'Finish account setup','auth.signOut':'Sign out','auth.setupEyebrow':'ONE QUICK SETUP STEP','auth.setupTitle':'Connect your account service.','auth.setupIntro':'SpotSave requires an account to continue. Add your Supabase project URL and public anon key to supabase-config.js, then apply the provided schema.','auth.setupLink':'Open setup guide','auth.loadingEyebrow':'SECURELY CONNECTING','auth.loadingTitle':'Getting your account ready…','auth.loadingIntro':'This may take a moment.',
-      'camera.placeName':'Place name','camera.category':'Category','camera.note':'Add a note',
+      'auth.eyebrow':'YOUR PLACES, YOUR PEOPLE','auth.title':"A good place to start.",'auth.intro':'Sign in to pick up where you left off, or make an account to start saving places.','auth.loginTab':'Sign in','auth.signupTab':'Create account','auth.loginTitle':'Welcome back','auth.loginIntro':'Sign in to your SpotSave account.','auth.signupTitle':'Make yourself at home','auth.signupIntro':'Create an account to save places and explore with friends.','auth.google':'Continue with Google','auth.orEmail':'or continue with email','auth.email':'Email address','auth.password':'Password','auth.forgot':'Forgot password?','auth.passwordHint':'Use at least 8 characters.','auth.loginSubmit':'Login','auth.signupSubmit':'Create account','auth.newHere':'New to SpotSave?','auth.haveAccount':'Already have an account?','auth.createAccount':'Create an account','auth.signIn':'Sign in','auth.cardTitle':'A spot worth saving','auth.cardHint':'Your next memory starts nearby.','auth.pointPlaces':'Your places, always close','auth.pointFriends':'Find new places with friends','auth.resetTitle':'Reset your password','auth.resetIntro':'We’ll send a secure password reset link to your email.','auth.backToLogin':'Back to sign in','auth.sendReset':'Send reset link','auth.recoveryEyebrow':'SECURE ACCOUNT RECOVERY','auth.recoveryTitle':'Choose a new password.','auth.recoveryIntro':'Use a password you haven’t used on SpotSave before.','auth.newPassword':'New password','auth.updatePassword':'Update password','auth.resetSent':'If an account exists for that email, a password reset link is on its way.','auth.signupSent':'Check your email to confirm your new account.','auth.signinError':'Could not sign in:','auth.signupError':'Could not create your account:','auth.googleError':'Could not continue with Google:','auth.resetError':'Could not send a reset link:','auth.passwordError':'Could not update your password:','auth.finishEyebrow':'MAKE IT YOURS','auth.finishTitle':'Set up your profile.','auth.finishIntro':'Choose the name friends will see and a unique username.','auth.displayName':'Display name','auth.username':'Username','auth.usernameHint':'3–24 lowercase letters, numbers or underscores.','auth.finish':'Finish account setup','auth.signOut':'Sign out','auth.setupEyebrow':'ONE QUICK SETUP STEP','auth.setupTitle':'Connect your account service.','auth.setupIntro':'SpotSave requires an account to continue. Add your Supabase project URL and public anon key to supabase-config.js, then apply the provided schema.','auth.setupLink':'Open setup guide','auth.loadingEyebrow':'SECURELY CONNECTING','auth.loadingTitle':'Getting your account ready…','auth.loadingIntro':'This may take a moment.',
+      'camera.placeName':"Place name",'camera.category':'Category','camera.note':"Add a note",
       'category.food':'Food & drink','category.nature':'Nature','category.culture':'Culture','category.stay':'Stay','category.shopping':'Shopping','category.other':'Other'
     },
     nl:{
-      'nav.home':'Home','nav.map':'Kaart','nav.saved':'Bewaard','nav.discover':'Ontdekken','nav.friends':'Vrienden','nav.profile':'Profiel','nav.settings':'Instellingen','settings.openAccount':'Mijn profiel bewerken','settings.safety':'Privacy en veiligheid','settings.safetyDetails':'Zichtbaarheid, locatie en blokkades','settings.erase':'Account verwijderen',
-      'home.eyebrow':'JOUW EIGEN PLEKJE OP DE WERELD','home.title':'Mooie plekken zijn er om te bewaren.','home.description':'Je herinneringen en leuke plekken in de buurt, samen op één plek.','home.save':'Locatie opslaan',
+      'nav.home':'Home','nav.map':'Kaart','nav.saved':'Bewaard','nav.discover':'Ontdekken','nav.friends':'Vrienden','nav.profile':'Profiel','nav.settings':'Instellingen','settings.openAccount':'Mijn profiel bewerken','settings.safety':"Privacy en veiligheid",'settings.safetyDetails':'Zichtbaarheid, locatie en blokkades','settings.erase':"Account verwijderen",
+      'home.eyebrow':'JOUW EIGEN PLEKJE OP DE WERELD','home.title':'Mooie plekken zijn er om te bewaren.','home.description':'Je herinneringen en leuke plekken in de buurt, samen op één plek.','home.save':"Locatie opslaan",
       'settings.localNote':'Je plekken blijven op dit apparaat.','settings.eyebrow':'JOUW APP, JOUW KEUZE','settings.title':'App-instellingen','settings.language':'Taal','settings.languageHint':'Kies de taal van SpotSave.','settings.style':'Appstijl','settings.styleHint':'Kies een luxe accentkleur voor SpotSave.','settings.visibility':'Zichtbaarheid account','settings.visibilityPrivate':'Alleen geaccepteerde vrienden kunnen je account vinden en bekijken.','settings.visibilityPublic':'Iedereen kan je account vinden; delen blijft voor vrienden.','settings.visibilityPrivateOption':'Privé','settings.visibilityPublicOption':'Openbaar','settings.privacy':'Privacy','settings.privacyHint':'Plekken en foto’s worden in deze browser bewaard.','settings.manage':'Beheren',
       'settings.radius':'Zoekafstand in de buurt','settings.radiusHint':'Hoe ver SpotSave zoekt naar plekken en evenementen.','settings.autoRefresh':'Verversen als ik beweeg','settings.autoRefreshHint':'Werk plekken in de buurt bij als je live locatie verandert.','settings.followMap':'Kaart bij mijn locatie houden','settings.followMapHint':'Volg je locatie totdat je de kaart zelf verplaatst.','settings.clearNearby':'Buurtcache wissen','settings.clearNearbyHint':'Haal de volgende keer nieuwe kaart- en evenementresultaten op.',
-      'location.off':'Live locatie staat uit','location.on':'Live locatie staat aan · bijgewerkt zolang SpotSave open is','location.waiting':'Wachten op locatietoestemming…','location.turnOn':'Live locatie aanzetten','location.turnOff':'Live locatie uitzetten','location.label':'Live locatie',
-      'map.findActivities':'Zoek leuke dingen','map.recenter':'Mijn locatie','map.reset':'Toon plekken in de buurt ↗','map.saved':'Bewaard','map.selected':'Geselecteerd','map.nearby':'Leuke dingen in de buurt','map.nearbyHint':'Leuke plekken in de buurt zoeken…','map.explore':'Ontdek de kaart','map.placeSelected':'Plek geselecteerd','map.saveTitle':'Locatie opslaan','map.saveHint':'We zoeken je locatie als je op opslaan tikt.',
-      'discover.eyebrow':'ECHTE PLEKKEN OM JE HEEN','discover.title':'Er is iets leuks in de buurt.','discover.description':'Plekken komen van OpenStreetMap. Hieronder staan Ticketmaster-evenementen als die zijn ingesteld.','discover.within':'Binnen','discover.everything':'Alles','discover.sports':'Sport & spel','discover.food':'Eten & drinken','discover.nature':'Natuur & water','discover.culture':'Cultuur','discover.nightlife':'Uitgaan','discover.shopping':'Winkels','events.title':'Evenementen in de buurt','events.description':'Ticketmaster-evenementen, data en ticketlinks.','events.show':'Toon evenementen','events.hide':'Verberg evenementen',
+      'location.off':'Live locatie staat uit','location.on':'Live locatie staat aan · bijgewerkt zolang SpotSave open is','location.waiting':'Wachten op locatietoestemming…','location.turnOn':"Live locatie aanzetten",'location.turnOff':'Live locatie uitzetten','location.label':'Live locatie',
+      'map.findActivities':'Zoek leuke dingen','map.recenter':'Mijn locatie','map.reset':'Toon plekken in de buurt ↗','map.saved':'Bewaard','map.selected':'Geselecteerd','map.nearby':'Leuke dingen in de buurt','map.nearbyHint':'Leuke plekken in de buurt zoeken…','map.explore':"Ontdek de kaart",'map.placeSelected':'Plek geselecteerd','map.saveTitle':"Locatie opslaan",'map.saveHint':'We zoeken je locatie als je op opslaan tikt.',
+      'discover.eyebrow':'ECHTE PLEKKEN OM JE HEEN','discover.title':'Er is iets leuks in de buurt.','discover.description':'Plekken komen van OpenStreetMap. Hieronder staan Ticketmaster-evenementen als die zijn ingesteld.','discover.within':'Binnen','discover.everything':'Alles','discover.sports':'Sport & spel','discover.food':'Eten & drinken','discover.nature':'Natuur & water','discover.culture':"Cultuur",'discover.nightlife':'Uitgaan','discover.shopping':'Winkels','events.title':'Evenementen in de buurt','events.description':'Ticketmaster-evenementen, data en ticketlinks.','events.show':'Toon evenementen','events.hide':'Verberg evenementen',
       'friends.title':'Samen eropuit, met jouw mensen.','friends.limitation':'Bewaar vrienden lokaal en deel uitnodigingen vanaf dit apparaat. Online berichten en posts zijn nog niet beschikbaar.','friends.eyebrow':'JOUW UITNODIGINGEN','friends.people':'Mensen om mee op pad te gaan','friends.local':'Bewaard op dit apparaat','friends.add':'Persoon toevoegen','friends.empty':'Voeg iemand toe en deel daarna een uitnodiging of plek.','friends.invite':'Uitnodigen','friends.sharePlace':'Nieuwste plek delen','friends.message':'Berichtlink','friends.remove':'Verwijderen',
-      'profile.places':'Bewaarde plekken','profile.viewPlaces':'Bekijk alle bewaarde plekken','profile.outings':'Uitjes','profile.private':'Privé','profile.onDevice':'Op dit apparaat opgeslagen','profile.eyebrow':'JOUW SPOTSAVE-ACCOUNT','profile.edit':'Profiel bewerken','profile.account':'ACCOUNT','profile.saveAccount':'Accountprofiel opslaan','profile.collectionEyebrow':'JOUW PLEKKEN','profile.outingsEyebrow':'PLANNEN','profile.newOuting':'Nieuw uitje','profile.emptyPlaces':'Je bewaarde plekken verschijnen hier.','profile.emptyOutings':'Je uitjes verschijnen hier.','profile.deleteData':'Lokale plekken wissen',
+      'profile.places':"Bewaarde plekken",'profile.viewPlaces':'Bekijk alle bewaarde plekken','profile.outings':'Uitjes','profile.private':'Privé','profile.onDevice':'Op dit apparaat opgeslagen','profile.eyebrow':'JOUW SPOTSAVE-ACCOUNT','profile.edit':'Profiel bewerken','profile.account':'ACCOUNT','profile.saveAccount':'Accountprofiel opslaan','profile.collectionEyebrow':'JOUW PLEKKEN','profile.outingsEyebrow':'PLANNEN','profile.newOuting':"Nieuw uitje",'profile.emptyPlaces':'Je bewaarde plekken verschijnen hier.','profile.emptyOutings':'Je uitjes verschijnen hier.','profile.deleteData':'Lokale plekken wissen',
       'auth.eyebrow':'JOUW PLEKKEN, JOUW MENSEN','auth.title':'Een mooie plek om te beginnen.','auth.intro':'Log in om verder te gaan waar je was, of maak een account om plekken te bewaren.','auth.loginTab':'Inloggen','auth.signupTab':'Account maken','auth.loginTitle':'Welkom terug','auth.loginIntro':'Log in op je SpotSave-account.','auth.signupTitle':'Voel je thuis','auth.signupIntro':'Maak een account om plekken te bewaren en met vrienden te ontdekken.','auth.google':'Doorgaan met Google','auth.orEmail':'of ga verder met e-mail','auth.email':'E-mailadres','auth.password':'Wachtwoord','auth.forgot':'Wachtwoord vergeten?','auth.passwordHint':'Gebruik minimaal 8 tekens.','auth.loginSubmit':'Inloggen','auth.signupSubmit':'Account maken','auth.newHere':'Nieuw bij SpotSave?','auth.haveAccount':'Heb je al een account?','auth.createAccount':'Account maken','auth.signIn':'Inloggen','auth.cardTitle':'Een plek om te bewaren','auth.cardHint':'Je volgende herinnering begint dichtbij.','auth.pointPlaces':'Je plekken altijd bij de hand','auth.pointFriends':'Ontdek nieuwe plekken met vrienden','auth.resetTitle':'Wachtwoord opnieuw instellen','auth.resetIntro':'We sturen een beveiligde link om je wachtwoord opnieuw in te stellen.','auth.backToLogin':'Terug naar inloggen','auth.sendReset':'Herstellink versturen','auth.recoveryEyebrow':'BEVEILIGD ACCOUNTHERSTEL','auth.recoveryTitle':'Kies een nieuw wachtwoord.','auth.recoveryIntro':'Kies een wachtwoord dat je nog niet voor SpotSave gebruikt.','auth.newPassword':'Nieuw wachtwoord','auth.updatePassword':'Wachtwoord wijzigen','auth.resetSent':'Als er een account met dit e-mailadres bestaat, komt de herstellink eraan.','auth.signupSent':'Controleer je e-mail om je nieuwe account te bevestigen.','auth.signinError':'Inloggen is niet gelukt:','auth.signupError':'Account aanmaken is niet gelukt:','auth.googleError':'Inloggen met Google is niet gelukt:','auth.resetError':'De herstellink kon niet verstuurd worden:','auth.passwordError':'Wachtwoord wijzigen is niet gelukt:','auth.finishEyebrow':'MAAK HET VAN JOU','auth.finishTitle':'Stel je profiel in.','auth.finishIntro':'Kies de naam die vrienden zien en een unieke gebruikersnaam.','auth.displayName':'Weergavenaam','auth.username':'Gebruikersnaam','auth.usernameHint':'3–24 kleine letters, cijfers of underscores.','auth.finish':'Account instellen','auth.signOut':'Afmelden','auth.setupEyebrow':'EEN KORTE INSTELSTAP','auth.setupTitle':'Koppel je accountservice.','auth.setupIntro':'SpotSave vereist een account. Vul de Supabase-project-URL en openbare anon key in supabase-config.js in en voer daarna het meegeleverde schema uit.','auth.setupLink':'Open de installatiegids','auth.loadingEyebrow':'VEILIG VERBINDEN','auth.loadingTitle':'Je account wordt klaargemaakt…','auth.loadingIntro':'Dit kan even duren.',
-      'camera.placeName':'Naam van de plek','camera.category':'Categorie','camera.note':'Notitie toevoegen',
-      'category.food':'Eten & drinken','category.nature':'Natuur','category.culture':'Cultuur','category.stay':'Overnachten','category.shopping':'Winkelen','category.other':'Overig'
+      'camera.placeName':"Naam van de plek",'camera.category':"Categorie",'camera.note':"Notitie toevoegen",
+      'category.food':'Eten & drinken','category.nature':"Natuur",'category.culture':"Cultuur",'category.stay':"Overnachten",'category.shopping':"Winkelen",'category.other':"Overig"
     }
   };
   Object.assign(translations.en,{
@@ -53,7 +53,7 @@
     'friends.ideas':'Ideas for the trip','friends.ideaBoardPlaceholder':'What should we do together?','friends.addIdea':'Share idea',
     'friends.mapAddSelected':'Add selected place to trip','friends.noFriendsToInvite':'Add and accept a friend first',
     'friends.savedPlaceOption':'Choose a saved place','friends.you':'You','friends.removeMember':'Remove member',
-    'friends.mapMember':'On this map','friends.mapAddedBy':'Added by','friends.removePlace':'Remove place','friends.showOnMap':'Show on map',
+    'friends.mapMember':'On this map','friends.mapAddedBy':'Added by','friends.removePlace':'Remove place','friends.showOnMap':"Show on map",
     'friends.removeIdea':'Remove idea','friends.mapReady':'This shared map is ready to plan together.',
     'friends.manageMap':'Manage map','friends.addPhoto':'Add an optional photo',
     'friends.localContact':'Local contact · not connected in SpotSave',
@@ -79,7 +79,7 @@
     'friends.ideas':'Ideeën voor het uitje','friends.ideaBoardPlaceholder':'Wat zullen we samen doen?','friends.addIdea':'Idee delen',
     'friends.mapAddSelected':'Geselecteerde plek aan uitje toevoegen','friends.noFriendsToInvite':'Voeg eerst een vriend toe en accepteer die',
     'friends.savedPlaceOption':'Kies een bewaarde plek','friends.you':'Jij','friends.removeMember':'Lid verwijderen',
-    'friends.mapMember':'Op deze kaart','friends.mapAddedBy':'Toegevoegd door','friends.removePlace':'Plek verwijderen','friends.showOnMap':'Toon op de kaart',
+    'friends.mapMember':'Op deze kaart','friends.mapAddedBy':'Toegevoegd door','friends.removePlace':"Plek verwijderen",'friends.showOnMap':'Toon op de kaart',
     'friends.removeIdea':'Idee verwijderen','friends.mapReady':'Deze gedeelde kaart is klaar om samen te plannen.',
     'friends.manageMap':'Kaart beheren','friends.addPhoto':'Voeg eventueel een foto toe',
     'friends.localContact':'Lokaal contact · nog geen SpotSave-vriend',
@@ -93,7 +93,7 @@
     'auth.backToApp':'Terug naar SpotSave',
   });
   Object.assign(translations.en,{
-    'discover.spinEyebrow':'YOUR NEXT LITTLE ADVENTURE','discover.spinTitle':'Let the neighborhood choose.','discover.spinDescription':'Spin real nearby places into a spontaneous plan. Keep your location on or search a town.','discover.spinPlaceholder':'Try a town, like Drunen','discover.spinSearch':'Search this place','discover.spinButton':'Spin for a spot','discover.spinAgain':'Spin again','discover.spinLocationNearby':'Using your current location','discover.spinLocationSelected':'Exploring around','discover.spinLocationWithin':'Exploring only within','discover.spinLocationUnknown':'Pick a place above or turn on location to get started.','discover.spinFinding':'Finding real places around','discover.spinEmpty':'No nearby places to spin yet. Try another place or refresh Discover.','discover.spinFilterEmpty':'No places in this category nearby. Try another category.','discover.spinCandidateCount':'real nearby places to discover','discover.spinCandidateCountArea':'real places inside','discover.loadMore':'Show more places','discover.spinWinner':'Your surprise stop','discover.spinDirections':'Get directions','discover.spinMap':'Show on map','discover.spinSave':'Save this spot','discover.spinAddressError':'We couldn’t find that place. Try a nearby town or a full address.','discover.spinPhotoCredit':'Photo source'
+    'discover.spinEyebrow':'YOUR NEXT LITTLE ADVENTURE','discover.spinTitle':'Let the neighborhood choose.','discover.spinDescription':'Spin real nearby places into a spontaneous plan. Keep your location on or search a town.','discover.spinPlaceholder':'Try a town, like Drunen','discover.spinSearch':'Search this place','discover.spinButton':'Spin for a spot','discover.spinAgain':'Spin again','discover.spinLocationNearby':'Using your current location','discover.spinLocationSelected':'Exploring around','discover.spinLocationWithin':'Exploring only within','discover.spinLocationUnknown':'Pick a place above or turn on location to get started.','discover.spinFinding':'Finding real places around','discover.spinEmpty':'No nearby places to spin yet. Try another place or refresh Discover.','discover.spinFilterEmpty':'No places in this category nearby. Try another category.','discover.spinCandidateCount':'real nearby places to discover','discover.spinCandidateCountArea':'real places inside','discover.loadMore':'Show more places','discover.spinWinner':'Your surprise stop','discover.spinDirections':'Get directions','discover.spinMap':"Show on map",'discover.spinSave':'Save this spot','discover.spinAddressError':'We couldn’t find that place. Try a nearby town or a full address.','discover.spinPhotoCredit':'Photo source'
   });
   Object.assign(translations.en,{
     'discover.viewForYou':'For you','discover.viewNearby':'Nearby','discover.viewNow':'Now','discover.viewFriends':'From friends',
@@ -103,11 +103,11 @@
     'events.setupNeeded':'Live event cards need the optional Ticketmaster key and nearby-events Supabase function. Until configured, use these live event-search links.','events.happeningNow':'Happening now','events.today':'Today','events.startingSoon':'Starting soon'
   });
   Object.assign(translations.nl,{
-    'discover.spinEyebrow':'JOUW VOLGENDE AVONTUURTJE','discover.spinTitle':'Laat de buurt kiezen.','discover.spinDescription':'Draai echte plekken in de buurt bij elkaar en maak er spontaan een uitje van. Gebruik je locatie of zoek een plaats.','discover.spinPlaceholder':'Bijvoorbeeld Drunen','discover.spinSearch':'Zoek deze plaats','discover.spinButton':'Draai voor een plek','discover.spinAgain':'Draai nog eens','discover.spinLocationNearby':'Je huidige locatie wordt gebruikt','discover.spinLocationSelected':'Ontdekken rond','discover.spinLocationWithin':'Plekken alleen binnen','discover.spinLocationUnknown':'Kies hierboven een plaats of zet locatie aan.','discover.spinFinding':'Echte plekken zoeken rond','discover.spinEmpty':'Nog geen plekken om uit te kiezen. Probeer een andere plaats of vernieuw Ontdekken.','discover.spinFilterEmpty':'Geen plekken in deze categorie. Probeer een andere categorie.','discover.spinCandidateCount':'echte plekken in de buurt','discover.spinCandidateCountArea':'echte plekken binnen','discover.loadMore':'Toon meer plekken','discover.spinWinner':'Jouw verrassingsplek','discover.spinDirections':'Route bekijken','discover.spinMap':'Toon op de kaart','discover.spinSave':'Bewaar deze plek','discover.spinAddressError':'Die plaats konden we niet vinden. Probeer een dorp of een volledig adres.','discover.spinPhotoCredit':'Fotobron'
+    'discover.spinEyebrow':'JOUW VOLGENDE AVONTUURTJE','discover.spinTitle':'Laat de buurt kiezen.','discover.spinDescription':'Draai echte plekken in de buurt bij elkaar en maak er spontaan een uitje van. Gebruik je locatie of zoek een plaats.','discover.spinPlaceholder':'Bijvoorbeeld Drunen','discover.spinSearch':'Zoek deze plaats','discover.spinButton':'Draai voor een plek','discover.spinAgain':'Draai nog eens','discover.spinLocationNearby':'Je huidige locatie wordt gebruikt','discover.spinLocationSelected':'Ontdekken rond','discover.spinLocationWithin':'Plekken alleen binnen','discover.spinLocationUnknown':'Kies hierboven een plaats of zet locatie aan.','discover.spinFinding':'Echte plekken zoeken rond','discover.spinEmpty':'Nog geen plekken om uit te kiezen. Probeer een andere plaats of vernieuw Ontdekken.','discover.spinFilterEmpty':'Geen plekken in deze categorie. Probeer een andere categorie.','discover.spinCandidateCount':'echte plekken in de buurt','discover.spinCandidateCountArea':'echte plekken binnen','discover.loadMore':'Toon meer plekken','discover.spinWinner':'Jouw verrassingsplek','discover.spinDirections':'Route bekijken','discover.spinMap':'Toon op de kaart','discover.spinSave':"Bewaar deze plek",'discover.spinAddressError':'Die plaats konden we niet vinden. Probeer een dorp of een volledig adres.','discover.spinPhotoCredit':'Fotobron'
   });
   Object.assign(translations.nl,{
     'discover.viewForYou':'Voor jou','discover.viewNearby':'Dichtbij','discover.viewNow':'Nu','discover.viewFriends':'Van vrienden',
-    'discover.searchPlaceholder':'Zoek restaurants, sport en plekken in de buurt','discover.interests':'Jouw interesses','discover.interestFood':'Eten','discover.interestSports':'Sport','discover.interestNature':'Natuur','discover.interestCulture':'Cultuur','discover.interestNightlife':'Uitgaan','discover.interestShopping':'Winkelen',
+    'discover.searchPlaceholder':'Zoek restaurants, sport en plekken in de buurt','discover.interests':'Jouw interesses','discover.interestFood':'Eten','discover.interestSports':'Sport','discover.interestNature':"Natuur",'discover.interestCulture':"Cultuur",'discover.interestNightlife':'Uitgaan','discover.interestShopping':"Winkelen",
     'discover.personalizedNote':'Aanbevelingen worden op dit apparaat gerangschikt op basis van je interesses, bewaarde plekken en afstand.','discover.friendEmpty':'Nog geen gedeelde aanbevelingen van vrienden. Voeg vrienden toe en bekijk hun plekken.','discover.friendSignIn':'Log in om plekken te ontdekken die je vrienden hebben gedeeld.','discover.fromFriend':'Gedeeld door','discover.nowEmpty':'Geen evenementen gevonden die nu bezig zijn of binnenkort beginnen. Bekijk de agenda-links of ontdek plekken in de buurt.','discover.nowSoon':'Begint binnenkort','discover.nowLive':'Nu bezig','discover.nowToday':'Vandaag',
     'discover.planEyebrow':'IDEEËN VOOR EEN UITJE','discover.planTitle':'Ideeën voor de tijd die je hebt','discover.planDescription':'Krijg een lijst met echte plekken en evenementen in de buurt. Dit is geen tijdschema: reistijden en bezoekduur worden niet berekend. Controleer routes, openingstijden en evenementgegevens voordat je vertrekt.','discover.planTime':'Beschikbare tijd','discover.planHour1':'1 uur','discover.planHour2':'2 uur','discover.planHour4':'4 uur','discover.planHour6':'6 uur','discover.planBuild':'Geef ideeën','discover.planSave':'Bewaar bij uitjes','discover.planShare':'Deel op gedeelde kaart','discover.planFriends':'Plan met vrienden','discover.planEmpty':'Laad eerst plekken in de buurt en bekijk daarna uitjesideeën.','discover.planReady':'Hier is een lijst met plekken en evenementen in de buurt. Dit is geen tijdschema; reis- en bezoekduur en openingstijden zijn niet berekend.','discover.planSaved':'Je uitje staat nu bij Uitjes.','discover.planShared':'Ideeën toegevoegd aan de gedeelde kaart.','discover.planNoSharedMap':'Open of maak eerst een gedeelde kaart om dit plan te delen.',
     'events.setupNeeded':'Live evenementkaarten vereisen de optionele Ticketmaster-sleutel en de Supabase-functie nearby-events. Gebruik tot die tijd de actuele agenda-links.','events.happeningNow':'Nu bezig','events.today':'Vandaag','events.startingSoon':'Begint binnenkort'
@@ -208,7 +208,9 @@
   async function readRecords(store){
     const rows=await request(store,'readonly',target=>target.getAll());
     const result=[];
-    for(const row of rows)result.push(await openRecord(store,row));
+    for(let i=0;i<rows.length;i+=6){
+      result.push(...await Promise.all(rows.slice(i,i+6).map(row=>openRecord(store,row))));
+    }
     return result;
   }
 
@@ -229,6 +231,7 @@
     discoveryRadiusPreference:readDiscoveryRadius(),language:readLanguage(), friends:readFriends(),
     profile:readProfile(),accountVisibility:'private',appStyle:readProfile().appStyle
   };
+  for(const [key,[en,nl]] of Object.entries(window.SpotSaveLabels)){translations.en['extra.'+key]=en;translations.nl['extra.'+key]=nl;}
   const t=key=>translations[state.language]?.[key]||translations.en[key]||key;
   const escapeHtml = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const timeLabel = value => {
@@ -266,6 +269,8 @@
   Object.assign(translations.en,{"simple.maps":"Maps","simple.ideas":"Ideas","simple.board":"Share ideas","simple.select":"Map","simple.first":"Create a shared map to start sharing ideas.","simple.create":"Create map","simple.empty":"No ideas yet. What would you like to do together?","simple.example":"Try a picnic in the park","simple.add":"Share idea","simple.newmap":"New map name","simple.who":"Only members of this map can see your idea.","simple.loading":"Loading ideas…","simple.mine":"You","simple.manage":"Manage","simple.group":"Together","simple.send":"Send","simple.message":"Write a message","simple.show":"View ideas","simple.mapsHelp":"Create a map and invite friends using Manage.","simple.error":"Could not share your idea. Try again.","simple.saved":"Idea shared. Refresh to see the latest list.","simple.sharing":"Sharing…"});
   function applyLanguage() {
     document.documentElement.lang=state.language;
+    for(const {node,key} of fixedText)if(node.isConnected)node.data=node.data.replace(node.data.trim(),msg(key));
+    if(library.language!==state.language){library.language=state.language;renderExpansion();}
     $('#friends-panel-title').textContent=t($('#page-friends').dataset.panel==='ideas'?'simple.board':'friends.sharedTitle');
     $('#repeat-tour').textContent=state.language==='nl'?'Rondleiding bekijken':'View tutorial';
     $$('#language-select').forEach(select=>{select.value=state.language;});
@@ -278,15 +283,16 @@
       if(value)element.setAttribute('placeholder',value);
     });
     const headingKeys={
-      home:['YOUR WORLD, KEPT CLOSE','Your places. Your kind of day.'],
-      map:['YOUR WORLD, KEPT CLOSE','A good place to start.'],
-      saved:['YOUR PERSONAL ATLAS','Places you want to keep.'],
+      home:[msg('text28'),'Your places. Your kind of day.'],
+      map:[msg('text28'),msg('text29')],
+      saved:[msg('text2'),msg('text3')],
       discover:[t('discover.eyebrow'),t('discover.title')],
-      outings:['MAKE A DAY OF IT','A few stops, one lovely outing.'],
+      outings:[msg('text54'),msg('text55')],
       settings:[t('settings.eyebrow'),t('nav.settings')==='Settings'?'Settings & privacy.':'Instellingen & privacy.'],
       friends:['GOOD PLACES, BETTER TOGETHER',t('friends.title')],
       profile:[t('settings.eyebrow'),t('nav.settings')],account:[t('profile.eyebrow'),t('nav.profile')]
     };
+    if(state.language==='nl'){headingKeys.home=['SPOTSAVE','Voor jou'];headingKeys.map=['SPOTSAVE','Kaart'];headingKeys.saved=['JOUW VERZAMELING','Bewaarde plekken'];headingKeys.outings=['JE PLANNEN','Uitjes'];}
     const heading=headingKeys[state.page];
     if(heading){$('#page-eyebrow').textContent=heading[0];$('#page-title').textContent=heading[1];}
     syncLocationControls();
@@ -355,6 +361,7 @@
       const opening=indexedDB.open(scopedKey(DB_NAME),DB_VERSION);
       opening.onupgradeneeded=()=>{
         const db=opening.result;
+        if(!db.objectStoreNames.contains('collections'))db.createObjectStore('collections',{keyPath:'id'});
         if(!db.objectStoreNames.contains('device'))db.createObjectStore('device');
         if(!db.objectStoreNames.contains(PLACE_STORE))db.createObjectStore(PLACE_STORE,{keyPath:'id'});
         if(!db.objectStoreNames.contains(OUTING_STORE))db.createObjectStore(OUTING_STORE,{keyPath:'id'});
@@ -364,11 +371,11 @@
     });
   }
   async function loadData() {
-    [state.places,state.outings]=await Promise.all([
+    [library.collections,state.places,state.outings]=await Promise.all([readRecords('collections'),
       readRecords(PLACE_STORE),
       readRecords(OUTING_STORE)
     ]);
-    state.places.sort((a,b)=>b.createdAt-a.createdAt);
+    state.places.sort((a,b)=>b.createdAt-a.createdAt);renderLibraryTools();
     renderPlaces();renderOutings();renderMapMarkers();renderFeed();renderProfile();
   }
   let clickedMapPlace=null;
@@ -384,17 +391,18 @@
       renderPlaces();
     }
     state.page=page;
+    if(page==='home'||page==='account'||page==='friends')renderExpansion();
     $('.app-shell').classList.toggle('content-mode',page!=='home');
     $('.app-shell').classList.toggle('map-mode',page==='map');
     $$('.page').forEach(el=>el.classList.toggle('hidden',el.id!==`page-${page}`));
     $$('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===(['account','settings'].includes(page)?'profile':page)));
     const titles={
-      home:['YOUR WORLD, KEPT CLOSE','Your places. Your kind of day.'],
-      map:['YOUR WORLD, KEPT CLOSE','A good place to start.'],
-      saved:['YOUR PERSONAL ATLAS','Places you want to keep.'],
+      home:[msg('text28'),'Your places. Your kind of day.'],
+      map:[msg('text28'),msg('text29')],
+      saved:[msg('text2'),msg('text3')],
       discover:['REAL PLACES AROUND YOU','Something good is nearby.'],
-      outings:['MAKE A DAY OF IT','A few stops, one lovely outing.'],
-      settings:['YOUR APP, YOUR WAY','Settings & privacy.'],
+      outings:[msg('text54'),msg('text55')],
+      settings:[msg('text62'),'Settings & privacy.'],
       friends:['GOOD PLACES, BETTER TOGETHER','Bring your people along.'],
       profile:[t('settings.eyebrow'),t('nav.settings')],account:[t('profile.eyebrow'),t('nav.profile')]
     };
@@ -452,10 +460,13 @@
     state.map.on('click',event=>{
       state.followLocation=false;
       syncSettingsControls();
-      state.selected={lat:event.latlng.lat,lng:event.latlng.lng,name:'Selected spot',address:'Map location',source:'map'};
+      state.selected={lat:event.latlng.lat,lng:event.latlng.lng,name:msg('text178'),address:msg('text179'),source:'map'};
       clickedMapPlace=state.selected;
       updateSelection();drawSelectedMarker();reverseGeocode(state.selected);
-      if(!state.activeSharedMap&&(state.page==='discover'||state.page==='map'))findDiscover(true);
+      if(!state.activeSharedMap&&(state.page==='discover'||state.page==='map')){
+        clearTimeout(library.mapSearch);
+        library.mapSearch=setTimeout(()=>{if(state.selected?.source==='map'&&!state.activeSharedMap)void findDiscover();},230);
+      }
     });
     state.map.on('dragstart',()=>{state.followLocation=false;syncSettingsControls();});
     state.map.on('moveend zoomend',()=>{
@@ -531,7 +542,7 @@
     const bounds=state.map.getBounds().pad(0.25);
     const visible=places=>places.filter(place=>Number.isFinite(place.lat)&&Number.isFinite(place.lng)&&bounds.contains([place.lat,place.lng]));
     syncMapMarkerLayer(state.markers,state.activeSharedMap?[]:visible(state.places),'saved');
-    syncMapMarkerLayer(state.discoverMarkers,state.activeSharedMap?[]:visible(state.discover),'discover');
+    syncMapMarkerLayer(state.discoverMarkers,state.activeSharedMap?[]:visible(state.discover).slice(0,200),'discover');
     syncMapMarkerLayer(state.eventMarkers,state.activeSharedMap?[]:visible(state.events),'event');
     syncMapMarkerLayer(state.sharedMapMarkers,visible(state.activeSharedMap?.places||[]),'shared',openSharedPlaceDetails);
     const nearbyStatus=$('#map-nearby-status');
@@ -625,7 +636,7 @@
       state.map.setView([position.lat,position.lng],15);
       updateUserMarker(position,state.currentAccuracy);
     }
-    state.selected={...position,name:'Your current location',address:'Current location',source:'current'};
+    state.selected={...position,name:msg('text176'),address:'Current location',source:'current'};
     updateSelection();drawSelectedMarker();
     if(state.page==='map'||state.page==='discover')void findDiscover();
     return position;
@@ -638,7 +649,7 @@
     if(state.userMarker)state.userMarker.setLatLng([position.lat,position.lng]);
     else {
       state.userMarker=L.circleMarker([position.lat,position.lng],{radius:8,color:'#fff',weight:3,fillColor:'#3182f6',fillOpacity:1,className:'user-location-dot'}).addTo(state.map);
-      state.userMarker.bindTooltip('You are here');
+      state.userMarker.bindTooltip(msg('text174'));
     }
   }
   function syncLocationControls() {
@@ -721,7 +732,7 @@
     if(state.searchController)state.searchController.abort();
     if(query.trim().length<3){results.classList.add('hidden');return;}
     const controller=new AbortController();state.searchController=controller;
-    results.innerHTML='<div class="search-result"><span>Searching OpenStreetMap…</span></div>';
+    results.innerHTML='<div class="search-result"><span>'+msg('text100')+'</span></div>';
     results.classList.remove('hidden');
     try{
       let matches=[];
@@ -748,7 +759,7 @@
         });
       }
       results.replaceChildren();
-      if(!matches.length){results.innerHTML='<div class="search-result"><span>No places found. Try a nearby town or address.</span></div>';return;}
+      if(!matches.length){results.innerHTML='<div class="search-result"><span>'+msg('text101')+'</span></div>';return;}
       sortNominatimResults(matches,query).forEach(item=>{
         const button=document.createElement('button');button.className='search-result';
         button.innerHTML=`<strong>${escapeHtml(item.name||item.display_name.split(',')[0])}</strong><span>${escapeHtml(item.display_name)}</span>`;
@@ -784,7 +795,7 @@
     $('#confirm-save').classList.toggle('hidden',stage!=='review');
     $('#retake-photo').classList.toggle('hidden',stage!=='review');
     $('#save-no-photo').classList.toggle('hidden',stage!=='unavailable');
-    $('#save-no-photo').textContent=state.replacingId?'Keep existing photo':'Save without a photo';
+    $('#save-no-photo').textContent=state.replacingId?'Keep existing photo':msg('text89');
     $('#upload-label').classList.toggle('hidden',stage!=='unavailable'&&stage!=='review');
     $('#camera-flip').classList.toggle('hidden',!hasVideo);
     $('#camera-loading').classList.toggle('hidden',stage!=='loading');
@@ -896,7 +907,7 @@
         existing.photoUpdatedAt=Date.now();
         await writeRecord(PLACE_STORE,'put',existing);
         const id=existing.id;
-        renderPlaces();hideCamera();toast('Photo updated.');openDetail(id);
+        renderPlaces();hideCamera();toast(msg('text150'));openDetail(id);
         return;
       }
       const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -919,7 +930,7 @@
   function renderPlaces() {
     const savedCount=$('#saved-count');
     if(savedCount)savedCount.textContent=String(state.places.length);
-    $('#collection-count').textContent=`${state.places.length} ${state.places.length===1?'place':'places'} collected`;
+    $('#collection-count').textContent=state.places.length+' '+msg('places');
     const recent=$('#recent-list');revokeImages(recent);recent.replaceChildren();
     if(!state.places.length)recent.innerHTML='<div class="recent-placeholder">Your favorite corners of the world will show up here.</div>';
     state.places.slice(0,3).forEach(place=>{
@@ -927,19 +938,22 @@
       row.innerHTML=`${place.photo?`<img class="recent-thumb" src="${URL.createObjectURL(place.photo)}" alt="">`:'<div class="recent-thumb" style="display:grid;place-items:center;color:#82907f;font-size:22px">⌖</div>'}<span class="recent-info"><strong>${escapeHtml(place.name)}</strong><span>${escapeHtml(place.address||timeLabel(place.createdAt))}</span></span><span class="recent-arrow">→</span>`;
       row.addEventListener('click',()=>openDetail(place.id));recent.append(row);
     });
+    const categorySelect=$('#category-filter');
+    for(const p of state.places)if(p.category&&![...categorySelect.options].some(o=>o.value===p.category))categorySelect.add(new Option(p.category,p.category));
     const query=($('#saved-search').value||'').trim().toLowerCase(),category=$('#category-filter').value;
-    const visible=state.places.filter(place=>(!query||`${place.name} ${place.address} ${place.note}`.toLowerCase().includes(query))&&(!category||place.category===category));
+    const visible=libraryFilter(state.places.filter(place=>(!query||[place.name,place.address,place.category,place.note].join(' ').toLowerCase().includes(query))&&(!category||place.category===category)));
     const grid=$('#saved-grid');revokeImages(grid);grid.classList.toggle('list-view',state.savedView==='list');grid.replaceChildren();
-    visible.forEach(place=>{
+    renderSelection();const more=$('#library-more');more.replaceChildren();if(visible.length>library.limit)more.append(action(msg('more'),()=>{library.limit+=24;renderPlaces();}));
+    visible.slice(0,library.limit).forEach(place=>{
       const card=document.createElement('article');card.className='place-card';card.setAttribute('tabindex','0');
       card.innerHTML=`${imageMarkup(place)}<div class="place-card-body"><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.address||place.category)}</p><div class="place-card-meta"><span>${escapeHtml(place.category)}</span><span>${timeLabel(place.createdAt)}</span></div><div class="saved-card-actions"><button class="text-link" type="button" data-edit-saved="${escapeHtml(place.id)}">${state.language==='nl'?'Bewerken':'Edit'}</button><span>${state.language==='nl'?'Tik voor details':'Tap for details'}</span></div></div>`;
       card.addEventListener('click',event=>{if(!event.target.closest('[data-favorite],[data-edit-saved]'))openDetail(place.id);});
       card.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.target.closest('button,a'))openDetail(place.id);});
-      grid.append(card);
+      savedActions(card,place);grid.append(card);
     });
     $('#saved-empty').classList.toggle('hidden',state.places.length!==0);
     grid.classList.toggle('hidden',state.places.length===0);
-    if(state.places.length&&!visible.length)grid.innerHTML='<div class="inline-status">No saved places match those filters.</div>';
+    if(state.places.length&&!visible.length)grid.innerHTML='<div class="inline-status">'+msg('text102')+'</div>';
     renderFeed();renderProfile();
   }
   function renderProfile() {
@@ -948,7 +962,7 @@
     document.documentElement.style.setProperty('--profile-accent',state.profile.accent||DEFAULT_PROFILE_ACCENT);
     $('#profile-name-display').textContent=name;
     $('#settings-name').textContent=name;
-    renderProfileAvatar($('#settings-avatar'),name);
+    renderProfileAvatar($('#settings-avatar'),name);renderHome();
     $('#profile-bio-display').textContent=bio;
     renderProfileAvatar($('#profile-avatar'),name);
     $('#profile-place-count').textContent=String(state.places.length);
@@ -990,15 +1004,17 @@
       feed.querySelector('[data-page="map"]')?.addEventListener('click',()=>switchPage('map'));
       return;
     }
-    state.places.forEach(place=>{
+    const memoryLimit=library.memoryLimit||8;
+    state.places.slice(0,memoryLimit).forEach(place=>{
       const card=document.createElement('article');
       card.className='feed-card';
       const image=place.photo?`<img src="${URL.createObjectURL(place.photo)}" alt="${escapeHtml(place.name)}">`:'<div class="feed-photo-fallback">⌖</div>';
       const comments=Array.isArray(place.feedComments)?place.feedComments:[];
       const profileImage=state.profile.avatar?`<img src="${escapeHtml(state.profile.avatar)}" alt="">`:escapeHtml(profileName.trim().charAt(0).toUpperCase());
-      card.innerHTML=`<header class="feed-card-header"><div class="profile-avatar small">${profileImage}</div><div><strong>${escapeHtml(profileName)}</strong><span>Saved ${timeLabel(place.createdAt)} · visible only on this device</span></div><button class="quiet-link" data-feed-details="${escapeHtml(place.id)}">Open place ↗</button></header><button class="feed-photo" data-feed-details="${escapeHtml(place.id)}" aria-label="View ${escapeHtml(place.name)}">${image}</button><div class="feed-card-body"><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.address||`${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`)}</p>${place.note?`<div class="feed-note">${escapeHtml(place.note)}</div>`:''}<div class="feed-actions"><button class="feed-action${place.feedLiked?' liked':''}" data-feed-like="${escapeHtml(place.id)}" aria-pressed="${Boolean(place.feedLiked)}">${place.feedLiked?'♥':'♡'} <span>${place.feedLiked?'Saved as a favorite':'Like this memory'}</span></button><button class="feed-action" data-share-place="${escapeHtml(place.id)}">↗ <span>Share place</span></button><button class="feed-action" data-feed-comment-focus="${escapeHtml(place.id)}">▤ <span>${comments.length} notes</span></button></div><div class="feed-comments">${comments.map(comment=>`<div class="feed-comment"><strong>${escapeHtml(comment.name||'You')}</strong> ${escapeHtml(comment.text)}</div>`).join('')}<form class="feed-comment-form" data-comment-form="${escapeHtml(place.id)}"><input name="comment" maxlength="240" aria-label="Add a private note to this memory" placeholder="Add a private note…"><button class="text-link" type="submit">Add</button></form></div></div>`;
+      card.innerHTML=`<header class="feed-card-header"><div class="profile-avatar small">${profileImage}</div><div><strong>${escapeHtml(profileName)}</strong><span>Saved ${timeLabel(place.createdAt)} · visible only on this device</span></div><button class="quiet-link" data-feed-details="${escapeHtml(place.id)}">${msg('text103')}</button></header><button class="feed-photo" data-feed-details="${escapeHtml(place.id)}" aria-label="View ${escapeHtml(place.name)}">${image}</button><div class="feed-card-body"><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.address||`${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`)}</p>${place.note?`<div class="feed-note">${escapeHtml(place.note)}</div>`:''}<div class="feed-actions"><button class="feed-action${place.feedLiked?' liked':''}" data-feed-like="${escapeHtml(place.id)}" aria-pressed="${Boolean(place.feedLiked)}">${place.feedLiked?'♥':'♡'} <span>${place.feedLiked?'Saved as a favorite':'Like this memory'}</span></button><button class="feed-action" data-share-place="${escapeHtml(place.id)}">↗ <span>${msg('text104')}</span></button><button class="feed-action" data-feed-comment-focus="${escapeHtml(place.id)}">▤ <span>${comments.length} notes</span></button></div><div class="feed-comments">${comments.map(comment=>`<div class="feed-comment"><strong>${escapeHtml(comment.name||'You')}</strong> ${escapeHtml(comment.text)}</div>`).join('')}<form class="feed-comment-form" data-comment-form="${escapeHtml(place.id)}"><input name="comment" maxlength="240" aria-label="Add a private note to this memory" placeholder="Add a private note…"><button class="text-link" type="submit">Add</button></form></div></div>`;
       feed.append(card);
     });
+    if(state.places.length>memoryLimit)feed.append(action(msg('more'),()=>{library.memoryLimit=memoryLimit+8;renderFeed();}));
   }
   function resizeProfileAvatar(file) {
     return new Promise((resolve,reject)=>{
@@ -1123,12 +1139,12 @@
   function showTour(){
     const nl=state.language==='nl';
     const slides=nl?[
-      ['Bewaar waar je nu bent','Tik op Home op ‘Locatie opslaan’. Geef toegang tot je locatie en camera. Controleer de foto en bevestig dat je de plek wilt bewaren.','Probeer het met een voorbeeld','Locatie opslaan','Je vindt je plek terug onder Profiel → Bewaarde plekken.'],
+      ['Bewaar waar je nu bent','Tik op Home op ‘Locatie opslaan’. Geef toegang tot je locatie en camera. Controleer de foto en bevestig dat je de plek wilt bewaren.','Probeer het met een voorbeeld',msg('text38'),'Je vindt je plek terug onder Profiel → Bewaarde plekken.'],
       ['Kies zelf een plek','Open Kaart en tik op een plek. De oranje pin laat je keuze zien. Tik daarna op ‘Locatie opslaan’. Zo kun je ook zonder live locatie een plek bewaren.','Tik op de oranje pin','Stadspark','De blauwe pin markeert je bewaarde plek.'],
       ['Vind iets leuks in de buurt','Kies in Ontdekken een categorie, zoals Eten & drinken. Geen idee waar je heen wilt? Zoek een plaats en draai aan het rad voor een suggestie.','Probeer het voorbeeldrad','Draai het rad','Een idee voor vanmiddag: koffie aan het water.'],
       ['Maak samen een kaart','Zoek onder Vrienden iemand op gebruikersnaam. Zodra jullie vrienden zijn, maak je een gedeelde kaart en nodig je diegene uit. Jullie kunnen allebei plekken en ideeën toevoegen.','Voorbeeld van een gedeelde kaart','Voeg Stadspark toe','Stadspark staat nu op jullie voorbeeldkaart.']
     ]:[
-      ['Save where you are','On Home, tap Save location. Allow location and camera access, review your photo and confirm to save the place.','Try a sample save','Save location','Find it again under Profile → Saved places.'],
+      [msg('text35'),'On Home, tap Save location. Allow location and camera access, review your photo and confirm to save the place.','Try a sample save',msg('text38'),'Find it again under Profile → Saved places.'],
       ['Pick a spot on the map','Open Map and tap a spot. The orange pin marks your selection. Tap Save location to keep it, even with live location off.','Tap the orange pin','City Park','A blue pin marks your saved place.'],
       ['Find something nearby','In Discover, pick a category like Food & drink. Feeling indecisive? Search for a town and spin the wheel for a suggestion.','Try the sample wheel','Spin the wheel','An idea for this afternoon: coffee by the water.'],
       ['Make a map together','Look up a username in Friends. Once you’re friends, create a shared map and invite them. You can both add places and ideas.','Try a shared map','Add City Park','City Park is now on your sample map.']
@@ -1163,8 +1179,8 @@
   }
   function bindWelcome(){
     const nl=state.language==='nl';
-    $('#name-label').textContent=nl?'Naam':'Name';
-    $('#confirm-label').textContent=nl?'Bevestig wachtwoord':'Confirm password';
+    $('#name-label').textContent=nl?msg('text18'):'Name';
+    $('#confirm-label').textContent=nl?'Bevestig wachtwoord':msg('text19');
     for(const input of $$('#auth-gate input[type=password]')){
       const wrap=document.createElement('div');
       wrap.className='secret-field';
@@ -1454,6 +1470,7 @@
       }
       verifiedId=userId;
       $('#nearby-opt').checked=readPreference(scopedKey('nearby-opt'),'false')==='true';
+      void preloadNearbyPlaces();
       state.profile=readProfile();
       state.friends=readFriends();
       if(!state.db){
@@ -1469,7 +1486,7 @@
         }
       }
       if(state.socialUser?.id!==userId)return;
-      void preloadNearbyPlaces();
+
       let profileResult=await state.supabase.from('profiles')
         .select('id,username,display_name,account_visibility,app_theme').eq('id',userId).maybeSingle();
       if(profileResult.error&&/account_visibility|app_theme|column/i.test(profileResult.error.message||'')){
@@ -1487,6 +1504,7 @@
 
       $('#social-display-name').value=profile?.display_name||state.profile.name||'';
       $('#social-username').value=profile?.username||'';
+      renderAuthGate();renderHome();startInbox();
       await Promise.all([loadSocialGraph(),loadSocialFeed(),loadSharedMaps()]);
       if(state.socialUser?.id!==userId)return;
       subscribeToSharedMapInvites();
@@ -1564,7 +1582,7 @@
     state.socialFriends=(edges||[]).filter(edge=>edge.status==='accepted').map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
     state.socialRequests=(edges||[]).filter(edge=>edge.status==='pending'&&edge.addressee_id===userId).map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
     state.socialOutgoing=(edges||[]).filter(edge=>edge.status==='pending'&&edge.requester_id===userId).map(edge=>({...edge,profile:partner(edge)})).filter(edge=>edge.profile);
-    renderSocialGraph();renderSocialSearchResult();
+    renderSocialGraph();renderSocialSearchResult();renderExpansion();
   }
   function renderSocialGraph() {
     const requests=$('#social-requests'),friends=$('#social-friends');
@@ -1682,7 +1700,7 @@
   }
   async function removeSocialFriend(id) {
     if(!state.supabase||!state.socialUser)return;
-    if(!window.confirm('Remove this friend or cancel the pending request?'))return;
+    if(!window.confirm(msg('text145')))return;
     try {
       const {error}=await state.supabase.from('friendships').delete().eq('id',id);
       if(error)throw error;
@@ -1756,7 +1774,7 @@
       ideas.onclick=()=>setFriendPanel('ideas',map.id);
       const manage=card.querySelector('[data-shared-map-open]');
       manage.textContent=t('simple.manage');
-      actions.append(ideas,manage);card.append(actions);
+      actions.append(ideas,manage,action(msg('hide'),()=>hideMap(map.id)));card.append(actions);
       safetyActions(card,map.owner_id,'map',map.id);
       list.append(card);
     });
@@ -1772,7 +1790,7 @@
     if(!connected)return;
     $('#shared-map-detail-title').textContent=map.name;
     $('#shared-map-delete').classList.toggle('hidden',Boolean(map.loading||map.owner_id!==state.socialUser.id));
-    $('#shared-map-delete').textContent=state.language==='nl'?'Kaart verwijderen':'Delete map';
+    $('#shared-map-delete').textContent=msg('deleteEveryone');
     const members=$('#shared-map-members');members.replaceChildren();
     map.members.forEach(member=>{
       const profile=member.profile||{},name=profile.display_name||profile.username||'SpotSave member';
@@ -1846,11 +1864,15 @@
       state.sharedMaps=[];renderSharedMaps();return;
     }
     const requestId=++state.sharedMapRequestId,userId=state.socialUser.id;
+    const hiddenQuery=Promise.resolve(state.supabase.from('hidden_maps').select('map_id'));
     const {data:maps,error}=await state.supabase.from('shared_maps')
       .select('id,owner_id,name,created_at,updated_at').order('updated_at',{ascending:false}).limit(50);
     if(error)throw error;
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
-    const ids=(maps||[]).map(map=>map.id);
+    const hidden=new Set(((await checked(hiddenQuery))||[]).map(row=>row.map_id));
+    library.hidden=(maps||[]).filter(m=>hidden.has(m.id));
+    const listed=(maps||[]).filter(m=>!hidden.has(m.id));
+    const ids=listed.map(map=>map.id);
     let members=[],places=[];
     if(ids.length){
       const [memberResult,placeResult]=await Promise.all([
@@ -1864,7 +1886,7 @@
       members=memberResult.data||[];places=placeResult.data||[];
     }
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
-    state.sharedMaps=(maps||[]).map(map=>({
+    state.sharedMaps=listed.map(map=>({
       ...map,
       members:members.filter(member=>member.map_id===map.id),
       placeCount:places.filter(place=>place.map_id===map.id).length
@@ -1946,6 +1968,7 @@
     if(!state.supabase||!state.socialUser)return;
     const userId=state.socialUser.id;
     state.sharedMapsChannel=state.supabase.channel(`shared-map-invites:${userId}`)
+      .on('postgres_changes',{event:'DELETE',schema:'public',table:'shared_maps'},()=>{void loadSharedMaps().catch(showProblem);})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'shared_map_members',filter:`user_id=eq.${userId}`},()=>{
         void loadSharedMaps().catch(error=>setSharedMapStatus(`Could not load a shared-map invitation: ${error.message}`,true));
       }).subscribe();
@@ -2055,7 +2078,7 @@
   async function removeSharedMapMember(userId) {
     const map=state.activeSharedMap;
     if(!map||!state.supabase||!state.socialUser)return;
-    if(!window.confirm('Remove this person from the shared map?'))return;
+    if(!window.confirm(msg('text146')))return;
     try{
       const {error}=await state.supabase.from('shared_map_members').delete().eq('map_id',map.id).eq('user_id',userId);
       if(error)throw error;
@@ -2139,7 +2162,7 @@
   function openAddSelectedSharedPlace() {
     const map=state.activeSharedMap,selected=state.selected;
     if(!map||!selected||selected.source==='shared')return;
-    const placeName=selected.name==='Selected spot'?t('trip.tapName'):selected.name;
+    const placeName=selected.name===msg('text178')?t('trip.tapName'):selected.name;
     $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">${t('trip.add')}</h2><p class="form-intro">${t('trip.visible')} <strong>${escapeHtml(map.name)}</strong> · ${selected.lat.toFixed(5)}, ${selected.lng.toFixed(5)}</p><form id="map-shared-place-form"><div class="form-field"><label for="map-shared-place-name">${t('camera.placeName')}</label><input id="map-shared-place-name" maxlength="160" required value="${escapeHtml(placeName||t('trip.tapName'))}"></div><div class="form-field"><label for="map-shared-place-note">${t('camera.note')}</label><textarea id="map-shared-place-note" maxlength="1000" placeholder="${t('friends.ideaPlaceholder')}"></textarea></div><div class="form-field"><label for="map-shared-place-photo">${t('friends.addPhoto')}</label><input class="profile-photo-input" id="map-shared-place-photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG, WebP · max. 20 MB</small></div><p id="trip-upload-status" role="status"></p><div class="form-actions"><button type="button" class="button button-secondary" data-close="generic-modal">${t('friends.close')}</button><button class="button button-primary" type="submit">${t('friends.addPlace')}</button></div></form>`;
     $('#generic-modal').classList.remove('hidden');
     $('#map-shared-place-form').addEventListener('submit',async event=>{
@@ -2194,8 +2217,8 @@
       ?'Alle leden verliezen deze kaart, inclusief gedeelde foto’s, plekken en ideeën. Je eigen bewaarde plekken blijven staan. Dit kun je niet ongedaan maken.'
       :'All members will lose this map, including its shared photos, places and ideas. Personal saved places stay intact. This cannot be undone.';
     status.textContent='';
-    cancel.textContent=nl?'Annuleren':'Cancel';
-    confirm.textContent=nl?'Kaart verwijderen':'Delete map';
+    cancel.textContent=nl?msg('text97'):msg('text97');
+    confirm.textContent=nl?msg('text51'):msg('text51');
     cancel.onclick=()=>dialog.close();
     dialog.oncancel=event=>{if(confirm.disabled)event.preventDefault();};
     confirm.onclick=async()=>{
@@ -2246,7 +2269,7 @@
   async function removeSharedMapPlace(placeId) {
     const map=state.activeSharedMap,place=map?.places.find(item=>item.id===placeId);
     if(!map||!place||!state.supabase)return;
-    if(!window.confirm('Remove this place from the shared map?'))return;
+    if(!window.confirm(msg('text147')))return;
     try{
       if(place.photo_path){
         const {error}=await state.supabase.storage.from('shared-map-photos').remove([place.photo_path]);
@@ -2276,6 +2299,7 @@
       :'<div class="image-fallback">⌖</div>';
     $('#detail-content').innerHTML=`<div class="detail-photo">${photo}</div><div class="detail-body"><span class="eyebrow">${escapeHtml(state.activeSharedMap.name)}</span><h2 id="detail-title">${escapeHtml(place.place_name)}</h2><div class="detail-address">${escapeHtml(place.place_address||`${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}`)}</div>${place.caption?`<div class="detail-note">${escapeHtml(place.caption)}</div>`:''}<div class="detail-meta"><span>${t('friends.mapAddedBy')} ${escapeHtml(place.author?.display_name||place.author?.username||'SpotSave member')}</span><span>${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}</span></div><div class="detail-actions"><button class="button button-secondary" id="shared-map-spot-map" type="button">${t('friends.showOnMap')}</button><a class="button button-primary" href="${directionsUrl(place.latitude,place.longitude)}" target="_blank" rel="noopener noreferrer">${t('discover.spinDirections')} ↗</a></div></div>`;
     $('#detail-modal').classList.remove('hidden');
+    if(isSaved)$('#share-detail-place').before(action(msg('organise'),()=>placeMenu(place)));
     $('#shared-map-spot-map').addEventListener('click',()=>showSharedMapPlaceOnMap(placeId));
   }
   function showSharedMapPlaceOnMap(placeId) {
@@ -2323,20 +2347,22 @@
     else if(removeIdea)void removeSharedMapIdea(removeIdea.dataset.sharedMapRemoveIdea);
     else if(removeMember)void removeSharedMapMemberFromDetail(removeMember.dataset.sharedMapRemoveMember);
   }
-  async function loadSocialFeed() {
+  async function loadSocialFeed(target) {
+    const rev=++feedRevision;
     if(!state.supabase||!state.socialUser)return;
     const userId=state.socialUser.id;
     const {data:posts,error}=await state.supabase.from('posts')
       .select('id,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)')
-      .order('created_at',{ascending:false}).limit(50);
+      .order('created_at',{ascending:false}).limit(library.feedLimit);
     if(error)throw error;
     if(state.socialUser?.id!==userId)return;
+    if(typeof target==='string'&&!posts.some(p=>p.id===target)){const {data}=await state.supabase.from('posts').select('id,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)').eq('id',target).maybeSingle();if(data)posts.unshift(data);}
     const ids=(posts||[]).map(post=>post.id);
     let likes=[],comments=[];
     if(ids.length) {
       const [likeResult,commentResult]=await Promise.all([
-        state.supabase.from('post_likes').select('post_id,user_id').in('post_id',ids),
-        state.supabase.from('post_comments').select('id,post_id,author_id,body,created_at').in('post_id',ids).order('created_at',{ascending:true})
+        state.supabase.from('post_likes').select('post_id,user_id,profile:profiles!post_likes_user_id_fkey(display_name)').in('post_id',ids),
+        state.supabase.from('post_comments').select('id,post_id,author_id,body,created_at,parent_id').in('post_id',ids).order('created_at',{ascending:true})
       ]);
       if(likeResult.error)throw likeResult.error;
       if(commentResult.error)throw commentResult.error;
@@ -2351,10 +2377,14 @@
       if(state.socialUser?.id!==userId)return;
       commenters=new Map((data||[]).map(profile=>[profile.id,profile]));
     }
+    const paths=posts.map(p=>p.photo_path).filter(Boolean);
+    const photos=new Map();
+    if(paths.length){
+      const signed=await state.supabase.storage.from('feed-photos').createSignedUrls(paths,600);
+      for(const row of signed.data||[])if(row.signedUrl)photos.set(row.path,row);
+    }
     const postsWithDetails=await Promise.all((posts||[]).map(async post=>{
-      const photoResult=post.photo_path
-        ?await state.supabase.storage.from('feed-photos').createSignedUrl(post.photo_path,600)
-        :{data:null,error:null};
+      const photoResult={data:photos.get(post.photo_path),error:null};
       if(photoResult.error)console.warn('A shared photo could not be opened:',photoResult.error.message);
       return{
         ...post,
@@ -2365,7 +2395,9 @@
       };
     }));
     if(state.socialUser?.id!==userId)return;
-    state.socialPosts=postsWithDetails;
+    if(rev!==feedRevision)return;
+    state.socialPosts=postsWithDetails;renderHome();
+    const more=$('#feed-more');more.replaceChildren();if(postsWithDetails.length>=library.feedLimit)more.append(action(msg('more'),async()=>{library.feedLimit+=20;await loadSocialFeed();}));
     renderSocialFeed();if(state.page==='discover')renderDiscover();
   }
   function renderSocialFeed() {
@@ -2386,11 +2418,12 @@
       const photo=post.photoUrl?`<div class="social-post-photo"><img src="${escapeHtml(post.photoUrl)}" alt="${escapeHtml(post.place_name)}" loading="lazy"></div>`:'';
       const comments=post.comments.map(comment=>`<div class="social-post-comment"><strong>${escapeHtml(comment.author?.display_name||comment.author?.username||'SpotSave friend')}</strong> ${escapeHtml(comment.body)}</div>`).join('');
       const card=document.createElement('article');card.className='social-post';
-      card.innerHTML=`<div class="social-post-header"><div class="friend-avatar">${escapeHtml((author.display_name||author.username||'S').trim().charAt(0).toUpperCase())}</div><div><strong>${escapeHtml(author.display_name||author.username||'SpotSave friend')}</strong><small>@${escapeHtml(author.username||'member')} · ${timeLabel(post.created_at)}</small></div></div>${photo}<div class="social-post-body"><h5>${escapeHtml(post.place_name)}</h5><p>${escapeHtml(post.place_address||`${Number(post.latitude).toFixed(5)}, ${Number(post.longitude).toFixed(5)}`)}</p>${post.caption?`<div class="feed-note">${escapeHtml(post.caption)}</div>`:''}<div class="social-post-actions"><button class="feed-action${liked?' liked':''}" data-social-like="${escapeHtml(post.id)}">${liked?'♥':'♡'} <span>${post.likes.length} likes</span></button><a class="feed-action" href="${directionsUrl(post.latitude,post.longitude)}" target="_blank" rel="noopener noreferrer">↗ <span>Directions</span></a></div><div class="social-post-comments">${comments}<form class="feed-comment-form" data-social-comment="${escapeHtml(post.id)}"><input name="comment" maxlength="1000" required placeholder="Write a comment…" aria-label="Write a comment"><button class="text-link" type="submit">Post</button></form></div></div>`;
+      card.innerHTML=`<div class="social-post-header"><div class="friend-avatar">${escapeHtml((author.display_name||author.username||'S').trim().charAt(0).toUpperCase())}</div><div><strong>${escapeHtml(author.display_name||author.username||'SpotSave friend')}</strong><small>@${escapeHtml(author.username||'member')} · ${timeLabel(post.created_at)}</small></div></div>${photo}<div class="social-post-body"><h5>${escapeHtml(post.place_name)}</h5><p>${escapeHtml(post.place_address||`${Number(post.latitude).toFixed(5)}, ${Number(post.longitude).toFixed(5)}`)}</p>${post.caption?`<div class="feed-note">${escapeHtml(post.caption)}</div>`:''}<div class="social-post-actions"><button class="feed-action${liked?' liked':''}" data-social-like="${escapeHtml(post.id)}">${liked?'♥':'♡'} <span>${post.likes.length} likes</span></button><a class="feed-action" href="${directionsUrl(post.latitude,post.longitude)}" target="_blank" rel="noopener noreferrer">↗ <span>${msg('text106')}</span></a></div><div class="social-post-comments">${comments}<form class="feed-comment-form" data-social-comment="${escapeHtml(post.id)}"><input name="comment" maxlength="1000" required placeholder="${msg('text144')}" aria-label="Write a comment"><button class="text-link" type="submit">Post</button></form></div></div>`;
       const img=$('img',card);
       if(img)img.addEventListener('error',()=>img.closest('.social-post-photo')?.remove(),{once:true});
+      socialActions(card,post);
       safetyActions(card,post.author_id,'post',post.id,author.display_name);
-      if(post.author_id===state.socialUser.id)safetyButton(card,'Bericht verwijderen',()=>removeFeedPost(post));
+      if(post.author_id===state.socialUser.id)safetyButton(card,msg('text159'),()=>removeFeedPost(post));
       $$('.social-post-comment',card).forEach((row,i)=>{const c=post.comments[i];safetyActions(row,c.author_id,'comment',c.id,c.author?.display_name);});
       feed.append(card);
     });
@@ -2465,7 +2498,7 @@
       .select('id,sender_id,recipient_id,body,created_at').or(filter).order('created_at',{ascending:true}).limit(100);
     if(error){setSocialStatus(`Could not load messages: ${error.message}`,true);return;}
     const list=$('#social-messages');list.replaceChildren();
-    if(!data?.length)list.innerHTML='<div class="social-empty">Say hello to start the conversation.</div>';
+    if(!data?.length)list.innerHTML='<div class="social-empty">'+msg('text108')+'</div>';
     (data||[]).forEach(message=>{
       const row=document.createElement('div');
       row.className=`social-message${message.sender_id===user.id?' own':''}`;
@@ -2566,7 +2599,7 @@
   async function toggleFavorite(id) {
     const place=state.places.find(item=>item.id===id);if(!place)return;
     place.favorite=!place.favorite;
-    try{await writeRecord(PLACE_STORE,'put',place);renderPlaces();toast(place.favorite?'Added to favorites.':'Removed from favorites.');}
+    try{await writeRecord(PLACE_STORE,'put',place);renderPlaces();toast(place.favorite?msg('text148'):msg('text149'));}
     catch(error){toast(`Could not update favorite: ${error.message}`,true);}
   }
   function openDetail(id) {
@@ -2595,7 +2628,7 @@
     if(isSaved){
       $('#share-detail-place').addEventListener('click',()=>sharePlace(place));
       $('#edit-place').addEventListener('click',()=>editPlace(place.id));
-      $('#detail-favorite').textContent=place.favorite?'♥ Favorited':'♡ Favorite';
+      $('#detail-favorite').textContent=place.favorite?msg('text111'):msg('text110');
       $('#detail-favorite').addEventListener('click',()=>{$('#detail-modal').classList.add('hidden');toggleFavorite(place.id);});
       $('#replace-photo').addEventListener('click',()=>{
         state.selected={lat:place.lat,lng:place.lng,name:place.name,address:place.address,source:place.source};
@@ -2610,21 +2643,23 @@
   }
   function editPlace(id) {
     const place=state.places.find(item=>item.id===id);if(!place)return;
-    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">Make it yours.</h2><p class="form-intro">Add a name or a note so you remember what made this place special.</p><form id="edit-form"><div class="form-field"><label for="edit-name">PLACE NAME</label><input id="edit-name" name="name" maxlength="100" required value="${escapeHtml(place.name)}"></div><div class="form-field"><label for="edit-category">CATEGORY</label><select id="edit-category" name="category">${['Food & drink','Nature','Culture','Stay','Shopping','Other'].map(cat=>`<option${place.category===cat?' selected':''}>${cat}</option>`).join('')}</select></div><div class="form-field"><label for="edit-note">YOUR NOTE</label><textarea id="edit-note" name="note" maxlength="1000" placeholder="What do you want to remember?">${escapeHtml(place.note||'')}</textarea></div><div class="form-actions"><button type="button" class="button button-secondary" data-close="generic-modal">Cancel</button><button type="submit" class="button button-primary">Save details</button></div></form>`;
+    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">${msg('text116')}</h2><p class="form-intro">${msg('text117')}</p><form id="edit-form"><div class="form-field"><label for="edit-name">${msg('text118')}</label><input id="edit-name" name="name" maxlength="100" required value="${escapeHtml(place.name)}"></div><div class="form-field"><label for="edit-category">${msg('text119')}</label><select id="edit-category" name="category">${['Food & drink','Nature','Culture','Stay','Shopping','Other'].map(cat=>`<option${place.category===cat?' selected':''}>${cat}</option>`).join('')}</select></div><div class="form-field"><label for="edit-note">${msg('text120')}</label><textarea id="edit-note" name="note" maxlength="1000" placeholder="${msg('text93')}">${escapeHtml(place.note||'')}</textarea></div><div class="form-actions"><button type="button" class="button button-secondary" data-close="generic-modal">${msg('text97')}</button><button type="submit" class="button button-primary">${msg('text121')}</button></div></form>`;
     $('#detail-modal').classList.add('hidden');$('#generic-modal').classList.remove('hidden');
     $('#edit-form').addEventListener('submit',async event=>{
       event.preventDefault();const data=new FormData(event.currentTarget);
       place.name=String(data.get('name')).trim();place.category=String(data.get('category'));place.note=String(data.get('note')).trim();
-      try{await writeRecord(PLACE_STORE,'put',place);$('#generic-modal').classList.add('hidden');renderPlaces();renderMapMarkers();toast('Place details updated.');openDetail(id);}
+      try{await writeRecord(PLACE_STORE,'put',place);$('#generic-modal').classList.add('hidden');renderPlaces();renderMapMarkers();toast(msg('text152'));openDetail(id);}
       catch(error){toast(`Could not update this place: ${error.message}`,true);}
     });
   }
   function confirmDelete(id) {
     const place=state.places.find(item=>item.id===id);if(!place)return;
-    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">Remove this place?</h2><p class="form-intro">“${escapeHtml(place.name)}” and its saved photo will be permanently deleted from this browser.</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">Keep it</button><button class="button button-danger-outline" id="confirm-delete">Delete place</button></div>`;
+    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">${msg('text122')}</h2><p class="form-intro">“${escapeHtml(place.name)}” and its saved photo will be permanently deleted from this browser.</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">${msg('text123')}</button><button class="button button-danger-outline" id="confirm-delete">${msg('text113')}</button></div>`;
     $('#detail-modal').classList.add('hidden');$('#generic-modal').classList.remove('hidden');
     $('#confirm-delete').addEventListener('click',async()=>{
       try{
+        library.selected.delete(id);
+        for(const c of library.collections.filter(c=>c.ids.includes(id))){c.ids=c.ids.filter(x=>x!==id);await writeRecord('collections','put',c);}
         await request(PLACE_STORE,'readwrite',store=>store.delete(id));state.places=state.places.filter(item=>item.id!==id);
         state.outings.forEach(outing=>{outing.placeIds=outing.placeIds.filter(placeId=>placeId!==id);});
         await Promise.all(state.outings.map(outing=>writeRecord(OUTING_STORE,'put',outing)));
@@ -2634,7 +2669,7 @@
   }
   function confirmRemovePhoto(id) {
     const place=state.places.find(item=>item.id===id);if(!place?.photo)return;
-    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">Remove this photo?</h2><p class="form-intro">The photo will be deleted from this browser. “${escapeHtml(place.name)}” and its location details will stay saved.</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">Keep photo</button><button class="button button-danger-outline" id="confirm-remove-photo">Remove photo</button></div>`;
+    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">${msg('text124')}</h2><p class="form-intro">The photo will be deleted from this browser. “${escapeHtml(place.name)}” and its location details will stay saved.</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">${msg('text125')}</button><button class="button button-danger-outline" id="confirm-remove-photo">${msg('text112')}</button></div>`;
     $('#detail-modal').classList.add('hidden');$('#generic-modal').classList.remove('hidden');
     $('#confirm-remove-photo').addEventListener('click',async()=>{
       try{
@@ -2765,7 +2800,7 @@
       const requestController=new AbortController();
       const abort=()=>requestController.abort();
       signal.addEventListener('abort',abort,{once:true});
-      const timeout=window.setTimeout(()=>requestController.abort(),endpoint===endpoints[0]?12000:5000);
+      const timeout=window.setTimeout(()=>requestController.abort(),endpoint===endpoints[0]?6500:4500);
       try{
         const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({data:query}),signal:requestController.signal});
         if(!response.ok)throw new Error(`Nearby places service returned ${response.status}.`);
@@ -2872,6 +2907,7 @@
     const viewbox=[center.lng-longitudeDelta,center.lat+latitudeDelta,center.lng+longitudeDelta,center.lat-latitudeDelta].join(',');
     const places=new Map(),errors=[];
     for(const search of searches) {
+      if(places.size>=12||errors.length>=2)break;
       if(signal.aborted)throw new DOMException('Search cancelled.','AbortError');
       const delay=1100-(Date.now()-state.nominatimLastRequestAt);
       if(delay>0)await new Promise(resolve=>window.setTimeout(resolve,delay));
@@ -2881,7 +2917,7 @@
       const requestController=new AbortController();
       const abort=()=>requestController.abort();
       signal.addEventListener('abort',abort,{once:true});
-      const timeout=window.setTimeout(()=>requestController.abort(),10000);
+      const timeout=window.setTimeout(()=>requestController.abort(),4500);
       state.nominatimLastRequestAt=Date.now();
       try {
         const response=await fetch(url,{headers:{Accept:'application/json'},signal:requestController.signal});
@@ -3039,7 +3075,7 @@
     if(image)image.addEventListener('error',()=>{image.replaceWith(Object.assign(document.createElement('span'),{className:'spin-result-placeholder',textContent:discoverIcon(place)}));},{once:true});
   }
   function getSpinCandidates() {
-    const places=state.discover.filter(place=>state.discoverKind==='all'||place.kind===state.discoverKind);
+    const places=state.discover.filter(passesFilters).filter(place=>state.discoverKind==='all'||place.kind===state.discoverKind);
     const events=state.discoverScope==='area'||state.discoverKind!=='all'?[]:state.events;
     return [...places,...events];
   }
@@ -3072,6 +3108,7 @@
       }
       await findDiscover(true);
     }
+    if(state.spinBusy)return;
     const available=getSpinCandidates();
     if(!available.length){
       $('#spin-candidate-count').textContent=state.discoverLoading?t('discover.spinFinding'):state.discover.length?t('discover.spinFilterEmpty'):t('discover.spinEmpty');
@@ -3092,15 +3129,14 @@
     const winner=state.spinOptions[winnerIndex];
     const segment=360/state.spinOptions.length;
     const targetAngle=(360-((winnerIndex+.5)*segment)%360)%360;
-    const targetRotation=(Math.floor(state.spinRotation/360)+5)*360+targetAngle;
+    const targetRotation=(Math.ceil(state.spinRotation/360)+8)*360+targetAngle;
     const wheel=$('#activity-wheel'),button=$('#spin-discover-button');
     state.spinBusy=true;
     button.disabled=true;
     updateSpinControls();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration=reduced?950:2900;
-    const start=state.spinRotation;
-    const end=reduced?start+((targetAngle-start%360+540)%360-180):targetRotation;
+    const duration=3200;
+    const start=state.spinRotation,end=targetRotation;
     const bounds=wheel.getBoundingClientRect();
     if(bounds.top<65||bounds.bottom>innerHeight-90){
       wheel.parentElement.scrollIntoView({block:'center',behavior:'instant'});
@@ -3108,9 +3144,8 @@
     wheel.style.transition='none';
     wheel.style.willChange='transform';
     const frames=[{transform:'rotate('+start+'deg)'}];
-    if(reduced&&Math.abs(end-start)<25)frames.push({transform:'rotate('+(start+30)+'deg)'});
     frames.push({transform:'rotate('+end+'deg)'});
-    const motion=wheel.animate(frames,{duration,easing:reduced?'ease-in-out':'cubic-bezier(.15,.55,.16,1)',fill:'forwards'});
+    const motion=wheel.animate(frames,{duration,easing:'cubic-bezier(.12,.53,.2,1)',fill:'forwards'});
     spinAnimation=motion;
     try{await motion.finished;}
     catch{return;}
@@ -3136,7 +3171,7 @@
     const ticketmaster=`https://www.google.com/search?q=${encodeURIComponent(`site:ticketmaster.com ${query}`)}`;
     const meetup=`https://www.google.com/search?q=${encodeURIComponent(`site:meetup.com ${query}`)}`;
     const eventbrite=`https://www.google.com/search?q=${encodeURIComponent(`site:eventbrite.com ${query}`)}`;
-    $('#event-search-links').innerHTML=`<a class="event-search-link" href="${googleMaps}" target="_blank" rel="noopener noreferrer">Explore in Google Maps ↗</a><a class="event-search-link" href="${google}" target="_blank" rel="noopener noreferrer">Google events ↗</a><a class="event-search-link" href="${ticketmaster}" target="_blank" rel="noopener noreferrer">Ticketmaster ↗</a><a class="event-search-link" href="${meetup}" target="_blank" rel="noopener noreferrer">Meetup ↗</a><a class="event-search-link" href="${eventbrite}" target="_blank" rel="noopener noreferrer">Eventbrite ↗</a>`;
+    $('#event-search-links').innerHTML=`<a class="event-search-link" href="${googleMaps}" target="_blank" rel="noopener noreferrer">${msg('text126')}</a><a class="event-search-link" href="${google}" target="_blank" rel="noopener noreferrer">${msg('text127')}</a><a class="event-search-link" href="${ticketmaster}" target="_blank" rel="noopener noreferrer">Ticketmaster ↗</a><a class="event-search-link" href="${meetup}" target="_blank" rel="noopener noreferrer">Meetup ↗</a><a class="event-search-link" href="${eventbrite}" target="_blank" rel="noopener noreferrer">Eventbrite ↗</a>`;
   }
   function placeSearchUrl(place) {
     const query=[place.name,place.address].filter(Boolean).join(' ').trim();
@@ -3316,7 +3351,7 @@
     state.eventPanelOpen=true;
     state.events=[];
     state.eventStatusMessage='';
-    renderEvents('Finding events around you…');
+    renderEvents(msg('text173'));
     const status=$('#discover-status');status.textContent=state.language==='nl'?'Echte plekken in de buurt zoeken…':'Finding real places around you…';
     state.discover=[];state.discoverVisibleCount=48;state.discoverCenter=null;state.discoverRadius=0;state.discoverScope='nearby';state.discoverLoading=true;state.discoverError='';
     renderDiscover();renderMapMarkers();
@@ -3361,7 +3396,7 @@
         loadDiscoverPhotos(cached.places,scopedCacheKey,cached.savedAt,cached.radius||radius,cached.source||'Overpass');
         return state.discover;
       }
-      const radii=areaId||typedPlaceSearch?[radius]:radius<50000?[radius,50000]:[radius];
+      const radii=[radius];
       let places=[],searchedRadius=radius,source='Overpass',scope=areaId?'area':'nearby',overpassError=null;
       if(location.protocol!=='file:'){
         try{
@@ -3384,7 +3419,7 @@
       }else if(areaId){
         throw new Error('Exact town-boundary search requires opening SpotSave over localhost or HTTPS.');
       }
-      if(!areaId&&!typedPlaceSearch&&(location.protocol==='file:'||places.length<20)){
+      if(!areaId&&!typedPlaceSearch&&(location.protocol==='file:'||!places.length)){
         try{
           const fallbackResults=await fetchNominatimPlaces(center,radius,controller.signal);
           const fallbackPlaces=requestedKind==='all'?fallbackResults:fallbackResults.filter(place=>place.kind===requestedKind);
@@ -3407,6 +3442,7 @@
       state.discover=places;
       const savedAt=Date.now();
       state.discoverLoadedAt=savedAt;state.discoverRadius=searchedRadius;state.discoverCenter=center;state.discoverLoading=false;
+      if(state.discoverCache.size>=12)state.discoverCache.delete(state.discoverCache.keys().next().value);
       state.discoverCache.set(scopedCacheKey,{places:state.discover,savedAt,radius:searchedRadius,source,scope});
       renderDiscover();renderMapMarkers();
       if(state.page==='map')focusMapOnNearbyPlaces();
@@ -3427,7 +3463,7 @@
       const errorMessage=typeof error?.message==='string'?error.message:String(error||'Nearby places could not be loaded.');
       state.discoverLoading=false;
       state.discoverError=errorMessage;
-      if(!state.discoverCenter)renderEvents('Set a location first to search for nearby events.');
+      if(!state.discoverCenter)renderEvents(msg('text172'));
       status.textContent=errorMessage.includes('Open SpotSave over localhost or HTTPS')
         ?errorMessage
         :errorMessage.includes('denied')||errorMessage.includes('Location')
@@ -3467,28 +3503,33 @@
     if(/culture|cultuur|museum|art/.test(category))return'culture';
     return'';
   }
-  function discoveryPlaceScore(place,origin) {
+  function discoveryPlaceScore(place,origin,kinds,names) {
     let score=0;
     if(state.discoverInterests.has(place.kind))score+=7;
-    const sameKind=state.places.filter(saved=>savedPlaceKind(saved)===place.kind);
+    const sameKind=kinds.get(place.kind)||[];
     score+=Math.min(3,sameKind.length)*1.5;
     if(sameKind.some(saved=>saved.favorite))score+=2;
     if(place.isNamed)score+=1;
     if(place.website)score+=0.35;
     if(place.imageUrl)score+=0.2;
     if(origin)score-=Math.min(50,distance(origin,place))*0.12;
-    if(state.places.some(saved=>saved.name.toLocaleLowerCase()===place.name.toLocaleLowerCase()
-      &&distance(saved,place)<0.1))score-=3;
+    if((names.get(place.name.toLocaleLowerCase())||[]).some(saved=>distance(saved,place)<0.1))score-=3;
     return score;
   }
   function filteredDiscoverPlaces() {
     const term=state.discoverSearchTerm.trim().toLocaleLowerCase();
     const origin=state.discoverCenter||state.currentPosition;
-    const places=state.discover.filter(place=>(state.discoverKind==='all'||place.kind===state.discoverKind)
+    const places=state.discover.filter(passesFilters).filter(place=>(state.discoverKind==='all'||place.kind===state.discoverKind)
       &&(!term||[place.name,place.address,place.category,place.description,place.cuisine,place.sport].join(' ').toLocaleLowerCase().includes(term)));
+    const kinds=new Map(),names=new Map(),scores=new Map();
+    for(const p of state.places)for(const [index,key] of [[kinds,savedPlaceKind(p)],[names,p.name.toLocaleLowerCase()]]){
+      if(!index.has(key))index.set(key,[]);
+      index.get(key).push(p);
+    }
+    if(state.discoverView!=='nearby'||!origin)for(const p of places)scores.set(p,discoveryPlaceScore(p,origin,kinds,names));
     return places.sort((first,second)=>{
       if(state.discoverView==='nearby'&&origin)return distance(origin,first)-distance(origin,second);
-      const scoreDifference=discoveryPlaceScore(second,origin)-discoveryPlaceScore(first,origin);
+      const scoreDifference=scores.get(second)-scores.get(first);
       return scoreDifference||(origin?distance(origin,first)-distance(origin,second):0);
     });
   }
@@ -3512,7 +3553,7 @@
     const term=state.discoverSearchTerm.trim().toLocaleLowerCase();
     const posts=state.socialPosts.filter(post=>!term||[post.place_name,post.place_address,post.caption].join(' ').toLocaleLowerCase().includes(term))
       .sort((first,second)=>(second.likes?.length||0)-(first.likes?.length||0)||new Date(second.created_at)-new Date(first.created_at));
-    if(!posts.length){grid.innerHTML='<div class="inline-status">No friend recommendations match this search.</div>';return;}
+    if(!posts.length){grid.innerHTML='<div class="inline-status">'+msg('text128')+'</div>';return;}
     posts.forEach(post=>{
       const photo=safeExternalUrl(post.photoUrl);
       const image=photo?`<img src="${escapeHtml(photo)}" alt="${escapeHtml(post.place_name)}" loading="lazy" referrerpolicy="no-referrer">`:'<div class="event-image-fallback">⌖</div>';
@@ -3566,7 +3607,7 @@
     status.textContent=t('discover.planReady');
   }
   function renderDiscover() {
-    const grid=$('#discover-grid');grid.replaceChildren();
+    renderHome();const grid=$('#discover-grid');grid.replaceChildren();
     updateSpinLocationStatus();updateSpinControls();
     if(state.spinOptions.length&&!state.spinBusy){
       renderSpinWheel();
@@ -3628,10 +3669,10 @@
       const address=place.address?`<p>${escapeHtml(place.address)}</p>`:'';
       const description=place.description?`<p class="discover-description">${escapeHtml(place.description)}</p>`:`<p class="discover-description">Mapped as a ${escapeHtml(place.category.toLowerCase())} in OpenStreetMap.</p>`;
       const card=document.createElement('article');card.className='discover-card';card.dataset.placeId=place.id;
-      card.innerHTML=`<div class="place-image">${image}${photoCredit}</div><div class="place-card-body"><div class="discover-card-topline"><span class="category-chip">${icon} ${escapeHtml(place.category)}</span><span class="distance-label">${km?`${km} km`:'Nearby'}</span></div><h3>${escapeHtml(place.name)}</h3>${address}${description}${hours}${details.length?`<div class="data-chip-row">${details.map(detail=>`<span class="data-chip">${escapeHtml(detail)}</span>`).join('')}</div>`:''}<div class="card-links">${website}${wiki}${place.phone?`<a class="card-source-link" href="tel:${escapeHtml(place.phone.replace(/[^\d+*#;]/g,''))}">Call ↗</a>`:''}${place.imageUrl?'':photoSearch}<a class="card-source-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a></div><div class="discover-actions"><button class="button button-primary" data-discover-save="${escapeHtml(place.id)}">Save place</button><button class="button button-secondary" data-discover-details="${escapeHtml(place.id)}">Details</button><button class="button button-secondary" data-discover-map="${escapeHtml(place.id)}">Show on map</button><a class="button button-secondary" href="${directionsUrl(place.lat,place.lng)}" target="_blank" rel="noopener noreferrer">Directions ↗</a></div></div>`;
+      card.innerHTML=`<div class="place-image">${image}${photoCredit}</div><div class="place-card-body"><div class="discover-card-topline"><span class="category-chip">${icon} ${escapeHtml(place.category)}</span><span class="distance-label">${km?`${km} km`:'Nearby'}</span></div><h3>${escapeHtml(place.name)}</h3>${address}${description}${hours}${details.length?`<div class="data-chip-row">${details.map(detail=>`<span class="data-chip">${escapeHtml(detail)}</span>`).join('')}</div>`:''}<div class="card-links">${website}${wiki}${place.phone?`<a class="card-source-link" href="tel:${escapeHtml(place.phone.replace(/[^\d+*#;]/g,''))}">${msg('text129')}</a>`:''}${place.imageUrl?'':photoSearch}<a class="card-source-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a></div><div class="discover-actions"><button class="button button-primary" data-discover-save="${escapeHtml(place.id)}">${msg('text130')}</button><button class="button button-secondary" data-discover-details="${escapeHtml(place.id)}">Details</button><button class="button button-secondary" data-discover-map="${escapeHtml(place.id)}">${msg('text131')}</button><a class="button button-secondary" href="${directionsUrl(place.lat,place.lng)}" target="_blank" rel="noopener noreferrer">${msg('text115')}</a></div></div>`;
       const img=$('img',card);
       if(img)img.addEventListener('error',()=>{img.replaceWith(Object.assign(document.createElement('div'),{className:'image-fallback',textContent:icon}));},{once:true});
-      grid.append(card);
+      $('.discover-actions',card).append(action(msg('send'),()=>sendPlaces([place])),action(msg('outing'),()=>chooseOuting([place])));grid.append(card);
     });
     if(places.length>visiblePlaces.length){
       const more=document.createElement('button');
@@ -3796,16 +3837,22 @@
           await persistSelected(true);
           return;
         }catch(error){
-          console.info('Using the camera because the mapped photo is unavailable:',error.message);
+          console.info('Mapped photo unavailable:',error.message);
           state.capturedBlob=null;
         }
+      }
+      if(!place.eventId){
+        await keepPlace(place);
+        renderHome();
+        toast(state.language==='nl'?'Plek bewaard.':'Place saved.');
+        return;
       }
       await saveFlow();
     }finally{state.discoverSaveId='';}
   }
   async function createOuting() {
     const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const outing={id,name:'A little outing',placeIds:[],createdAt:Date.now()};
+    const outing={id,name:msg('text154'),placeIds:[],createdAt:Date.now()};
     try{await writeRecord(OUTING_STORE,'add',outing);state.outings.unshift(outing);renderOutings();editOuting(id);}
     catch(error){toast(`Could not create an outing: ${error.message}`,true);}
   }
@@ -3816,18 +3863,19 @@
       const places=outing.placeIds.map(id=>state.places.find(place=>place.id===id)).filter(Boolean);
       const card=document.createElement('article');card.className='outing-card';
       card.innerHTML=`<header><div><span class="eyebrow">${timeLabel(outing.createdAt)}</span><h3>${escapeHtml(outing.name)}</h3></div><button class="button button-secondary" data-edit-outing="${escapeHtml(outing.id)}">Edit outing</button></header><div class="outing-stops">${places.length?places.map((place,index)=>`<span class="outing-stop">${index+1}. ${escapeHtml(place.name)}</span>`).join(''):'<span class="outing-stop">No stops yet — add places from your collection.</span>'}</div><div class="outing-actions"><button class="button button-secondary" data-edit-outing="${escapeHtml(outing.id)}">Add or reorder stops</button>${places.length?`<a class="button button-primary" href="${directionsUrl(places[places.length-1].lat,places[places.length-1].lng)}" target="_blank" rel="noreferrer">Directions ↗</a>`:''}</div>`;
-      list.append(card);
+      if(outing.date)card.prepend(el('time','',outing.date));list.append(card);
     });
     renderProfile();
   }
   function editOuting(id) {
     const outing=state.outings.find(item=>item.id===id);if(!outing)return;
-    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">Shape your outing.</h2><p class="form-intro">Give it a name, then choose stops from your saved places. Use the arrows to change their order.</p><form id="outing-form"><div class="form-field"><label for="outing-name">OUTING NAME</label><input id="outing-name" maxlength="100" required value="${escapeHtml(outing.name)}"></div><div class="form-field"><label>YOUR SAVED PLACES</label><div id="outing-place-list" class="outing-place-list"></div></div><div class="form-actions"><button type="button" class="button button-secondary" data-close="generic-modal">Cancel</button><button class="button button-primary" type="submit">Save outing</button></div></form>`;
+    $('#generic-content').innerHTML=`<h2 class="form-title" id="generic-title">${msg('text135')}</h2><p class="form-intro">${msg('text136')}</p><form id="outing-form"><div class="form-field"><label for="outing-name">${msg('text137')}</label><input id="outing-name" maxlength="100" required value="${escapeHtml(outing.name)}"></div><div class="form-field"><label>${msg('text138')}</label><div id="outing-place-list" class="outing-place-list"></div></div><div class="form-actions"><button type="button" class="button button-secondary" data-close="generic-modal">${msg('text97')}</button><button class="button button-primary" type="submit">${msg('text139')}</button></div></form>`;
+    const date=input('date',outing.date||'');$('#outing-name').parentElement.after(field(msg('date'),date));
     const list=$('#outing-place-list');
     let orderedIds=outing.placeIds.filter(placeId=>state.places.some(place=>place.id===placeId));
     const renderChoices=()=>{
       list.replaceChildren();
-      if(!state.places.length){list.innerHTML='<div class="inline-status">Save a place first, then add it as an outing stop.</div>';return;}
+      if(!state.places.length){list.innerHTML='<div class="inline-status">'+msg('text140')+'</div>';return;}
       const orderedPlaces=orderedIds.map(placeId=>state.places.find(place=>place.id===placeId)).filter(Boolean);
       const otherPlaces=state.places.filter(place=>!orderedIds.includes(place.id));
       [...orderedPlaces,...otherPlaces].forEach(place=>{
@@ -3854,8 +3902,8 @@
     $('#generic-modal').classList.remove('hidden');
     $('#outing-form').addEventListener('submit',async event=>{
       event.preventDefault();outing.name=$('#outing-name').value.trim();
-      outing.placeIds=orderedIds;
-      try{await writeRecord(OUTING_STORE,'put',outing);$('#generic-modal').classList.add('hidden');renderOutings();toast('Outing saved.');}
+      outing.placeIds=orderedIds;outing.date=date.value;
+      try{await writeRecord(OUTING_STORE,'put',outing);$('#generic-modal').classList.add('hidden');renderOutings();toast(msg('text151'));}
       catch(error){toast(`Could not save outing: ${error.message}`,true);}
     });
   }
@@ -3875,15 +3923,15 @@
     if(!subject||!item||subject===state.socialUser?.id)return;
     const actions=document.createElement('div');
     actions.style.gridColumn='1/-1';
-    safetyButton(actions,['place','post'].includes(kind)?'Plek of foto melden':'Melden',async()=>{
+    safetyButton(actions,['place','post'].includes(kind)?msg('text158'):msg('text155'),async()=>{
       const reason=prompt('Wat is er aan de hand? Vermeld of het om een foto, plek, tekst of persoon gaat. Deel geen gevoelige gegevens.')?.trim();
       if(!reason)return;
       if(reason.length<3||reason.length>800)return toast('Gebruik 3 tot 800 tekens.',true);
       const {error}=await state.supabase.from('safety_reports').insert({subject,kind,item,reason});
       if(error)throw error;
-      toast('Je melding is ontvangen voor beoordeling.');
+      toast(msg('text160'));
     });
-    safetyButton(actions,'Blokkeren',async()=>{
+    safetyButton(actions,msg('text156'),async()=>{
       if(!confirm('Deze gebruiker blokkeren? De vriendschap stopt. Jullie kunnen elkaar niet meer benaderen. Andere kaartleden kunnen eerdere bijdragen nog zien.'))return;
       const {error}=await state.supabase.from('safety_blocks').insert({blocked:subject,label:String(label||'').slice(0,60)});
       if(error)throw error;
@@ -3893,14 +3941,14 @@
   }
   async function showBlocks(){
     const list=$('#blocked-list');
-    list.textContent='Laden…';
+    list.textContent=msg('text161');
     const {data,error}=await state.supabase.from('safety_blocks').select('blocked,label');
-    if(error){list.textContent='Blokkades laden mislukt.';return;}
-    list.textContent=data.length?'':'Je hebt niemand geblokkeerd.';
+    if(error){list.textContent=msg('text162');return;}
+    list.textContent=data.length?'':msg('text163');
     for(const entry of data){
       const row=document.createElement('div');
       row.textContent=entry.label||'Account '+entry.blocked.slice(0,8);
-      safetyButton(row,'Deblokkeren',async()=>{
+      safetyButton(row,msg('text157'),async()=>{
         const {error}=await state.supabase.from('safety_blocks').delete().eq('blocked',entry.blocked);
         if(error)throw error;
         await showBlocks();
@@ -3938,18 +3986,18 @@
       field.value='';submit.disabled=true;field.disabled=false;result.textContent='';dialog.showModal();
     };
     $('#cancel-erase').onclick=()=>dialog.close();
-    field.oninput=()=>{submit.disabled=field.value.trim().toUpperCase()!=='VERWIJDER';};
+    field.oninput=()=>{submit.disabled=!['VERWIJDER','DELETE'].includes(field.value.trim().toUpperCase());};
     dialog.oncancel=event=>{if(field.disabled)event.preventDefault();};
     submit.onclick=async()=>{
-      if(!verifiedId||field.value.trim().toUpperCase()!=='VERWIJDER'||field.disabled)return;
+      if(!verifiedId||!['VERWIJDER','DELETE'].includes(field.value.trim().toUpperCase())||field.disabled)return;
       const account=verifiedId,dbName=scopedKey(DB_NAME);
       submit.disabled=true;field.disabled=true;$('#cancel-erase').disabled=true;
       let deletionConfirmed=false;
-      result.textContent='Je account wordt verwijderd…';
+      result.textContent=msg('text164');
       try{
         const {data,error}=await state.supabase.functions.invoke('delete-account',{body:{confirm:'DELETE',account}});
         if(error?.context?.status===403||error?.context?.status===401){
-          result.textContent='Meld je af en log opnieuw in. Bevestig binnen vijf minuten.';return;
+          result.textContent=msg('text165');return;
         }
         if(error){
           const response=error.context;
@@ -3974,7 +4022,7 @@
         field.value='';
         if(!deletionConfirmed){$('#cancel-erase').disabled=false;field.disabled=false;}
       }
-      result.textContent='Account verwijderd. Lokale gegevens wissen…';
+      result.textContent=msg('text166');
       state.db?.close();
       try{
         for(const key of ['spotsave-profile','spotsave-friends','spotsave-tour-v2','nearby-opt','spotsave-account-visibility'])localStorage.removeItem(key+':'+account);
@@ -4039,8 +4087,8 @@
           if(error)throw error;
           state.socialProfile=data;
           setProfileAccountStatus(state.language==='nl'?'Accountzichtbaarheid opgeslagen.':'Account visibility saved.');
-          $('#privacy-status').textContent='Zichtbaarheid opgeslagen.';
-        }catch(error){state.accountVisibility=previousVisibility;syncSettingsControls();$('#privacy-status').textContent='Wijziging mislukt.';setProfileAccountStatus(`Could not save account visibility: ${error.message}`,true);}
+          $('#privacy-status').textContent=msg('text167');
+        }catch(error){state.accountVisibility=previousVisibility;syncSettingsControls();$('#privacy-status').textContent=msg('text168');setProfileAccountStatus(`Could not save account visibility: ${error.message}`,true);}
       }
     });
     $('#locate-button').addEventListener('click',async()=>{try{await locateAndCenter();}catch(error){toast(error.message,true);}});
@@ -4339,7 +4387,7 @@
     });
     $('#social-share-place').addEventListener('click',shareLatestSavedPlace);
     $('#social-refresh-feed').addEventListener('click',async()=>{
-      try{await loadSocialFeed();setSocialStatus('Friends’ feed refreshed.');}
+      try{await loadSocialFeed();setSocialStatus(msg('text171'));}
       catch(error){setSocialStatus(`Could not refresh the feed: ${error.message}`,true);}
     });
     $('#shared-map-create-form').addEventListener('submit',createSharedMap);
@@ -4379,13 +4427,13 @@
     $('#photo-upload').addEventListener('change',event=>uploadPhoto(event.target.files[0]));
     $('#settings-locate').addEventListener('click',async()=>{try{await locateAndCenter();switchPage('map');toast(state.language==='nl'?'Je locatie is bijgewerkt.':'Your location is ready.');}catch(error){toast(error.message,true);}});
     $('#delete-all').addEventListener('click',()=>{
-      $('#generic-content').innerHTML='<h2 class="form-title" id="generic-title">Delete your whole atlas?</h2><p class="form-intro">This permanently deletes every saved place, photo and outing from this browser. This can’t be undone.</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">Cancel</button><button class="button button-danger-outline" id="confirm-delete-all">Delete everything</button></div>';
+      $('#generic-content').innerHTML='<h2 class="form-title" id="generic-title">'+msg('text141')+'</h2><p class="form-intro">'+msg('text142')+'</p><div class="form-actions"><button class="button button-secondary" data-close="generic-modal">'+msg('text97')+'</button><button class="button button-danger-outline" id="confirm-delete-all">'+msg('text143')+'</button></div>';
       $('#generic-modal').classList.remove('hidden');
       $('#confirm-delete-all').addEventListener('click',async()=>{
         try{
-          const tx=state.db.transaction([PLACE_STORE,OUTING_STORE],'readwrite');tx.objectStore(PLACE_STORE).clear();tx.objectStore(OUTING_STORE).clear();
+          const tx=state.db.transaction([PLACE_STORE,OUTING_STORE,'collections'],'readwrite');tx.objectStore('collections').clear();tx.objectStore(PLACE_STORE).clear();tx.objectStore(OUTING_STORE).clear();
           await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
-          state.places=[];state.outings=[];$('#generic-modal').classList.add('hidden');renderPlaces();renderOutings();renderMapMarkers();toast('Your local places and outings were deleted.');
+          library.collections=[];library.selected.clear();state.places=[];state.outings=[];renderExpansion();$('#generic-modal').classList.add('hidden');renderPlaces();renderOutings();renderMapMarkers();toast(state.language==='nl'?'Lokale verzameling gewist.':'Local library deleted.');
         }catch(error){toast(`Could not delete your data: ${error.message}`,true);}
       });
     });
@@ -4442,7 +4490,7 @@
       applyDisplayMode(select.value);
       savePreference('spotsave-display-mode',select.value);
     }));
-    bindWelcome();bindEvents();applyAppStyle(state.profile.appStyle||state.appStyle);switchPage('home');applyLanguage();
+    bindExpansion();bindWelcome();bindEvents();applyAppStyle(state.profile.appStyle||state.appStyle);switchPage('home');applyLanguage();
     const eventTimeTimer=window.setInterval(()=>{
       const hadEvents=state.events.length>0;
       pruneExpiredEvents();
@@ -4461,5 +4509,552 @@
       stopCamera();
     });
   }
+  // Personal workspace
+  // Library, home and social controls. Stored media stays in the account's encrypted database.
+  const library={collections:[],selected:new Set(),limit:24,feedLimit:20,hidden:[],prefs:{requests:true,activity:true,share_feed:true,muted:[]},notices:[],ready:false};
+  const msg=key=>t('extra.'+key);
+  const el=(tag,cls,label)=>{
+    const node=document.createElement(tag);node.className=cls||'';
+    if(label!=null)node.textContent=label;
+    return node;
+  };
+  function action(label,fn,cls='ss-action'){
+    const b=el('button',cls,label);b.type='button';
+    b.onclick=async event=>{
+      event.preventDefault();event.stopPropagation();
+      if(b.disabled)return;
+      b.disabled=true;
+      try{await fn(b);}catch(error){showProblem(error);}
+      finally{b.disabled=false;}
+    };
+    return b;
+  }
+  function showProblem(error){
+    const text=error?.code==='23505'?msg('duplicate'):error?.code==='42501'?msg('denied'):navigator.onLine?msg('failed'):msg('offline');
+    const box=$('#ss-dialog[open] .ss-status');
+    if(box)box.textContent=text;else toast(text,true);
+  }
+  const checked=async promise=>{const {data,error}=await promise;if(error)throw error;return data;};
+  function field(label,control){
+    const row=el('label','ss-field');row.append(el('span','',label),control);return row;
+  }
+  function input(type='text',value=''){
+    const i=el('input');i.type=type;if(type==='checkbox')i.checked=!!value;else i.value=value;return i;
+  }
+  function options(values,choose){
+    const select=el('select');
+    for(const [key,name] of values)select.add(new Option(name,key));
+    select.onchange=()=>Promise.resolve(choose(select.value)).catch(showProblem);
+    return select;
+  }
+  function sheet(title){
+    const d=$('#ss-dialog');revokeImages(d);
+    const top=el('div','ss-head'),content=el('div','ss-stack'),status=el('p','ss-status');
+    status.setAttribute('role','status');
+    top.append(el('h3','',title),action(msg('close'),()=>d.close()));
+    d.replaceChildren(top,status,content);d.setAttribute('aria-label',title);
+    if(!d.open)d.showModal();
+    d.scrollTop=0;return content;
+  }
+  const closeSheet=()=>$('#ss-dialog').close();
+  const localImage=file=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+  });
+  const imageField=()=>{const f=input('file');f.accept='image/jpeg,image/png,image/webp';return f;};
+  function renderLibraryTools(){
+    const host=$('#library-tools'),current=$('#by-album')?.value||'';
+    const group=options([['',msg('collections')],...library.collections.map(c=>[c.id,c.name])],()=>{library.limit=24;renderPlaces();});
+    group.id='by-album';group.setAttribute('aria-label',msg('collections'));
+    if(library.collections.some(c=>c.id===current))group.value=current;
+    const sort=options(['newest','oldest','alpha','distance'].map(k=>[k,msg(k)]),async key=>{
+      if(key==='distance'&&!state.currentPosition){
+        try{await locateUser();}catch(e){sort.value='newest';throw e;}
+      }
+      library.limit=24;renderPlaces();
+    });
+    sort.id='ss-sort';sort.value=$('#ss-sort')?.value||'newest';sort.setAttribute('aria-label',msg('sort'));
+    const fav=input('checkbox',$('#only-faves')?.checked);fav.id='only-faves';fav.onchange=()=>{library.limit=24;renderPlaces();};
+    host.replaceChildren(group,sort,field('♥ '+msg('favorites'),fav),action('+ '+msg('collection'),()=>collectionEditor()),action(msg('edit'),()=>{
+      const c=library.collections.find(c=>c.id===group.value);
+      if(c)collectionEditor(c);else collectionList();
+    }));
+    renderSelection();
+  }
+  function libraryFilter(places){
+    const selected=library.collections.find(c=>c.id===$('#by-album')?.value);
+    const sort=$('#ss-sort')?.value;
+    const filtered=places.filter(p=>(!$('#only-faves')?.checked||p.favorite)&&(!selected||selected.ids.includes(p.id)));
+    if(sort==='oldest')filtered.reverse();
+    if(sort==='alpha')filtered.sort((a,b)=>a.name.localeCompare(b.name,state.language));
+    if(sort==='distance'&&state.currentPosition)filtered.sort((a,b)=>distance(state.currentPosition,a)-distance(state.currentPosition,b));
+    return filtered;
+  }
+  function collectionList(){
+    const body=sheet(msg('collections'));
+    body.append(action('+ '+msg('collection'),()=>collectionEditor()));
+    for(const c of library.collections)body.append(action(c.name,()=>collectionEditor(c)));
+  }
+  function openCollection(c){
+    closeSheet();switchPage('saved');$('#by-album').value=c.id;$('#only-faves').checked=false;
+    $('#saved-search').value='';$('#category-filter').value='';library.limit=24;renderPlaces();
+  }
+  function collectionEditor(c,add=[]){
+    const body=sheet(msg('collection')),name=input('text',c?.name||''),desc=el('textarea'),cover=imageField();
+    desc.value=c?.description||'';desc.maxLength=500;name.maxLength=80;
+    const clear=input('checkbox'),ids=new Set([...(c?.ids||[]),...add]);
+    body.append(field(msg('name'),name),field(msg('description'),desc),field(msg('cover'),cover));
+    if(c?.photo)body.append(field(msg('removeCover'),clear));
+    const list=el('div','ss-list');
+    for(const p of state.places){
+      const choice=input('checkbox',ids.has(p.id));
+      choice.onchange=()=>choice.checked?ids.add(p.id):ids.delete(p.id);
+      list.append(field(p.name,choice));
+    }
+    body.append(list,action(msg('save'),async()=>{
+      if(!name.value.trim()){name.focus();return;}
+      const photo=cover.files[0]?await prepareSharedPhoto(cover.files[0]):clear.checked?null:c?.photo||null;
+      const next={id:c?.id||crypto.randomUUID(),ids:[...ids],name:name.value.trim(),description:desc.value.trim(),photo};
+      await writeRecord('collections','put',next);
+      library.collections=[next,...library.collections.filter(item=>item.id!==next.id)];
+      library.selected.clear();closeSheet();renderLibraryTools();renderPlaces();renderHome();
+    },'ss-action primary'));
+    if(c)body.append(action(msg('deleteCollection'),async()=>{
+      if(!confirm(msg('keepPlaces')))return;
+      await request('collections','readwrite',store=>store.delete(c.id));
+      library.collections=library.collections.filter(item=>item!==c);
+      closeSheet();renderLibraryTools();renderPlaces();renderHome();
+    }));
+  }
+  function assignCollections(places){
+    const body=sheet(msg('collections')),ids=places.map(p=>p.id);
+    body.append(action('+ '+msg('collection'),()=>collectionEditor(null,ids)));
+    for(const c of library.collections){
+      const remove=ids.every(id=>c.ids.includes(id));
+      body.append(action((remove?'− ':'+ ')+c.name,async()=>{
+        const next={...c,ids:remove?c.ids.filter(id=>!ids.includes(id)):[...new Set([...c.ids,...ids])]};
+        await writeRecord('collections','put',next);Object.assign(c,next);renderPlaces();renderHome();assignCollections(places);
+      }));
+    }
+  }
+  async function deleteSelection(places){
+    if(!confirm(msg('deleteMany')+' ('+places.length+')'))return;
+    const ids=new Set(places.map(p=>p.id));
+    const groups=library.collections.map(c=>({...c,ids:c.ids.filter(id=>!ids.has(id))}));
+    const outings=state.outings.map(o=>({...o,placeIds:o.placeIds.filter(id=>!ids.has(id))}));
+    const rows=await Promise.all([...groups.map(c=>sealRecord('collections',c)),...outings.map(o=>sealRecord(OUTING_STORE,o))]);
+    await new Promise((ok,fail)=>{
+      const tx=state.db.transaction([PLACE_STORE,OUTING_STORE,'collections'],'readwrite');
+      tx.oncomplete=ok;tx.onabort=()=>fail(tx.error);
+      ids.forEach(id=>tx.objectStore(PLACE_STORE).delete(id));
+      rows.forEach((row,i)=>tx.objectStore(i<groups.length?'collections':OUTING_STORE).put(row));
+    });
+    library.collections=groups;state.outings=outings;state.places=state.places.filter(p=>!ids.has(p.id));
+    library.selected.clear();renderPlaces();renderOutings();renderMapMarkers();renderHome();
+  }
+  function renderSelection(){
+    const items=state.places.filter(p=>library.selected.has(p.id)),host=$('#selected-tools');host.replaceChildren();
+    if(items.length)host.append(el('strong','',items.length+' '+msg('selected')),action(msg('collections'),()=>assignCollections(items)),action(msg('outing'),()=>chooseOuting(items)),action(msg('send'),()=>sendPlaces(items)),action(msg('delete'),()=>deleteSelection(items)),action(msg('clear'),()=>{library.selected.clear();renderPlaces();}));
+  }
+  function savedActions(card,p){
+    const row=el('div','ss-tools');
+    row.onclick=e=>e.stopPropagation();
+    const select=input('checkbox',library.selected.has(p.id));
+    select.onchange=()=>{if(select.checked)library.selected.add(p.id);else library.selected.delete(p.id);renderSelection();};
+    row.append(field(msg('select'),select),action(msg('organise'),()=>placeMenu(p)));
+    card.append(row);
+  }
+  function placeMenu(p){
+    const body=sheet(p.name);
+    body.append(action(msg('collections'),()=>assignCollections([p])),action(msg('outing'),()=>chooseOuting([p])),action(msg('send'),()=>sendPlaces([p])));
+    const file=imageField();file.multiple=true;
+    const gallery=el('div','ss-gallery');
+    async function update(photos){
+      await writeRecord(PLACE_STORE,'put',{...p,extraPhotos:photos});p.extraPhotos=photos;
+      placeMenu(p);renderPlaces();
+    }
+    (p.extraPhotos||[]).forEach((photo,i)=>{
+      const item=el('div'),image=el('img');image.src=photo;image.alt=p.name;
+      item.append(image,action(msg('delete'),()=>confirm(msg('deletePhoto'))&&update(p.extraPhotos.filter((_,j)=>i!==j))));gallery.append(item);
+    });
+    body.append(field(msg('addPhotos'),file),gallery,action(msg('savePhotos'),async()=>{
+      if(!file.files.length){file.click();return;}
+      const photos=[...(p.extraPhotos||[])];
+      for(const blob of file.files)photos.push(await localImage(await prepareSharedPhoto(blob)));
+      await update(photos);
+    }));
+  }
+  function fromPost(p){
+    return {id:'post-'+p.id,name:p.place_name,address:p.place_address||'',lat:p.latitude,lng:p.longitude,note:p.caption||'',category:msg('shared'),imageUrl:p.photoUrl||'',social:true};
+  }
+  async function keepPlace(place){
+    const old=state.places.find(p=>p.id===place.id||p.originId===place.id);
+    if(old)return old;
+    let photo=null;
+    if(place.social&&place.imageUrl){
+      const response=await fetch(place.imageUrl);
+      if(!response.ok)throw Error();
+      photo=await prepareSharedPhoto(await response.blob());
+    }
+    const p={id:crypto.randomUUID(),originId:place.id,lat:Number(place.lat),lng:Number(place.lng),name:place.name,address:place.address||'',category:place.category||'Other',note:place.note||'',photo,imageUrl:place.social?'':safeExternalUrl(place.imageUrl),photoCreditUrl:place.imageCreditUrl||'',createdAt:Date.now(),favorite:false};
+    await writeRecord(PLACE_STORE,'add',p);state.places.unshift(p);renderPlaces();renderMapMarkers();return p;
+  }
+  function chooseOuting(places){
+    const body=sheet(msg('outing'));
+    const add=async o=>{
+      const ids=new Set(o?.placeIds||[]);
+      for(const p of places)ids.add((await keepPlace(p)).id);
+      const next={...(o||{name:msg('plan'),id:crypto.randomUUID(),createdAt:Date.now()}),placeIds:[...ids]};
+      await writeRecord(OUTING_STORE,'put',next);
+      if(o)Object.assign(o,next);else state.outings.unshift(next);
+      closeSheet();renderOutings();renderHome();editOuting(next.id);
+    };
+    body.append(el('p','',msg('alsoSave')),action('+ '+msg('outing'),()=>add(null)));
+    for(const o of state.outings)body.append(action(o.name,()=>add(o)));
+  }
+  function pageTo(page){closeSheet();switchPage(page);window.scrollTo(0,0);}
+  function openFriends(){pageTo('friends');setFriendPanel('people');}
+  function miniCard(p,subtitle,fn){
+    const card=el('article','ss-mini'),open=action('',fn,'ss-open'),image=p.photo?URL.createObjectURL(p.photo):safeExternalUrl(p.imageUrl);
+    if(image){
+      const img=el('img');img.src=image;img.loading='lazy';img.alt='';img.referrerPolicy='no-referrer';
+      img.onerror=()=>img.remove();open.append(img);
+    }
+    const label=el('span','ss-copy');label.append(el('strong','',p.name),el('small','',subtitle));
+    open.append(label);card.append(open);return card;
+  }
+  function homeSection(title,link,fn,empty){
+    const block=el('section','ss-section'),head=el('div','ss-head'),row=el('div','ss-rail');
+    head.append(el('h3','',msg(title)),action(msg(link)+' ›',fn));
+    block.append(head,row);$('#home-sections').append(block);
+    if(empty)row.append(el('p','ss-empty',empty));return row;
+  }
+  function renderHome(){
+    if(!$('#home-sections')||state.page!=='home')return;
+    const host=$('#home-sections');revokeImages(host);host.replaceChildren();
+    const name=state.socialProfile?.display_name||state.socialProfile?.username||state.profile.name;
+    $('#ss-greeting').textContent=msg('hi')+', '+name.trim().split(/\s+/)[0];
+    renderProfileAvatar($('#ss-avatar'),name);
+    const recent=homeSection('recent','all',()=>pageTo('saved'),!state.places.length&&msg('emptyRecent'));
+    for(const p of state.places.slice(0,5)){
+      const card=miniCard(p,p.category||p.address,()=>openDetail(p.id));
+      const star=action(p.favorite?'♥':'♡',()=>toggleFavorite(p.id),'ss-heart');
+      star.setAttribute('aria-label',msg('favorites'));star.setAttribute('aria-pressed',String(!!p.favorite));
+      card.append(star);recent.append(card);
+    }
+    const albums=homeSection('collections','create',()=>collectionEditor(),!library.collections.length&&msg('emptyAlbums'));
+    for(const c of library.collections){
+      const items=state.places.filter(p=>c.ids.includes(p.id));
+      const card=miniCard({...c,photo:c.photo||items[0]?.photo},items.length+' · '+(c.description||msg('places')),()=>openCollection(c));
+      card.append(action(msg('edit'),()=>collectionEditor(c)));albums.append(card);
+    }
+    const origin=state.currentPosition||state.discoverCenter;
+    const ideas=state.discover.filter(passesFilters).slice(0,60).sort((a,b)=>Number(!!b.imageUrl)-Number(!!a.imageUrl)).slice(0,4);
+    const nearby=homeSection('nearby','discover',()=>pageTo('discover'),!ideas.length&&(state.discoverLoading?msg('loading'):msg('emptyNearby')));
+    for(const p of ideas){
+      const card=miniCard(p,[p.category,origin?distance(origin,p).toFixed(1)+' km':''].filter(Boolean).join(' · '),()=>openDetail(p.id));
+      card.append(action(msg('save'),async()=>{await keepPlace(p);toast(msg('saved'));}));nearby.append(card);
+    }
+    const posts=state.socialPosts.filter(p=>p.author_id!==verifiedId).slice(0,4);
+    const social=homeSection('friends','all',()=>{openFriends();$('.friend-feed').open=true;$('#social-feed').scrollIntoView();},!posts.length&&msg('emptyFriends'));
+    for(const post of posts)social.append(miniCard(fromPost(post),(post.author?.display_name||msg('friends'))+' · ♥ '+post.likes.length+' · '+post.comments.length+' '+msg('comments'),()=>visitPost(post.id)));
+    const today=localDay();
+    const plans=state.outings.filter(o=>!o.date||o.date>=today).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+    const outings=homeSection('plans','create',createOuting,!plans.length&&msg('emptyPlans'));
+    for(const o of plans.slice(0,5))outings.append(miniCard(o,o.date||msg('noDate'),()=>editOuting(o.id)));
+  }
+  function localDay(){
+    const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  function hoursMatch(p){
+    const mode=$('#ss-hours')?.value;
+    if(!mode||mode==='any')return true;
+    const hours=p.openingHours?.trim();
+    if(!hours)return false;
+    if(mode==='known'||hours==='24/7')return true;
+    // Evaluate simple OSM hours only. Complex holiday rules are unknown.
+    const now=new Date(),day=now.getDay(),minutes=now.getHours()*60+now.getMinutes();
+    const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+    let open=false;
+    for(const rule of hours.split(';')){
+      const m=rule.trim().match(/^(?:(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?\s+)?(\d{2}):(\d{2})-(\d{2}):(\d{2})$/);
+      if(!m)return false;
+      const start=+m[3]*60 + +m[4],end=+m[5]*60 + +m[6];
+      if(start>=end||end>1440||+m[4]>59||+m[6]>59)return false;
+      if(m[1]&&(day-days.indexOf(m[1])+7)%7>(days.indexOf(m[2]||m[1])-days.indexOf(m[1])+7)%7)continue;
+      if(minutes>=start&&minutes<end)open=true;
+    }
+    return open;
+  }
+  function passesFilters(p){
+    const center=state.discoverCenter||state.currentPosition;
+    const max=Number($('#ss-range')?.value);
+    return (!max||!center||distance(center,p)<=max)&&hoursMatch(p)&&(!$('#ss-interests')?.checked||state.discoverInterests.has(p.kind));
+  }
+  function socialActions(card,post){
+    card.dataset.post=post.id;
+    const tools=el('div','ss-tools');
+    tools.append(action('♥ '+post.likes.length,()=>{
+      const body=sheet(msg('likes'));
+      if(!post.likes.length)body.append(el('p','',msg('noLikes')));
+      post.likes.forEach(l=>body.append(el('p','',l.user_id===verifiedId?msg('me'):l.profile?.display_name||msg('private'))));
+    }),action(msg('save'),async()=>{await keepPlace(fromPost(post));toast(msg('saved'));}),action(msg('outing'),()=>chooseOuting([fromPost(post)])));
+    card.append(tools);
+    $$('.social-post-comment',card).forEach((row,i)=>{
+      const c=post.comments[i];row.dataset.comment=c.id;
+      const parent=post.comments.find(item=>item.id===c.parent_id);
+      if(parent)row.prepend(el('small','ss-reply','↳ '+parent.body.slice(0,80)));
+      const write=async edit=>{
+        const body=prompt(msg(edit?'edit':'reply'),edit?c.body:'')?.trim();
+        if(!body)return;
+        if(body.length>1000)return toast(msg('tooLong'),true);
+        const table=state.supabase.from('post_comments');
+        if(edit)await checked(table.update({body}).eq('id',c.id).select('id').single());
+        else await checked(table.insert({body,author_id:verifiedId,post_id:post.id,parent_id:c.id}));
+        await loadSocialFeed();
+      };
+      row.append(action(msg('reply'),()=>write(false)));
+      if(c.author_id===verifiedId)row.append(action(msg('edit'),()=>write(true)),action(msg('delete'),async()=>{
+        if(!confirm(msg('deleteComment')))return;
+        await checked(state.supabase.from('post_comments').delete().eq('id',c.id).select('id').single());await loadSocialFeed();
+      }));
+    });
+  }
+  function sendPlaces(places){
+    const body=sheet(msg('send')),selected=new Set();
+    if(!state.socialFriends.length){body.append(el('p','',msg('emptyFriends')));return;}
+    body.append(el('p','',msg('shareWarning')));
+    for(const {profile} of state.socialFriends){
+      const box=input('checkbox');box.onchange=()=>box.checked?selected.add(profile.id):selected.delete(profile.id);
+      body.append(field(profile.display_name+' · @'+profile.username,box));
+    }
+    const sent=new Set();
+    body.append(action(msg('send'),async()=>{
+      if(!selected.size){$('#ss-dialog .ss-status').textContent=msg('pick');return;}
+      if(!confirm(msg('shareWarning')+' ('+places.length+' × '+selected.size+')'))return;
+      for(const to of selected)for(const p of places){
+        const key=to+':'+p.id;if(sent.has(key))continue;
+        const id=crypto.randomUUID(),photo=p.photo?await prepareSharedPhoto(p.photo):null;
+        const path=photo?verifiedId+'/'+id+'.jpg':null;
+        const bucket=state.supabase.storage.from('feed-photos');
+        if(photo)await checked(bucket.upload(path,photo,{contentType:'image/jpeg',upsert:false}));
+        try{
+          await checked(state.supabase.from('posts').insert({id,direct_to:to,author_id:verifiedId,place_name:p.name.slice(0,160),place_address:(p.address||'').slice(0,300),caption:(p.note||'').slice(0,1000),latitude:p.lat,longitude:p.lng,photo_path:path}));
+          sent.add(key);
+        }catch(e){if(path&&e.code)await bucket.remove([path]);throw e;}
+      }
+      closeSheet();toast(msg('sent'));await loadSocialFeed();
+    },'ss-action primary'));
+  }
+  async function visitPost(id,comment){
+    openFriends();$('.friend-feed').open=true;
+    if(!state.socialPosts.some(p=>p.id===id))await loadSocialFeed(id);
+    const card=$('[data-post="'+CSS.escape(id)+'"]');
+    const target=comment&&card?.querySelector('[data-comment="'+CSS.escape(comment)+'"]')||card;
+    if(!target){toast(msg('unavailable'),true);return;}
+    target.scrollIntoView({block:'center'});
+    target.animate([{opacity:.4},{opacity:1}],400);
+  }
+  async function hideMap(id,hide=true){
+    if(hide&&!confirm(msg('hideHint')))return;
+    const table=state.supabase.from('hidden_maps');
+    await checked(hide?table.insert({map_id:id}):table.delete().eq('map_id',id));
+    await loadSharedMaps();renderMapMarkers();closeSheet();toast(msg('saved'));
+  }
+  function showHidden(){
+    const body=sheet(msg('hidden'));
+    if(!library.hidden.length)body.append(el('p','',msg('none')));
+    library.hidden.forEach(m=>body.append(action(msg('restore')+' · '+m.name,()=>hideMap(m.id,false))));
+  }
+  const noticeTypes=['request','accepted','like','comment','reply','place','map','message'];
+  async function preferences(notices){
+    const prefs=await checked(state.supabase.from('social_options').select('requests,activity,share_feed,muted').maybeSingle());
+    if(prefs?.muted)library.prefs=prefs;
+    const body=sheet(msg(notices?'notifications':'audience'));
+    body.append(el('p','',msg(notices?'inApp':'audienceHint')));
+    for(const key of notices?noticeTypes:['requests','share_feed','activity']){
+      const box=input('checkbox',notices?!library.prefs.muted.includes(key):library.prefs[key]);
+      box.value=key;body.append(field(msg(key),box));
+    }
+    body.append(action(msg('save'),async()=>{
+      const boxes=$$('input',body);
+      const change=notices?{muted:boxes.filter(b=>!b.checked).map(b=>b.value)}:Object.fromEntries(boxes.map(b=>[b.value,b.checked]));
+      const next={...library.prefs,...change,user_id:verifiedId};
+      await checked(state.supabase.from('social_options').upsert(next,{onConflict:'user_id'}));
+      library.prefs=next;closeSheet();toast(msg('saved'));await loadSocialFeed();
+    },'ss-action primary'));
+  }
+  async function refreshInbox(){
+    if(!verifiedId)return;
+    const rows=await checked(state.supabase.from('inbox').select('id,actor,kind,target,detail,seen,created_at,person:profiles!inbox_actor_fkey(display_name)').order('created_at',{ascending:false}).limit(80));
+    library.notices=rows||[];
+    const unread=library.notices.filter(n=>!n.seen).length;
+    $$('.ss-badge').forEach(b=>{b.textContent=unread||'';b.hidden=!unread;});
+  }
+  async function openInbox(){
+    const body=sheet(msg('notifications'));
+    body.append(action(msg('preferences'),()=>preferences(true)),action(msg('readAll'),async()=>{
+      await checked(state.supabase.from('inbox').update({seen:true}).eq('user_id',verifiedId));await openInbox();
+    }),action(msg('clearRead'),async()=>{
+      if(!confirm(msg('clearRead')+'?'))return;
+      await checked(state.supabase.from('inbox').delete().eq('seen',true).eq('user_id',verifiedId));await openInbox();
+    }));
+    await refreshInbox();
+    if(!library.notices.length)body.append(el('p','',msg('none')));
+    for(const n of library.notices){
+      body.append(action((n.seen?'':'● ')+(n.person?.display_name||msg('private'))+' · '+msg(n.kind)+' · '+new Date(n.created_at).toLocaleString(state.language),async()=>{
+        await checked(state.supabase.from('inbox').update({seen:true}).eq('id',n.id));
+        await refreshInbox();
+        if(['like','comment','reply','place'].includes(n.kind))return visitPost(n.target,n.detail);
+        openFriends();
+        if(n.kind==='map'){setFriendPanel('maps');await openSharedMap(n.target);return;}
+        await loadSocialGraph();
+        if(n.kind==='message')return openSocialChat(n.actor);
+        $(n.kind==='request'?'#social-requests':'#social-friends').scrollIntoView({block:'center'});
+      },'ss-action ss-notice'));
+    }
+  }
+  let liveChannel,refreshTimer,feedRevision=0;
+  function startInbox(){
+    if(liveChannel||!verifiedId)return;
+    const refresh=()=>{
+      clearTimeout(refreshTimer);
+      refreshTimer=setTimeout(async()=>{
+        if(!verifiedId||document.hidden)return;
+        try{
+          await refreshInbox();
+          if(!$('#social-feed').contains(document.activeElement))await loadSocialFeed();
+          await loadSocialGraph();
+          if(state.socialChatFriend)await loadSocialMessages();
+        }catch(e){console.warn('Social refresh unavailable');}
+      },400);
+    };
+    void refreshInbox().catch(()=>{});
+    liveChannel=state.supabase.channel('activity:'+verifiedId)
+      .on('postgres_changes',{event:'*',schema:'public',table:'inbox',filter:'user_id=eq.'+verifiedId},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'friendships'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'post_comments'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'post_likes'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'posts'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},refresh)
+      .subscribe();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+    const user=new URL(location.href).searchParams.get('profile');
+    if(user&&/^[a-z0-9_]{3,24}$/.test(user)){
+      openFriends();$('#social-search-username').value=user;$('#social-search-form').requestSubmit();
+    }
+  }
+  function profileLink(){
+    if(!state.socialProfile?.username)return;
+    const link=new URL(location.pathname,location.origin);link.searchParams.set('profile',state.socialProfile.username);
+    const body=sheet(msg('profileLink')),code=qrcode(0,'M');
+    code.addData(link.href);code.make();
+    const qr=el('img','ss-qr');qr.src=code.createDataURL(6,24);qr.alt=msg('profileLink');
+    const url=input('url',link.href);url.readOnly=true;
+    body.append(qr,url,el('p','',msg('profileHint')),action(msg('copy'),async()=>{
+      await navigator.clipboard.writeText(link.href);toast(msg('copied'));
+    }));
+    if(navigator.share)body.append(action(msg('send'),()=>navigator.share({url:link.href})));
+  }
+  async function accountOptions(){
+    const body=sheet(msg('security'));
+    const user=(await checked(state.supabase.auth.getUser())).user;
+    const email=input('email',user.email),password=input('password');password.autocomplete='new-password';
+    body.append(field(msg('email'),email),action(msg('emailChange'),async()=>{
+      if(!email.value||!email.checkValidity()||email.value===user.email)return email.focus();
+      await checked(state.supabase.auth.updateUser({email:email.value.trim()},{emailRedirectTo:authRedirectUrl()}));closeSheet();toast(msg('checkMail'));
+    }),field(msg('password'),password),action(msg('changePassword'),async()=>{
+      if(password.value.length<8){password.minLength=8;password.required=true;password.reportValidity();return;}
+      await checked(state.supabase.auth.updateUser({password:password.value}));password.value='';closeSheet();toast(msg('saved'));
+    }));
+    const google=user.identities?.find(i=>i.provider==='google');
+    if(google&&user.identities.length>1)body.append(action(msg('unlink'),async()=>{
+      if(confirm(msg('unlink')+'?')){await checked(state.supabase.auth.unlinkIdentity(google));closeSheet();toast(msg('saved'));}
+    }));
+    else if(!google&&await authProviderEnabled('google'))body.append(action(msg('linkGoogle'),async()=>{
+      await checked(state.supabase.auth.linkIdentity({provider:'google',options:{redirectTo:authRedirectUrl()}}));
+    }));
+    else body.append(el('p','',msg(google?'onlyGoogle':'noGoogle')));
+  }
+  async function storageOptions(){
+    const body=sheet(msg('storage'));
+    const stats=await navigator.storage?.estimate?.();
+    body.append(el('p','',msg('localHint')),el('p','',stats?.usage!=null?msg('usage')+' '+(stats.usage/1048576).toFixed(1)+' MB':msg('unknown')));
+    body.append(action(msg('export'),async()=>{
+      if(!confirm(msg('plain')))return;
+      const encode=async({photo,...rest})=>({...rest,photo:photo?await localImage(photo):null});
+      const data={version:1,profile:state.profile,places:await Promise.all(state.places.map(encode)),collections:await Promise.all(library.collections.map(encode)),outings:state.outings};
+      const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='SpotSave-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    }));
+  }
+  function insertTools(selector,id,where='before'){
+    const n=el('div','ss-tools');n.id=id;$(selector)[where](n);return n;
+  }
+  function inboxButton(){
+    const b=action(msg('notifications'),openInbox);
+    const badge=el('span','ss-badge');badge.hidden=true;b.append(badge);return b;
+  }
+  const fixedText=[];
+  function registerFixedText(){
+    const keys=new Map();
+    for(const [key,pair] of Object.entries(window.SpotSaveLabels)){
+      if(key.startsWith('text'))for(const value of pair)keys.set(value,key);
+    }
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      const node=walker.currentNode,text=node.data.trim(),key=keys.get(text);
+      if(!key||node.parentElement.closest('script,style,[data-i18n]'))continue;
+      if(node.parentElement.tagName==='OPTION'&&!node.parentElement.hasAttribute('value'))node.parentElement.value=node.parentElement.textContent;
+      fixedText.push({node,key});
+    }
+  }
+  function bindExpansion(){
+    registerFixedText();
+    const home=el('section','ss-home');home.id='atlas';
+    home.innerHTML='<header class="ss-head"><div><small>SpotSave</small><h2 id="ss-greeting"></h2></div><div class="profile-avatar" id="ss-avatar"></div></header><div id="ss-quick"></div><div id="home-sections"></div>';
+    $('#page-home').prepend(home);
+    const dialog=el('dialog');dialog.id='ss-dialog';document.body.append(dialog);
+    dialog.onclose=()=>revokeImages(dialog);
+    insertTools('#saved-grid','library-tools');
+    insertTools('#saved-grid','selected-tools');
+    insertTools('#saved-grid','library-more','after');
+    insertTools('#discover-status','ss-filters');
+    insertTools('#privacy-settings h3','audience-tools','after');
+    insertTools('#page-account .profile-account-card','security-tools','after');
+    insertTools('#page-profile .settings-top','account-tools','after');
+    insertTools('#shared-map-list','hidden-tools');
+    insertTools('#page-friends .friend-tabs','inbox-tools');
+    insertTools('#social-feed','feed-more','after');
+    $$('.nav-item[data-page="friends"]').forEach(nav=>{const b=el('span','ss-badge');b.hidden=true;nav.append(b);});
+    $('#open-account').addEventListener('click',renderExpansion);
+    $('#saved-search').addEventListener('input',()=>{library.limit=24;},true);
+    $('#category-filter').addEventListener('change',()=>{library.limit=24;},true);
+    renderExpansion();
+  }
+  function renderExpansion(){
+    if(!$('#ss-quick'))return;
+    const icons=['M12 5v14M5 12h14','M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M16 8l-3 5-5 3 3-5Z','M6 4h12v17l-6-4-6 4Z','M4 6h16v15H4zM8 3v6m8-6v6M4 12h16'];
+    $('#ss-quick').replaceChildren(...['savePlace','discover','savedTab','plan'].map((key,i)=>{
+      const b=action(msg(key),[()=>saveFlow(true),()=>pageTo('discover'),()=>pageTo('saved'),createOuting][i],'ss-quick');
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+      svg.innerHTML='<path d="'+icons[i]+'"/>';b.prepend(svg);return b;
+    }));
+    $('#ss-avatar').onclick=()=>pageTo('account');
+    $('#account-tools').replaceChildren(inboxButton(),action(msg('storage'),storageOptions),action(msg('preferences'),()=>preferences(true)));
+    $('#security-tools').replaceChildren(action(msg('profileLink'),profileLink),action(msg('security'),accountOptions),action(state.socialFriends.length+' '+msg('friends'),openFriends),action(msg('shared'),()=>{openFriends();$('.friend-feed').open=true;$('#social-feed').scrollIntoView();}));
+    $('#audience-tools').replaceChildren(action(msg('audience'),()=>preferences(false)));
+    $('#hidden-tools').replaceChildren(action(msg('hidden'),showHidden));
+    $('#inbox-tools').replaceChildren(inboxButton(),action(msg('requestsTab')+' · '+state.socialRequests.length,()=>{openFriends();$('#social-requests').scrollIntoView({block:'center'});}));
+    const hours=options(['any','known','now'].map(key=>[key,msg(key)]),()=>renderDiscover());
+    hours.id='ss-hours';hours.value=$('#ss-hours')?.value||'any';
+    const range=options([['',msg('anyDistance')],...['1','2','5','10','25','50'].map(n=>[n,n+' km'])],()=>renderDiscover());
+    range.id='ss-range';range.value=$('#ss-range')?.value||'';
+    const interests=input('checkbox',$('#ss-interests')?.checked);interests.id='ss-interests';interests.onchange=()=>renderDiscover();
+    $('#ss-filters').replaceChildren(field(msg('hours'),hours),field(msg('distance'),range),field(msg('interests'),interests));
+    renderLibraryTools();renderHome();
+    const unread=library.notices.filter(n=>!n.seen).length;
+    $$('.ss-badge').forEach(b=>{b.textContent=unread||'';b.hidden=!unread;});
+  }
+
   init();
 })();
