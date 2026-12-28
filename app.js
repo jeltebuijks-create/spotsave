@@ -1270,6 +1270,7 @@
     const key=ready?'spotsave-tour-v2:'+state.socialUser.id:'';
     if(!ready)replayTour=false;
     const touring=ready&&(replayTour||!seen(key));
+    $('#auth-info-links').classList.toggle('hidden',touring);
     $('#first-tour').classList.toggle('hidden',!touring);
     if(key!==tourKey){
       tourKey=key;step=0;
@@ -2581,7 +2582,7 @@
     const eventTime=isEvent?eventDateLabel({startsAt:place.eventStartsAt||place.startsAt,localDate:place.eventLocalDate||place.localDate,localTime:place.eventLocalTime||place.localTime,timezone:place.eventTimezone||place.timezone}):'';
     const eventDetails=isEvent?`<div class="detail-note"><strong>${state.language==='nl'?'Wanneer':'When'}:</strong> ${escapeHtml(eventTime)}${place.eventVenue||place.venue?`<br><strong>${state.language==='nl'?'Locatie':'Venue'}:</strong> ${escapeHtml(place.eventVenue||place.venue)}`:''}${place.category?`<br><strong>${state.language==='nl'?'Soort':'Type'}:</strong> ${escapeHtml(place.category)}`:''}</div>`:'';
     const websiteUrl=safeExternalUrl(place.website||place.url||place.eventUrl);
-    const website=websiteUrl?`<a class="button button-secondary" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${isEvent?'Tickets ↗':'Official website ↗'}</a>`:!isEvent&&Number.isFinite(place.lat)&&Number.isFinite(place.lng)?`<a class="button button-secondary" href="${escapeHtml(googleMapsNearbyUrl(place,place.name))}" target="_blank" rel="noopener noreferrer">${state.language==='nl'?'Zoek online ↗':'Find online ↗'}</a>`:'';
+    const website=websiteUrl?`<a class="button button-secondary" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${isEvent?'Tickets ↗':'Official website ↗'}</a>`:!isEvent&&Number.isFinite(place.lat)&&Number.isFinite(place.lng)?`<a class="button button-secondary" href="${escapeHtml(placeSearchUrl(place))}" target="_blank" rel="noopener noreferrer">${state.language==='nl'?'Zoek online ↗':'Find online ↗'}</a>`:'';
     const mapLink=place.osmUrl?`<a class="button button-secondary" href="${escapeHtml(place.osmUrl)}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>`:'';
     const photoCredit=place.photoCreditUrl?`<a class="photo-credit" href="${escapeHtml(place.photoCreditUrl)}" target="_blank" rel="noopener noreferrer">Photo source</a>`:'';
     $('#detail-content').innerHTML=`<div class="detail-photo">${photo}${photoCredit}</div><div class="detail-body"><span class="eyebrow">${escapeHtml(place.category||'PLACE')}</span><h2 id="detail-title">${escapeHtml(place.name)}</h2><div class="detail-address">${escapeHtml(place.address||`${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}`)}</div>${details}${eventDetails}${place.note?`<div class="detail-note">${escapeHtml(place.note)}</div>`:''}<div class="detail-meta"><span>${isSaved?`Saved ${timeLabel(place.createdAt)}`:isEvent?'Ticketmaster event':'OpenStreetMap place'}</span><span>${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}</span></div><div id="detail-map" class="detail-map"></div><div class="detail-actions">${isSaved?`<button class="button button-secondary" id="edit-place">Edit details</button><button class="button button-secondary" id="detail-favorite">♡ Favorite</button><button class="button button-secondary" id="replace-photo">${place.photo?'Replace photo':'Add a photo'}</button>${place.photo?'<button class="button button-danger-outline" id="remove-photo">Remove photo</button>':''}<button class="button button-danger-outline" id="delete-place">Delete place</button>`:`<button class="button button-primary" id="save-discovered">${isEvent?'Save event':'Save this place'} →</button>`}<button class="button button-secondary" id="share-detail-place">Share place ↗</button>${website}${mapLink}<a class="button button-secondary" href="${directions}" target="_blank" rel="noopener noreferrer">Directions ↗</a></div></div>`;
@@ -2983,17 +2984,19 @@
     const withinArea=state.discoverScope==='area'&&Boolean(selected?.discoverAreaId);
     status.textContent=selected?`${t(withinArea?'discover.spinLocationWithin':'discover.spinLocationSelected')} ${selected.name}`:state.currentPosition?t('discover.spinLocationNearby'):t('discover.spinLocationUnknown');
   }
+  let spinAnimation=null;
   function cancelDiscoverSpin() {
+    spinAnimation?.cancel();spinAnimation=null;
     state.spinRoundId++;state.spinBusy=false;state.spinOptions=[];state.spinSelectedId='';state.spinRotation=0;
     const wheel=$('#activity-wheel');
-    if(wheel){wheel.style.transition='none';wheel.style.transform='rotate(0deg)';}
+    if(wheel){wheel.style.willChange='';wheel.style.transition='none';wheel.style.transform='rotate(0deg)';}
     renderSpinResult(null);renderSpinWheel([]);
     updateSpinControls();
   }
   function renderSpinWheel(places=state.spinOptions) {
     const wheel=$('#activity-wheel'),labels=$('#activity-wheel-labels');
     if(!wheel||!labels)return;
-    const palette=['#63c6a9','#ffbf69','#ff7f77','#a18bff','#5cb9e8','#f48fbd','#a6cd65','#ffd968'];
+    const palette=['#b1c9df','#e3edf3','#a8cec9','#e4ded2','#acc1da','#d2e0eb','#a3c4c0','#e4e9ef'];
     labels.replaceChildren();
     if(!places.length){
       wheel.style.background='';
@@ -3094,27 +3097,37 @@
     state.spinBusy=true;
     button.disabled=true;
     updateSpinControls();
-    wheel.style.transition=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform 2.4s cubic-bezier(.08,.72,.08,1)';
-    state.spinRotation=targetRotation;
-    wheel.style.transform=`rotate(${targetRotation}deg)`;
-    await new Promise(resolve=>{
-      let finished=false;
-      const finish=()=>{
-        if(finished)return;
-        finished=true;window.clearTimeout(fallback);
-        wheel.removeEventListener('transitionend',finish);
-        resolve();
-      };
-      const fallback=window.setTimeout(finish,window.matchMedia('(prefers-reduced-motion: reduce)').matches?30:4900);
-      wheel.addEventListener('transitionend',finish,{once:true});
-    });
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration=reduced?950:2900;
+    const start=state.spinRotation;
+    const end=reduced?start+((targetAngle-start%360+540)%360-180):targetRotation;
+    const bounds=wheel.getBoundingClientRect();
+    if(bounds.top<65||bounds.bottom>innerHeight-90){
+      wheel.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    wheel.style.transition='none';
+    wheel.style.willChange='transform';
+    const frames=[{transform:'rotate('+start+'deg)'}];
+    if(reduced&&Math.abs(end-start)<25)frames.push({transform:'rotate('+(start+30)+'deg)'});
+    frames.push({transform:'rotate('+end+'deg)'});
+    const motion=wheel.animate(frames,{duration,easing:reduced?'ease-in-out':'cubic-bezier(.15,.55,.16,1)',fill:'forwards'});
+    spinAnimation=motion;
+    try{await motion.finished;}
+    catch{return;}
     if(spinRoundId!==state.spinRoundId)return;
-    wheel.style.transition='';
+    state.spinRotation=targetAngle;
+    wheel.style.transform='rotate('+targetAngle+'deg)';
+    motion.cancel();
+    spinAnimation=null;
+    wheel.style.willChange='';
     state.spinBusy=false;
     state.spinSelectedId=winner.id;
     renderSpinWheel();
     renderSpinResult(winner);
     updateSpinControls();
+    if(matchMedia('(max-width:600px)').matches&&state.page==='discover'){
+      $('#spin-result').scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+    }
   }
   function eventSearchLinks(center) {
     const query=`events near ${center.lat.toFixed(4)}, ${center.lng.toFixed(4)} today`;
@@ -3124,6 +3137,10 @@
     const meetup=`https://www.google.com/search?q=${encodeURIComponent(`site:meetup.com ${query}`)}`;
     const eventbrite=`https://www.google.com/search?q=${encodeURIComponent(`site:eventbrite.com ${query}`)}`;
     $('#event-search-links').innerHTML=`<a class="event-search-link" href="${googleMaps}" target="_blank" rel="noopener noreferrer">Explore in Google Maps ↗</a><a class="event-search-link" href="${google}" target="_blank" rel="noopener noreferrer">Google events ↗</a><a class="event-search-link" href="${ticketmaster}" target="_blank" rel="noopener noreferrer">Ticketmaster ↗</a><a class="event-search-link" href="${meetup}" target="_blank" rel="noopener noreferrer">Meetup ↗</a><a class="event-search-link" href="${eventbrite}" target="_blank" rel="noopener noreferrer">Eventbrite ↗</a>`;
+  }
+  function placeSearchUrl(place) {
+    const query=[place.name,place.address].filter(Boolean).join(' ').trim();
+    return 'https://www.google.com/search?q='+encodeURIComponent(query);
   }
   function googleMapsNearbyUrl(center,query='things to do') {
     return`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${query} near ${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`)}`;
@@ -3602,7 +3619,7 @@
       const icon=discoverIcon(place);
       const image=place.imageUrl?`<img src="${escapeHtml(place.imageUrl)}" alt="${escapeHtml(place.name)}" loading="lazy" referrerpolicy="no-referrer">`:`<div class="image-fallback">${icon}</div>`;
       const details=[place.sport?`Activity: ${place.sport.replaceAll(';',', ')}`:'',place.cuisine?`Cuisine: ${place.cuisine.replaceAll(';',', ')}`:'',place.fee?`Fee listed: ${place.fee}`:'',place.access?`Access: ${place.access}`:''].filter(Boolean);
-      const website=place.website?`<a class="card-source-link" href="${escapeHtml(place.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`:`<a class="card-source-link" href="${escapeHtml(googleMapsNearbyUrl(place,place.name))}" target="_blank" rel="noopener noreferrer">${state.language==='nl'?'Zoek online ↗':'Find online ↗'}</a>`;
+      const website=place.website?`<a class="card-source-link" href="${escapeHtml(place.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`:`<a class="card-source-link" href="${escapeHtml(placeSearchUrl(place))}" target="_blank" rel="noopener noreferrer">${state.language==='nl'?'Zoek online ↗':'Find online ↗'}</a>`;
       const wiki=place.wikipedia?`<a class="card-source-link" href="https://${escapeHtml(place.wikipedia.split(':')[0])}.wikipedia.org/wiki/${encodeURIComponent(place.wikipedia.split(':').slice(1).join(':')).replaceAll('%20','_')}" target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>`:'';
       const photoCredit=place.imageCreditUrl?`<a class="photo-credit" href="${escapeHtml(place.imageCreditUrl)}" target="_blank" rel="noopener noreferrer">Photo source</a>`:'';
       const photoSearch=`<a class="card-source-link" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(`${place.name} ${place.address||''}`)}" target="_blank" rel="noopener noreferrer">Find photos ↗</a>`;

@@ -1,0 +1,78 @@
+/* Compact, grouped settings and consistent controls */
+body[data-mode]{
+  --ui-face:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --ui-radius:14px;--ui-panel:#fff;--ui-rule:#dfe4eb;--ui-title:#172332;--ui-caption:#536173;
+  --ui-tint:#edf1f6;--ui-action:#23527e
+}
+body[data-mode=dark]{
+  --ui-panel:#151a22;--ui-rule:#2a323e;--ui-title:#f2f5f9;--ui-caption:#adb8c8;
+  --ui-tint:#222c39;--ui-action:var(--light,#b5cced)
+}
+body[data-mode] .app-shell :is(h1,h2,h3,h4,.button,.nav-item,.eyebrow){font-family:var(--ui-face);font-style:normal}
+body[data-mode] .app-shell :is(h1,h2,h3,h4){letter-spacing:-.025em;font-weight:600}
+body[data-mode] .app-shell .eyebrow{letter-spacing:.085em;font-size:10px;font-weight:600}
+body[data-mode] .app-shell .button{border-radius:10px;box-shadow:none;font-weight:600}
+body[data-mode] .app-shell :is(.place-card,.social-post,.discover-card,.spin-game,.profile-account-card,.settings-card,.shared-map-card){border-radius:var(--ui-radius);box-shadow:none}
+body[data-mode] .app-shell :is(#page-profile,#page-account,#page-settings){max-width:780px;margin-inline:auto;color:var(--ui-title);font-family:var(--ui-face)}
+body[data-mode] #page-profile :is(.settings-top,.profile-section,.profile-settings,.profile-stats),body[data-mode] #page-settings #privacy-settings{
+  background:var(--ui-panel);border:1px solid var(--ui-rule);border-radius:var(--ui-radius);box-shadow:none;color:var(--ui-title);padding:0 16px;margin:14px 0
+}
+body[data-mode] #page-profile .settings-top{gap:0}
+body[data-mode] #page-profile .settings-entry{background:transparent;padding:14px 0;grid-template-columns:42px minmax(0,1fr) 14px;gap:12px;border:0;border-radius:0;color:var(--ui-title);min-height:72px}
+body[data-mode] #page-profile .settings-entry+.settings-entry{border-top:1px solid var(--ui-rule)}
+body[data-mode] #page-profile .settings-entry:is(:hover,:active){background:var(--ui-tint)}
+#page-profile .settings-entry :is(#settings-avatar,.shield){width:42px;height:42px;background:var(--ui-tint);color:var(--ui-action);font-size:17px}
+#page-profile .shield svg{width:22px}
+#page-profile .settings-entry strong{font-size:16px;font-weight:600}
+#page-profile .settings-entry small{font-size:13px;color:var(--ui-caption);opacity:1}
+body[data-mode] #page-profile .profile-stats{padding:16px 4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-mode] #page-profile .profile-stats>div{background:none;border:0;padding:0 4px;min-width:0;text-align:center;box-shadow:none;border-radius:0}
+#page-profile .profile-stats>div+div{border-left:1px solid var(--ui-rule)}
+body[data-mode] #page-profile .profile-stats strong{font:600 19px var(--ui-face);color:var(--ui-title)}
+body[data-mode] #page-profile .profile-stats span{font-size:12px;color:var(--ui-caption)}
+body[data-mode] #page-profile .profile-section .section-heading{display:block;margin:0;padding:0}
+#page-profile .profile-section .section-heading>div,#page-profile .profile-settings .eyebrow{display:none}
+body[data-mode] #page-profile .profile-section .button,body[data-mode] #page-profile #repeat-tour{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:14px 0;min-height:50px;border:0;background:transparent;color:var(--ui-title);font-size:15px;text-align:left}
+#page-profile .profile-section .button span:last-child{font-size:0}
+#page-profile .profile-section .button span:last-child:after,#repeat-tour:after{content:'›';font:22px var(--ui-face);color:var(--ui-caption)}
+#page-profile .profile-settings .section-heading{margin:0;padding:18px 0 8px}
+body[data-mode] #page-profile .profile-settings .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;margin:0;border:0;border-top:1px solid var(--ui-rule);border-radius:0;background:transparent;flex-wrap:wrap}
+#page-profile .setting-row>span{flex:1 1 124px}
+body[data-mode] #page-profile .setting-row strong{font-size:15px;color:var(--ui-title);font-weight:550}
+body[data-mode] #page-profile .setting-row small{font-size:12px;color:var(--ui-caption);line-height:1.45}
+body[data-mode] #page-profile .setting-row :is(select,.button){width:auto;max-width:100%;margin:0;min-height:42px;font-size:14px;border:0;border-radius:9px;background:var(--ui-tint);color:var(--ui-action);padding:9px 12px}
+body[data-mode] #page-profile #delete-all{color:light-dark(#a92734,#ffadb6)}
+#page-profile .profile-settings{display:flex;flex-direction:column}
+#page-profile #repeat-tour{order:1;border-top:1px solid var(--ui-rule)}
+body[data-mode] :is(#page-profile,#page-account) button.erase-visible{background:transparent;border:1px solid var(--ui-rule);border-radius:12px;color:#c53240;min-height:50px;font-weight:550}
+body[data-mode=dark] :is(#page-profile,#page-account) button.erase-visible{color:#ffabb2}
+body[data-mode] #page-settings #privacy-settings{padding:18px;margin:0}
+#privacy-settings :is(p,label,h3){color:var(--ui-title)}
+#privacy-settings p{font-size:14px;color:var(--ui-caption)}
+#privacy-settings :is(a,button){color:var(--ui-action)}
+#privacy-settings :is(button,select){background:var(--ui-tint);border-radius:9px}
+#privacy-settings select{color:var(--ui-title);border-color:var(--ui-rule)}
+#privacy-settings .safe-links{display:grid;gap:0}
+#privacy-settings .safe-links a{border-top:1px solid var(--ui-rule);padding:13px 0;text-decoration:none}
+#activity-wheel{border:4px solid var(--ui-rule);box-shadow:none;transition:none}
+#page-discover #spin-discover-button{border:2px solid #eef2f6;background:#17283b;color:#fff;box-shadow:0 2px 6px #0002}
+#spin-discover-button>span:first-child{display:none}
+#page-discover .spin-wheel-wrap{scroll-margin-block:86px}
+#auth-gate:has(#first-tour:not(.hidden)) .safe-links{display:none}
+
+@media(max-width:600px){
+  #page-discover .spin-game{display:flex;flex-direction:column;gap:16px}
+  #spin-result{scroll-margin-block:82px 100px}
+}
+body[data-mode] #page-profile .setting-row select{
+  appearance:none!important;box-sizing:border-box!important;height:44px!important;
+  padding:0 12px!important;font:500 15px/normal var(--ui-face)!important;
+  background:var(--ui-tint)!important;color:var(--ui-action)!important;
+  text-align:center;text-align-last:center;min-width:105px;border:0!important;
+}
+
+body[data-mode] #page-profile :is(.settings-entry strong,.settings-entry>span:last-child,.profile-settings h3,.setting-row strong){color:var(--ui-title)!important}
+body[data-mode] #page-profile .setting-row small{color:var(--ui-caption)!important}
+body[data-mode] #page-profile .settings-entry .shield{color:var(--ui-action)!important}
+body[data-mode] #page-discover #spin-discover-button:disabled{opacity:1;background:#17283b!important;color:white!important}
+body[data-mode] #page-discover #spin-discover-button span:last-child{font-size:11px;line-height:1.15}
