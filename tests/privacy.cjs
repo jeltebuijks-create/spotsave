@@ -1,0 +1,24 @@
+const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8').replaceAll('\r\n','\n');
+const {PGlite}=require('@electric-sql/pglite');(async()=>{const db=new PGlite(),run=q=>db.exec(q);await run("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated; create schema storage;create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security; grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated; create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;"); await run(read('supabase/schema.sql').replace(/create extension if not exists pgcrypto[^;]*;/i,'')); await run(read('supabase/security.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/privacy.sql'));console.log('schema OK');const a="11111111-1111-4111-8111-111111111111",b=a.replaceAll("1","2"),c=a.replaceAll("1","3"),login=id=>run("set role authenticated;set request.jwt.claim.sub='"+id+"'"),check=async(table,n)=>{const actual=(await db.query('select * from '+table)).rows.length;if(actual!==n)throw Error(table+' '+actual+' expected '+n);console.log(table,n)};
+await run("insert into auth.users(id) values ('"+a+"'),('"+b+"'),('"+c+"')");await login(a);
+await run(`insert into public.friendships(requester_id,addressee_id,status) values ('${a}','${b}','pending')`);await login(b);await run("update friendships set status='accepted'");await login(a);
+const m=(await db.query(`insert into shared_maps(owner_id,name) values ('${a}','Test') returning id`)).rows[0].id;
+await run(`insert into shared_map_members(map_id,user_id,added_by) values ('${m}','${b}','${a}');insert into direct_messages(sender_id,recipient_id,body) values ('${a}','${b}','test');insert into posts(id,author_id,place_name,latitude,longitude,photo_path) values ('${a}','${a}','test',1,2,'${a}/${a}.jpg');insert into storage.objects(bucket_id,name) values ('feed-photos','${a}/${a}.jpg')`);await login(b);
+await run(`insert into shared_map_ideas(map_id,author_id,body) values ('${m}','${b}','test')`);
+for(const id of [b,c]){await login(id);for(const t of ['shared_maps','shared_map_ideas','direct_messages','posts','storage.objects'])await check(t,id===b?1:0)}
+await run('set role anon');try{await check('posts',0);throw Error('anonymous grant')}catch(e){if(e.code!=='42501')throw e}console.log('anon denied');await login(b);await run(`insert into storage.objects(bucket_id,name) values ('shared-map-photos','${m}/${b}/${b}.jpg');insert into shared_map_places(id,map_id,added_by,place_name,latitude,longitude,photo_path) values ('${b}','${m}','${b}','test',2,3,'${m}/${b}/${b}.jpg')`);await login(a);await check('storage.objects',2);await login(c);await check('storage.objects',0);
+await login(b);
+const denied=async sql=>{
+ try{await run(sql);}catch(e){if(['42501','23514'].includes(e.code))return;throw e}
+ throw Error('Expected request to be denied');
+};
+await denied("select * from safety_reports");
+await denied("select * from privacy_requests");
+await denied("insert into shared_map_ideas(map_id,author_id,body) values ('"+m+"','"+b+"','send me your password')");
+await run("reset role;insert into safety_limits values ('"+b+"',now()+interval '1 hour','test')");
+await login(b);await check('posts',0);await check('storage.objects',0);
+await run("reset role;delete from safety_limits");await login(b);
+await run(`insert into safety_reports(subject,kind,item,reason) values ('${a}','post','${a}','test');
+insert into safety_blocks(blocked,label) values ('${a}','Alice')`);for(const t of ['posts','storage.objects','friendships','direct_messages','shared_maps'])await check(t,0);
+await run("set role anon;insert into privacy_requests(kind,email) values ('delete','test@example.org');reset role");await check('privacy_requests',1);await check('safety_reports',1);
+await check("account_files('"+a+"')",2);await run("delete from auth.users where id='"+a+"'");await check('shared_maps',0);await check('profiles',2);await db.close()})().catch(e=>{process.exitCode=1;console.log(e.message,e.position,e.stack.slice(0,350))})

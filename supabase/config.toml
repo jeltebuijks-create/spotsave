@@ -1,2 +1,10 @@
+[auth.rate_limit]
+# Per IP per five minutes, shared by password login and session refresh.
+token_refresh = 60
+
 [functions.nearby-events]
+verify_jwt = false
+
+[functions.delete-account]
+# Validates JWT, identity and recent authentication in the function.
 verify_jwt = false

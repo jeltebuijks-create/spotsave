@@ -1,0 +1,13 @@
+# SpotSave veilig activeren
+
+1. Maak een back-up van je database en bewaar de huidige browsergegevens. Test de wijzigingen eerst op een testproject met hetzelfde schema. Voer voor een bestaand SpotSave-project supabase/security.sql uit in de SQL Editor. Nieuwe projecten gebruiken alleen supabase/schema.sql. Controleer in Storage of feed-photos en shared-map-photos privé zijn en er geen extra ruime policies bestaan. Controleer de RLS-regels ook in de Supabase Security Advisor.
+2. Controleer de HTTPS Site URL en toegestane redirects. Schakel anonieme aanmelding uit. Stel SMTP en e-mailbevestiging in en controleer eerder aangemaakte accounts zonder geverifieerd adres. Controleer Authentication > Rate Limits en het wachtwoordbeleid. Supabase Auth beheert hashing en sessies. Deze browserapp gebruikt geen eigen sessiecookies. JavaScript kan bij de sessie, dus laad alleen vertrouwde scripts.
+3. Publiceer de site inclusief vercel.json via Vercel en controleer de HTTPS-redirect en headers. Publiceer bij gebruik van Ticketmaster ook de bijgewerkte functie via supabase functions deploy nearby-events op het gekoppelde project. De functie controleert zelf de gebruiker. Houd de Ticketmaster-sleutel uitsluitend in Supabase Secrets.
+4. Voor botbescherming registreer je de site bij Cloudflare Turnstile. Publiceer de openbare site key als turnstileSiteKey in supabase-config.js. Activeer vervolgens Turnstile in Supabase Auth met de geheime sleutel. Test aanmelden, registreren en wachtwoordherstel. Gebruik voor lokale ontwikkeling een aparte testconfiguratie.
+5. Test met drie testaccounts. Laat A en B vrienden worden en een kaart met foto delen. Controleer dat C geen privégegevens ziet en dat B na het verlaten van de kaart geen nieuwe fotolink kan aanvragen. Eerder uitgegeven links blijven geldig tot hun vervaltijd. Nieuwe links vanuit de app duren tien minuten. Test ook afmelden en wisselen van account op dezelfde telefoon.
+
+## Lokale gegevens
+
+Nieuwe plekken inclusief foto's en uitjes gebruiken AES-GCM met een per account in IndexedDB bewaarde browsersleutel. Dit beschermt niet tegen toegang tot het volledige browserprofiel of kwaadaardige scripts op dezelfde site. Wissen van sitegegevens verwijdert ook de sleutel. Profielvoorkeuren en lokale vrienden staan per account in localStorage. De oude, ongekoppelde lokale opslag blijft ongewijzigd en verschijnt niet automatisch in een account. Deel een browserprofiel daarom alleen met vertrouwde personen.
+
+De app zet gedeelde foto's om naar JPEG zonder de oorspronkelijke EXIF-gegevens. Storage controleert paden, opgegeven bestandstype en grootte. De server decodeert de afbeelding niet opnieuw. Bewaar geheime sleutels buiten de webmap en roteer elke sleutel die ooit openbaar is geworden.

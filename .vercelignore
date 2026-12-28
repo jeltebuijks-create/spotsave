@@ -1,0 +1,11 @@
+.env*
+*.pem
+*.key
+preview.local.js
+supabase/
+README.md
+SECURITY.md
+tests/
+node_modules/
+
+READINESS.md

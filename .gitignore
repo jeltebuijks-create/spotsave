@@ -1,2 +1,11 @@
 
 /preview.local.js
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
+node_modules/
+supabase/.temp/

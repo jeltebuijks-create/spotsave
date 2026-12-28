@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,7 +57,7 @@ let rateLimiterClient:ReturnType<typeof createClient<Database>>|null=null;
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' }
+    headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control':'no-store' }
   });
 }
 
@@ -74,7 +74,7 @@ function getServiceRoleKey(): string {
     }
     return'';
   } catch(error) {
-    console.error('Supabase secret-key configuration is invalid:',error);
+    console.error('Supabase secret-key configuration is invalid.');
     return'';
   }
 }
@@ -120,6 +120,18 @@ Deno.serve(async request => {
   const serviceRoleKey=getServiceRoleKey();
   if(!projectUrl||!serviceRoleKey)return jsonResponse({error:'The server-side event rate limiter is not configured.'},503);
 
+  // Validate user access tokens with Auth, including projects using asymmetric signing keys.
+  const jwt=request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
+  if(!jwt)return jsonResponse({error:'Sign in required.'},401);
+  let caller:string;
+  try {
+    const authClient=createClient(projectUrl,serviceRoleKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await authClient.auth.getUser(jwt);
+    if(error||!data.user||data.user.is_anonymous)return jsonResponse({error:'Sign in required.'},401);
+    caller=data.user.id;
+  }catch{return jsonResponse({error:'Authentication unavailable.'},503);}
+  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return jsonResponse({error:'JSON required.'},415);
+  if(Number(request.headers.get('content-length'))>2048)return jsonResponse({error:'Request too large.'},413);
   let input: Record<string, unknown>;
   try {
     const body: unknown = await request.json();
@@ -142,10 +154,7 @@ Deno.serve(async request => {
   }
   const radiusKm=Math.round(requestedRadius);
 
-  const caller=request.headers.get('cf-connecting-ip')
-    ||request.headers.get('x-real-ip')
-    ||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ||'unknown';
+
   try {
     if(!await checkRequestLimit(caller,projectUrl,serviceRoleKey)) {
       return jsonResponse({error:'Event search limit reached. Try again later.'},429);
@@ -216,7 +225,7 @@ Deno.serve(async request => {
 
     return jsonResponse({ events, source: 'Ticketmaster', checkedAt: new Date().toISOString() });
   } catch (error) {
-    console.error('Ticketmaster request failed:', error);
+    console.error('Ticketmaster request failed.');
     return jsonResponse({ error: 'Could not reach Ticketmaster right now.' }, 502);
   }
 });

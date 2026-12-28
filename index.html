@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="welcome.css">
   <link rel="stylesheet" href="night.css">
-</head>
+<link rel="stylesheet" href="privacy.css"></head>
 <body class="auth-locked">
   <div id="launch" hidden>
     <div class="story-world" aria-hidden="true">
@@ -22,22 +22,7 @@
     </div>
     <div class="story-brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5a11.5 11.5 0 0 0-11.5 11.6C8.5 23 20 36.5 20 36.5S31.5 23 31.5 15.1A11.5 11.5 0 0 0 20 3.5Z" fill="currentColor"/><circle cx="20" cy="15" r="5.1" fill="#fff"/><circle cx="20" cy="15" r="2.1" fill="currentColor"/></svg><strong>SpotSave</strong><span>Every place has a story.</span></div>
   </div>
-  <script>
-    (() => {
-      const splash=document.getElementById('launch');
-      const replayIntro=true;
-      try{if(!replayIntro&&localStorage.getItem('spotsave-launch-v1'))return;}catch{}
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(!reduced)splash.querySelectorAll('[data-photo]').forEach(img=>img.src='intro/'+img.dataset.photo+'.jpg');
-      splash.hidden=false;
-      document.body.classList.add('launching');
-      setTimeout(()=>{
-        try{localStorage.setItem('spotsave-launch-v1','1');}catch{}
-        document.body.classList.remove('launching');
-        splash.remove();
-      },reduced?650:4800);
-    })();
-  </script>
+  <script src="launch.js"></script>
   <section id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
     <div class="auth-gate-card">
       <a class="brand auth-brand" href="#" aria-label="SpotSave">
@@ -141,8 +126,7 @@
         <h1 data-i18n="auth.loadingTitle">Getting your account ready…</h1>
         <p class="auth-intro" data-i18n="auth.loadingIntro">This may take a moment.</p>
       </div>
-      <button class="button button-secondary auth-cancel hidden" id="auth-cancel" type="button" data-i18n="auth.backToApp">Back to SpotSave</button>
-      <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+      <nav class="safe-links"><a target="_blank" rel="noopener" href="/privacy">Privacyverklaring</a><a target="_blank" rel="noopener" href="/terms">Gebruiksvoorwaarden</a><a target="_blank" rel="noopener" href="/community-guidelines">Communityregels</a><a target="_blank" rel="noopener" href="/delete-account">Account verwijderen</a><a target="_blank" rel="noopener" href="/support">Support en privacyverzoeken</a></nav><p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
     </div>
   </section>
   <div class="app-shell">
@@ -156,7 +140,7 @@
         <button class="nav-item" data-page="map"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span data-i18n="nav.map">Map</span></button>
         <button class="nav-item" data-page="discover"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span data-i18n="nav.discover">Discover</span></button>
         <button class="nav-item" data-page="friends"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.8M17 14a5.5 5.5 0 0 1 4.5 5.5"/></svg></span><span data-i18n="nav.friends">Friends</span></button>
-        <button class="nav-item" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span data-i18n="nav.profile">Profile</span></button>
+        <button class="nav-item" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.5 2 .9 2.4-1.2 2.7 3.2-1.5 2.2.3 2.1 2 1.6-1.4 4-2.7-.1-1.6 1.5-.2 2.6-4.1.9-1.4-2.3-2.2-.5-2.2 1.3-3-3 1.1-2.4-.8-2L2 12.4l.3-4.1 2.6-.7 1.3-1.8-.2-2.2z"/></svg></span><span data-i18n="nav.settings">Settings</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="note-dot"></span><span data-i18n="settings.localNote">Your places stay on this device.</span></div>
@@ -195,7 +179,7 @@
         </div>
       </section>
       <section id="page-saved" class="page content-page hidden">
-        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to profile</span></button>
+        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to settings</span></button>
         <div class="content-toolbar"><div><span class="eyebrow">YOUR PERSONAL ATLAS</span><h2>Places you want to keep.</h2></div><div class="toolbar-controls"><input id="saved-search" type="search" placeholder="Search your places" aria-label="Search saved places"><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option><option>Food & drink</option><option>Nature</option><option>Culture</option><option>Stay</option><option>Shopping</option><option>Other</option></select><button class="view-toggle active" data-view="grid" title="Grid view">▦</button><button class="view-toggle" data-view="list" title="List view">☷</button></div></div>
         <div class="collection-summary"><span id="collection-count">0 places collected</span><span>Only you can see these places on this device.</span></div><div id="saved-grid" class="saved-grid"></div>
         <div id="saved-empty" class="empty-state hidden"><div class="empty-illustration">⌖</div><h3>Your atlas is waiting.</h3><p>Save a place that made you pause. It’ll be right here when you want to find it again.</p><button class="button button-primary" data-page="home">Find a place <span>→</span></button></div>
@@ -349,15 +333,15 @@
 
       </section>
       <section id="page-profile" class="page content-page hidden">
-        <div class="profile-page-header"><div class="profile-avatar" id="profile-avatar">S</div><div><span class="eyebrow" data-i18n="profile.eyebrow">YOUR SPOTSAVE ACCOUNT</span><h2 id="profile-name-display">Your little atlas</h2><p id="profile-bio-display">A personal collection of places to keep.</p></div><button class="button button-secondary" id="edit-profile" data-i18n="profile.edit">Edit profile</button></div>
-        <div class="profile-account-card">
-          <div class="profile-account-heading"><div><span class="eyebrow" data-i18n="profile.account">ACCOUNT</span><strong id="social-account-label">SpotSave account</strong></div><button class="button button-secondary" id="social-sign-out" type="button" data-i18n="auth.signOut">Sign out</button></div>
-          <form id="social-profile-form" class="social-profile-form">
-            <label><span data-i18n="auth.displayName">Display name</span><input id="social-display-name" name="displayName" maxlength="60" required autocomplete="nickname"></label>
-            <label><span data-i18n="auth.username">Username</span><input id="social-username" name="username" maxlength="24" pattern="[a-z0-9_]{3,24}" required autocomplete="username" aria-describedby="social-username-hint"><small id="social-username-hint" data-i18n="auth.usernameHint">3–24 lowercase letters, numbers or underscores.</small></label>
-            <button class="button button-secondary" type="submit" data-i18n="profile.saveAccount">Save account profile</button>
-          </form>
-          <div id="profile-account-status" class="profile-account-status" role="status" aria-live="polite"></div>
+        <div class="settings-top">
+          <button type="button" id="open-account" class="settings-entry">
+            <span class="profile-avatar" id="settings-avatar"></span>
+            <span><strong id="settings-name"></strong><small data-i18n="settings.openAccount">Mijn profiel bewerken</small></span><span aria-hidden="true">›</span>
+          </button>
+          <button type="button" id="open-privacy" class="settings-entry">
+            <span class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg></span>
+            <span><strong data-i18n="settings.safety">Privacy en veiligheid</strong><small data-i18n="settings.safetyDetails">Zichtbaarheid, locatie en blokkades</small></span><span aria-hidden="true">›</span>
+          </button>
         </div>
         <div class="profile-stats"><div><strong id="profile-place-count">0</strong><span data-i18n="profile.places">Saved places</span></div><div><strong id="profile-outing-count">0</strong><span data-i18n="profile.outings">Outings</span></div><div><strong id="profile-visibility-stat" data-i18n="profile.private">Private</strong><span data-i18n="profile.onDevice">Stored on this device</span></div></div>
         <section class="profile-section" id="profile-saved-section">
@@ -380,17 +364,43 @@
           <div class="setting-row"><span><strong>Nearby data</strong><small data-i18n="settings.clearNearbyHint">Fetch fresh map and event results next time.</small></span><button class="button button-secondary" id="profile-clear-nearby" type="button" data-i18n="settings.clearNearby">Clear nearby cache</button></div>
           <div class="setting-row"><span><strong data-i18n="settings.privacy">Privacy</strong><small data-i18n="settings.privacyHint">Places and photos are stored in this browser.</small></span><button class="button button-danger-outline" id="delete-all" type="button" data-i18n="profile.deleteData">Delete local places</button></div>
         </section>
+        <button id="erase-account" class="erase-visible" type="button" data-i18n="settings.erase">Account verwijderen</button>
       </section>
       <section id="page-outings" class="page content-page hidden">
-        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to profile</span></button>
+        <button type="button" class="text-link collection-back" data-page="profile"><span aria-hidden="true">←</span> <span data-i18n="profile.back">Back to settings</span></button>
         <div class="content-toolbar"><div><span class="eyebrow">MAKE A DAY OF IT</span><h2>A few stops, one lovely outing.</h2><p>Put your saved places together into a simple plan.</p></div><button class="button button-primary" id="create-outing">＋ &nbsp;New outing</button></div>
         <div id="outings-list" class="outings-list"></div><div id="outings-empty" class="empty-state hidden"><div class="empty-illustration">↗</div><h3>Start with a little plan.</h3><p>Bring a few saved places together and make a day of it.</p><button class="button button-primary" id="create-outing-empty">Create an outing <span>→</span></button></div>
       </section>
+      <section class="page content-page hidden" id="page-account">
+        <button type="button" class="text-link collection-back" id="back-account" data-i18n="profile.back">Terug naar instellingen</button>
+        <div class="profile-page-header"><div class="profile-avatar" id="profile-avatar">S</div><div><span class="eyebrow" data-i18n="profile.eyebrow">YOUR SPOTSAVE ACCOUNT</span><h2 id="profile-name-display">Your little atlas</h2><p id="profile-bio-display">A personal collection of places to keep.</p></div><button class="button button-secondary" id="edit-profile" data-i18n="profile.edit">Edit profile</button></div>
+        <div class="profile-account-card">
+          <div class="profile-account-heading"><div><span class="eyebrow" data-i18n="profile.account">ACCOUNT</span><strong id="social-account-label">SpotSave account</strong></div><button class="button button-secondary" id="social-sign-out" type="button" data-i18n="auth.signOut">Sign out</button></div>
+          <form id="social-profile-form" class="social-profile-form">
+            <label><span data-i18n="auth.displayName">Display name</span><input id="social-display-name" name="displayName" maxlength="60" required autocomplete="nickname"></label>
+            <label><span data-i18n="auth.username">Username</span><input id="social-username" name="username" maxlength="24" pattern="[a-z0-9_]{3,24}" required autocomplete="username" aria-describedby="social-username-hint"><small id="social-username-hint" data-i18n="auth.usernameHint">3–24 lowercase letters, numbers or underscores.</small></label>
+            <button class="button button-secondary" type="submit" data-i18n="profile.saveAccount">Save account profile</button>
+          </form>
+          <div id="profile-account-status" class="profile-account-status" role="status" aria-live="polite"></div>
+        </div>
+        <button id="erase-profile" class="erase-visible" type="button" data-i18n="settings.erase">Account verwijderen</button>
+      </section>
       <section id="page-settings" class="page content-page hidden">
-        <div class="content-toolbar"><div><span class="eyebrow">YOUR APP, YOUR WAY</span><h2>Settings & privacy.</h2><p>SpotSave keeps your places and photos on this device.</p></div></div>
-        <div class="settings-layout">
+        <div class="content-toolbar"><div><span class="eyebrow">YOUR APP, YOUR WAY</span><h2>Privacy en veiligheid</h2><p></p></div></div>
+        <div class="settings-layout"><section class="safe-box" id="privacy-settings">
+<button type="button" id="back-privacy">← Instellingen</button><h3>Privacy en veiligheid</h3>
+<label>Wie kan mijn profiel vinden?<select id="safe-visibility"><option value="private">Alleen vrienden</option><option value="public">Alle ingelogde gebruikers</option></select></label>
+<p>Opgeslagen plekken zijn privé op dit apparaat. Alleen wat je zelf deelt gaat naar vrienden of kaartleden. Een openbaar profiel maakt je plekken niet openbaar.</p>
+<label><input id="nearby-opt" type="checkbox"> Bij openen in de buurt zoeken met GPS</label>
+<p>Kaartdiensten ontvangen het zoekgebied of coördinaten. Zonder GPS kun je zoeken of op de kaart tikken. Live volgen stopt als je de app verlaat.</p>
+<button type="button" id="safe-blocks">Geblokkeerde gebruikers</button>
+<div id="blocked-list"></div>
+<nav class="safe-links"><a href="/support?access" target="_blank" rel="noopener">Mijn gegevens opvragen</a><a target="_blank" rel="noopener" href="/privacy">Privacyverklaring</a><a target="_blank" rel="noopener" href="/terms">Gebruiksvoorwaarden</a><a target="_blank" rel="noopener" href="/community-guidelines">Communityregels</a><a target="_blank" rel="noopener" href="/delete-account">Account verwijderen</a><a target="_blank" rel="noopener" href="/support">Support en privacyverzoeken</a></nav>
+<p role="status" id="privacy-status"></p>
+
+</section>
           <article class="settings-card"><div class="settings-card-content"><label class="setting-row" for="settings-mode"><span><strong data-i18n="mode.label">Appearance</strong><small data-i18n="mode.hint">Choose light or dark independently of your accent colour.</small></span><select id="settings-mode" data-display-mode><option value="dark" data-i18n="mode.dark">Dark</option><option value="light" data-i18n="mode.light">Light</option></select></label></div></article>
-          <article class="settings-card"><span class="settings-symbol">◎</span><div class="settings-card-content"><h3>Location</h3><p id="settings-location-status">Live location is off. Browser permission is required; your location stays on this device.</p><div class="settings-actions"><button class="button button-secondary" id="settings-location-toggle" type="button">Turn on live location</button><button class="button button-secondary" id="settings-locate" type="button">Center map on me</button></div></div></article>
+          <article class="settings-card"><span class="settings-symbol">◎</span><div class="settings-card-content"><h3>Location</h3><p id="settings-location-status">Live location is off. Browser permission is required; map services receive your search area.</p><div class="settings-actions"><button class="button button-secondary" id="settings-location-toggle" type="button">Turn on live location</button><button class="button button-secondary" id="settings-locate" type="button">Center map on me</button></div></div></article>
           <article class="settings-card"><span class="settings-symbol">⌖</span><div class="settings-card-content"><h3>Map & discovery</h3><label class="setting-row" for="settings-distance"><span><strong data-i18n="settings.radius">Nearby search radius</strong><small data-i18n="settings.radiusHint">How far SpotSave looks for places and events.</small></span><select id="settings-distance" aria-label="Nearby search radius"><option value="5000">5 km</option><option value="10000">10 km</option><option value="25000">25 km</option><option value="50000">50 km</option></select></label><label class="setting-row" for="settings-auto-refresh"><span><strong data-i18n="settings.autoRefresh">Refresh as I move</strong><small data-i18n="settings.autoRefreshHint">Update nearby places when your live location moves.</small></span><input id="settings-auto-refresh" type="checkbox" checked></label><label class="setting-row" for="settings-follow-map"><span><strong data-i18n="settings.followMap">Keep map centered on me</strong><small data-i18n="settings.followMapHint">Follow your location until you move the map yourself.</small></span><input id="settings-follow-map" type="checkbox"></label></div></article>
           <article class="settings-card"><span class="settings-symbol">↻</span><div class="settings-card-content"><h3>Nearby data</h3><p data-i18n="settings.clearNearbyHint">Fetch fresh map and event results next time.</p><button class="button button-secondary" id="settings-clear-cache" type="button" data-i18n="settings.clearNearby">Clear nearby cache</button></div></article>
           <article class="settings-card"><span class="settings-symbol">▣</span><div><h3>Your data lives here</h3><p>Saved places and photos are stored locally in this browser. They are not synced or backed up. Manage deletion from your profile.</p></div></article>
@@ -399,7 +409,7 @@
       </section>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6z"/></svg></span><small data-i18n="nav.home">Home</small></button><button class="nav-item" data-page="map"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><small data-i18n="nav.map">Map</small></button><button class="nav-item" data-page="discover"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"/></svg></span><small data-i18n="nav.discover">Discover</small></button><button class="nav-item" data-page="friends"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.8M17 14a5.5 5.5 0 0 1 4.5 5.5"/></svg></span><small data-i18n="nav.friends">Friends</small></button><button class="nav-item" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><small data-i18n="nav.profile">Profile</small></button></nav>
+  <nav class="mobile-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6z"/></svg></span><small data-i18n="nav.home">Home</small></button><button class="nav-item" data-page="map"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><small data-i18n="nav.map">Map</small></button><button class="nav-item" data-page="discover"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"/></svg></span><small data-i18n="nav.discover">Discover</small></button><button class="nav-item" data-page="friends"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.8M17 14a5.5 5.5 0 0 1 4.5 5.5"/></svg></span><small data-i18n="nav.friends">Friends</small></button><button class="nav-item" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.5 2 .9 2.4-1.2 2.7 3.2-1.5 2.2.3 2.1 2 1.6-1.4 4-2.7-.1-1.6 1.5-.2 2.6-4.1.9-1.4-2.3-2.2-.5-2.2 1.3-3-3 1.1-2.4-.8-2L2 12.4l.3-4.1 2.6-.7 1.3-1.8-.2-2.2z"/></svg></span><small data-i18n="nav.settings">Settings</small></button></nav>
   <div id="camera-modal" class="modal camera-modal hidden" role="dialog" aria-modal="true" aria-labelledby="camera-title">
     <div class="camera-shell"><header class="camera-header"><button class="camera-close" id="camera-cancel" aria-label="Cancel">×</button><div><span class="eyebrow">A LITTLE MOMENT, KEPT</span><h2 id="camera-title">Hold onto this place.</h2></div><button class="camera-flip" id="camera-flip" aria-label="Switch camera">↻</button></header><div class="camera-view" id="camera-view"><video id="camera-video" autoplay playsinline muted></video><img id="photo-preview" class="photo-preview hidden" alt="Preview of the photo to save"><canvas id="capture-canvas" class="hidden"></canvas><div id="countdown" class="countdown hidden" aria-live="assertive"></div><div id="camera-message" class="camera-message hidden"></div><div class="camera-loading" id="camera-loading"><span class="spinner"></span><span>Opening your camera…</span></div></div>    <div class="camera-footer"><div class="camera-place"><span class="camera-place-pin">⌖</span><span id="camera-place-name">Your selected place</span></div>    <div class="camera-place-fields hidden" id="camera-place-fields"><label><span data-i18n="camera.placeName">Place name</span><input id="camera-name" maxlength="100" required></label><label><span data-i18n="camera.category">Category</span><select id="camera-category"><option value="Food & drink" data-i18n="category.food">Food & drink</option><option value="Nature" data-i18n="category.nature">Nature</option><option value="Culture" data-i18n="category.culture">Culture</option><option value="Stay" data-i18n="category.stay">Stay</option><option value="Shopping" data-i18n="category.shopping">Shopping</option><option value="Other" selected data-i18n="category.other">Other</option></select></label><label><span data-i18n="camera.note">Add a note</span><textarea id="camera-note" maxlength="1000" placeholder="What do you want to remember?"></textarea></label></div><div class="camera-actions"><label class="button button-secondary hidden" id="upload-label" for="photo-upload">Choose a photo</label><input id="photo-upload" class="visually-hidden" type="file" accept="image/*"><button class="button button-secondary hidden" id="save-no-photo">Save without a photo</button><button class="button button-secondary hidden" id="retake-photo">Retake</button><button class="button button-primary" id="capture-button">Capture in 3 <span>→</span></button><button class="button button-primary hidden" id="confirm-save">Save this place <span>→</span></button></div></div></div>
   </div>
@@ -413,15 +423,12 @@
   </dialog>
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
-  <script>
-    if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-      const preview=document.createElement('script');
-      preview.src='preview.local.js';
-      document.head.append(preview);
-    }
-  </script>
+<div class="safe-box erase-host"><dialog id="erase-dialog"><h3>Account definitief verwijderen?</h3>
+<p>Log eerst opnieuw in en bevestig binnen vijf minuten. Je profiel, vrienden, gesprekken, bijdragen, foto’s en je eigen kaarten met alle bijdragen van anderen verdwijnen. Ook je lokale plekken en uitjes op dit apparaat worden gewist. Wis lokale kopieën op andere apparaten zelf. Deze actie is onomkeerbaar.</p>
+<label>Typ VERWIJDER<input id="erase-check" type="text" autocomplete="off"></label>
+<button id="cancel-erase" type="button">Annuleren</button><button type="button" class="danger" id="confirm-erase" disabled>Definitief verwijderen</button><p role="status" id="erase-result"></p></dialog></div>
   <script src="app.js"></script>
 </body>
 </html>

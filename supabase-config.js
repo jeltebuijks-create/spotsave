@@ -3,5 +3,5 @@
 window.SPOTSAVE_CONFIG = {
   supabaseUrl: 'https://rdemrbqjgjhizdpngzib.supabase.co',
   supabaseAnonKey: 'sb_publishable_qgNsaHno3Jq9b7j44cDUjQ_6u_ipUXU',
-  ownerEmail: 'jeltebuijks@icloud.com'
+  turnstileSiteKey: ''
 };

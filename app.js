@@ -12,7 +12,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const translations = {
     en:{
-      'nav.home':'Home','nav.map':'Map','nav.saved':'Saved','nav.discover':'Discover','nav.friends':'Friends','nav.profile':'Profile','nav.settings':'Settings',
+      'nav.home':'Home','nav.map':'Map','nav.saved':'Saved','nav.discover':'Discover','nav.friends':'Friends','nav.profile':'Profile','nav.settings':'Settings','settings.openAccount':'Edit my profile','settings.safety':'Privacy and safety','settings.safetyDetails':'Visibility, location and blocked users','settings.erase':'Delete account',
       'home.eyebrow':'YOUR LITTLE CORNER OF THE WORLD','home.title':'Places are better when they’re remembered.','home.description':'Your saved moments and nearby inspiration, together in one place.','home.save':'Save location',
       'settings.localNote':'Your places stay on this device.','settings.eyebrow':'YOUR APP, YOUR WAY','settings.title':'App settings','settings.language':'Language','settings.languageHint':'Choose the language used in SpotSave.','settings.style':'App style','settings.styleHint':'Choose a premium accent for SpotSave.','settings.visibility':'Account visibility','settings.visibilityPrivate':'Only accepted friends can find and view your account.','settings.visibilityPublic':'Anyone can find your account; sharing remains with friends.','settings.visibilityPrivateOption':'Private','settings.visibilityPublicOption':'Public','settings.privacy':'Privacy','settings.privacyHint':'Places and photos are stored in this browser.','settings.manage':'Manage',
       'settings.radius':'Nearby search radius','settings.radiusHint':'How far SpotSave looks for places and events.','settings.autoRefresh':'Refresh as I move','settings.autoRefreshHint':'Update nearby places when your live location moves.','settings.followMap':'Keep map centered on me','settings.followMapHint':'Follow your location until you move the map yourself.','settings.clearNearby':'Clear nearby cache','settings.clearNearbyHint':'Fetch fresh map and event results next time.',
@@ -26,7 +26,7 @@
       'category.food':'Food & drink','category.nature':'Nature','category.culture':'Culture','category.stay':'Stay','category.shopping':'Shopping','category.other':'Other'
     },
     nl:{
-      'nav.home':'Home','nav.map':'Kaart','nav.saved':'Bewaard','nav.discover':'Ontdekken','nav.friends':'Vrienden','nav.profile':'Profiel','nav.settings':'Instellingen',
+      'nav.home':'Home','nav.map':'Kaart','nav.saved':'Bewaard','nav.discover':'Ontdekken','nav.friends':'Vrienden','nav.profile':'Profiel','nav.settings':'Instellingen','settings.openAccount':'Mijn profiel bewerken','settings.safety':'Privacy en veiligheid','settings.safetyDetails':'Zichtbaarheid, locatie en blokkades','settings.erase':'Account verwijderen',
       'home.eyebrow':'JOUW EIGEN PLEKJE OP DE WERELD','home.title':'Mooie plekken zijn er om te bewaren.','home.description':'Je herinneringen en leuke plekken in de buurt, samen op één plek.','home.save':'Locatie opslaan',
       'settings.localNote':'Je plekken blijven op dit apparaat.','settings.eyebrow':'JOUW APP, JOUW KEUZE','settings.title':'App-instellingen','settings.language':'Taal','settings.languageHint':'Kies de taal van SpotSave.','settings.style':'Appstijl','settings.styleHint':'Kies een luxe accentkleur voor SpotSave.','settings.visibility':'Zichtbaarheid account','settings.visibilityPrivate':'Alleen geaccepteerde vrienden kunnen je account vinden en bekijken.','settings.visibilityPublic':'Iedereen kan je account vinden; delen blijft voor vrienden.','settings.visibilityPrivateOption':'Privé','settings.visibilityPublicOption':'Openbaar','settings.privacy':'Privacy','settings.privacyHint':'Plekken en foto’s worden in deze browser bewaard.','settings.manage':'Beheren',
       'settings.radius':'Zoekafstand in de buurt','settings.radiusHint':'Hoe ver SpotSave zoekt naar plekken en evenementen.','settings.autoRefresh':'Verversen als ik beweeg','settings.autoRefreshHint':'Werk plekken in de buurt bij als je live locatie verandert.','settings.followMap':'Kaart bij mijn locatie houden','settings.followMapHint':'Volg je locatie totdat je de kaart zelf verplaatst.','settings.clearNearby':'Buurtcache wissen','settings.clearNearbyHint':'Haal de volgende keer nieuwe kaart- en evenementresultaten op.',
@@ -123,7 +123,7 @@
   }
   function readFriends() {
     try {
-      const saved=JSON.parse(localStorage.getItem('spotsave-friends')||'[]');
+      const saved=JSON.parse(localStorage.getItem(scopedKey('spotsave-friends'))||'[]');
       return Array.isArray(saved)?saved.filter(friend=>friend&&typeof friend.id==='string'&&typeof friend.name==='string'):[];
     } catch (error) {
       console.warn('Local friend list could not be read:',error);
@@ -132,7 +132,7 @@
   }
   function readProfile() {
     try {
-      const saved=JSON.parse(localStorage.getItem('spotsave-profile')||'{}');
+      const saved=JSON.parse(localStorage.getItem(scopedKey('spotsave-profile'))||'{}');
       const avatar=typeof saved.avatar==='string'&&saved.avatar.startsWith('data:image/jpeg;base64,')&&saved.avatar.length<=MAX_PROFILE_AVATAR_LENGTH?saved.avatar:'';
       const accent=PROFILE_ACCENTS.has(saved.accent)?saved.accent:DEFAULT_PROFILE_ACCENT;
       const appStyle=['navy','blue','sage','violet','sunset'].includes(saved.appStyle)?saved.appStyle:'navy';
@@ -165,10 +165,53 @@
   }
   const supabaseConfig=window.SPOTSAVE_CONFIG||{};
   const supabaseProjectUrl=typeof supabaseConfig.supabaseUrl==='string'?supabaseConfig.supabaseUrl.trim():'';
-  const supabasePublicKey=typeof supabaseConfig.supabaseAnonKey==='string'?supabaseConfig.supabaseAnonKey.trim():'';
+  const supabasePublicKey=/^sb_publishable_[a-zA-Z0-9_-]+$/.test(supabaseConfig.supabaseAnonKey)?supabaseConfig.supabaseAnonKey.trim():'';
   const validSupabaseProjectUrl=/^https:\/\/[^/?#]+\/?$/.test(supabaseProjectUrl)
     ||/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/?$/.test(supabaseProjectUrl);
-  let localPreview=false;
+  // Keys are per browser and verified account. The device key is non-exportable.
+  let verifiedId='',deviceKey=null;
+  const scopedKey=name=>name+':'+(verifiedId||'signed-out');
+  async function loadDeviceKey(){
+    const candidate=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    return new Promise((resolve,reject)=>{
+      const tx=state.db.transaction('device','readwrite');
+      const store=tx.objectStore('device'),req=store.get('key');
+      req.onsuccess=()=>{if(!req.result)store.add(candidate,'key');};
+      tx.oncomplete=()=>resolve(req.result||candidate);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }
+  function recordParams(store,id,iv){
+    return {name:'AES-GCM',iv,additionalData:new TextEncoder().encode(JSON.stringify([verifiedId,store,id]))};
+  }
+  async function sealRecord(store,record){
+    const {photo,...fields}=record;
+    const metadata=new TextEncoder().encode(JSON.stringify([fields,photo?.type||'']));
+    const header=new DataView(new ArrayBuffer(4));
+    header.setUint32(0,metadata.length);
+    const bytes=await new Blob([header,metadata,photo||'']).arrayBuffer();
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext=await crypto.subtle.encrypt(recordParams(store,record.id,iv),deviceKey,bytes);
+    return {id:record.id,iv,ciphertext};
+  }
+  async function openRecord(store,row){
+    const bytes=await crypto.subtle.decrypt(recordParams(store,row.id,row.iv),deviceKey,row.ciphertext);
+    const length=new DataView(bytes).getUint32(0);
+    const [record,type]=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,length)));
+    if(type)record.photo=new Blob([bytes.slice(4+length)],{type});
+    return record;
+  }
+  async function writeRecord(store,method,record){
+    const row=await sealRecord(store,record);
+    return request(store,'readwrite',target=>target[method](row));
+  }
+  async function readRecords(store){
+    const rows=await request(store,'readonly',target=>target.getAll());
+    const result=[];
+    for(const row of rows)result.push(await openRecord(store,row));
+    return result;
+  }
+
   const state = {
     db:null, places:[], outings:[], map:null, mapInitialized:false, detailMap:null, markers:new Map(),markerIcons:new Map(),markerPhotoUrls:new Map(), userMarker:null,userAccuracyCircle:null,sharedMapMarkers:new Map(),
     currentPosition:null,currentAccuracy:0, selected:null, selectedMarker:null, stream:null,
@@ -177,14 +220,14 @@
     discoverCache:new Map(), discoverMarkers:new Map(), discoverLoadedAt:0, discoverRadius:0, discoverCenter:null, discoverScope:'nearby', discoverSaveId:'', savedView:'grid',overpassEndpointIndex:0,photoController:null,spinLocationController:null,spinOptions:[],spinRotation:0,spinSelectedId:'',spinBusy:false,spinRoundId:0,mapRenderTimer:0,
     events:[], eventMarkers:new Map(), eventCache:new Map(), eventRequestId:0, eventPanelOpen:false,eventStatusMessage:'',eventPromise:null, supabase:null, socialUser:null, socialProfile:null,
     socialFriends:[], socialRequests:[], socialOutgoing:[], socialPosts:[], socialChatFriend:null,socialLoadingUserId:'',
-    sharedMaps:[],activeSharedMap:null,sharedMapChannel:null,sharedMapsChannel:null,sharedMapRefreshTimer:0,sharedMapRequestId:0,sharedMapDetailRequestId:0,sharedMapStatusMessage:'',sharedMapStatusError:false,authGateRequested:false,
+    sharedMaps:[],activeSharedMap:null,sharedMapChannel:null,sharedMapsChannel:null,sharedMapRefreshTimer:0,sharedMapRequestId:0,sharedMapDetailRequestId:0,sharedMapStatusMessage:'',sharedMapStatusError:false,
     socialSearchResult:null, socialStatusMessage:'', authStatusMessage:'', authAccountLoading:false,
     authMode:'login', authResetOpen:false, authRecoveryMode:false,
     searchTimer:0, searchController:null, page:'home',
     locationWatchId:null, locationReady:false, locationRequest:null, followLocation:false,
     autoRefreshDiscover:readPreference('spotsave-auto-refresh-discover','true')!=='false',
     discoveryRadiusPreference:readDiscoveryRadius(),language:readLanguage(), friends:readFriends(),
-    profile:readProfile(),accountVisibility:readPreference('spotsave-account-visibility','private'),appStyle:readProfile().appStyle
+    profile:readProfile(),accountVisibility:'private',appStyle:readProfile().appStyle
   };
   const t=key=>translations[state.language]?.[key]||translations.en[key]||key;
   const escapeHtml = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,8 +251,8 @@
   }
   Object.assign(translations.en,{"welcome.0":"YOUR RECENT MEMORIES","welcome.1":"From your little atlas","welcome.2":"All saved places →","welcome.3":"A FRESH IDEA","welcome.4":"Make today a little more interesting.","welcome.5":"Find real parks, sports spots, cafés and places around you.","welcome.6":"Explore nearby ↗","welcome.7":"YOUR PLANS","welcome.8":"Make an outing of it.","welcome.9":"Collect your favorite stops into one simple plan.","welcome.10":"See your outings →","welcome.11":"Your first memory goes here.","welcome.12":"Pick a spot on the map and save it with a photo, or find something nearby.","welcome.13":"Open map →","welcome.14":"Find near me"});
   Object.assign(translations.nl,{"welcome.0":"JE LAATSTE HERINNERINGEN","welcome.1":"Onlangs bewaard","welcome.2":"Alles bekijken →","welcome.3":"IN DE BUURT","welcome.4":"Zin om eropuit te gaan?","welcome.5":"Ontdek parken, cafés en sportplekken bij jou in de buurt.","welcome.6":"Ontdek de buurt ↗","welcome.7":"JE PLANNEN","welcome.8":"Plan een uitje","welcome.9":"Combineer je favoriete plekken in één uitje.","welcome.10":"Bekijk je uitjes →","welcome.11":"Waar begint je verzameling?","welcome.12":"Kies een plek op de kaart en bewaar die met een foto.","welcome.13":"Open de kaart →","welcome.14":"Zoek in de buurt"});
-  Object.assign(translations.nl,{'profile.viewOutings':'Bekijk alle uitjes','profile.back':'Terug naar profiel','mode.label':'Weergave','mode.hint':'Licht of donker, los van je accentkleur.','mode.dark':'Donker','mode.light':'Licht'});
-  Object.assign(translations.en,{'profile.viewOutings':'View all outings','profile.back':'Back to profile','mode.label':'Appearance','mode.hint':'Choose light or dark independently of your accent colour.','mode.dark':'Dark','mode.light':'Light'});
+  Object.assign(translations.nl,{'profile.viewOutings':'Bekijk alle uitjes','profile.back':'Terug naar instellingen','mode.label':'Weergave','mode.hint':'Licht of donker, los van je accentkleur.','mode.dark':'Donker','mode.light':'Licht'});
+  Object.assign(translations.en,{'profile.viewOutings':'View all outings','profile.back':'Back to settings','mode.label':'Appearance','mode.hint':'Choose light or dark independently of your accent colour.','mode.dark':'Dark','mode.light':'Light'});
   function applyDisplayMode(value){
     const mode=value==='light'?'light':'dark';
     document.body.dataset.mode=mode;
@@ -242,7 +285,7 @@
       outings:['MAKE A DAY OF IT','A few stops, one lovely outing.'],
       settings:[t('settings.eyebrow'),t('nav.settings')==='Settings'?'Settings & privacy.':'Instellingen & privacy.'],
       friends:['GOOD PLACES, BETTER TOGETHER',t('friends.title')],
-      profile:['YOUR OWN LITTLE ATLAS',t('nav.profile')==='Profile'?'A life, in places.':'Een leven vol plekken.']
+      profile:[t('settings.eyebrow'),t('nav.settings')],account:[t('profile.eyebrow'),t('nav.profile')]
     };
     const heading=headingKeys[state.page];
     if(heading){$('#page-eyebrow').textContent=heading[0];$('#page-title').textContent=heading[1];}
@@ -264,6 +307,7 @@
     ['#settings-follow-map','#profile-follow-map'].forEach(selector=>{const follow=$(selector);if(follow)follow.checked=state.followLocation;});
     const styleSelect=$('#profile-style');
     if(styleSelect)styleSelect.value=state.appStyle;
+    $('#safe-visibility').value=state.accountVisibility;
     const visibilitySelect=$('#profile-visibility');
     if(visibilitySelect)visibilitySelect.value=state.accountVisibility;
     const visibilityHint=$('#profile-visibility-hint');
@@ -289,7 +333,7 @@
     if(state.profile){
       const nextProfile={...state.profile,appStyle:state.appStyle};
       state.profile=nextProfile;
-      try{localStorage.setItem('spotsave-profile',JSON.stringify(nextProfile));}
+      try{if(verifiedId)localStorage.setItem(scopedKey('spotsave-profile'),JSON.stringify(nextProfile));}
       catch(error){console.warn('App style preference could not be persisted:',error);}
     }
   }
@@ -308,9 +352,10 @@
   function dbReady() {
     return new Promise((resolve,reject)=>{
       if(!('indexedDB' in window))return reject(new Error('This browser does not support local photo storage.'));
-      const opening=indexedDB.open(DB_NAME,DB_VERSION);
+      const opening=indexedDB.open(scopedKey(DB_NAME),DB_VERSION);
       opening.onupgradeneeded=()=>{
         const db=opening.result;
+        if(!db.objectStoreNames.contains('device'))db.createObjectStore('device');
         if(!db.objectStoreNames.contains(PLACE_STORE))db.createObjectStore(PLACE_STORE,{keyPath:'id'});
         if(!db.objectStoreNames.contains(OUTING_STORE))db.createObjectStore(OUTING_STORE,{keyPath:'id'});
       };
@@ -320,8 +365,8 @@
   }
   async function loadData() {
     [state.places,state.outings]=await Promise.all([
-      request(PLACE_STORE,'readonly',store=>store.getAll()),
-      request(OUTING_STORE,'readonly',store=>store.getAll())
+      readRecords(PLACE_STORE),
+      readRecords(OUTING_STORE)
     ]);
     state.places.sort((a,b)=>b.createdAt-a.createdAt);
     renderPlaces();renderOutings();renderMapMarkers();renderFeed();renderProfile();
@@ -342,7 +387,7 @@
     $('.app-shell').classList.toggle('content-mode',page!=='home');
     $('.app-shell').classList.toggle('map-mode',page==='map');
     $$('.page').forEach(el=>el.classList.toggle('hidden',el.id!==`page-${page}`));
-    $$('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+    $$('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===(['account','settings'].includes(page)?'profile':page)));
     const titles={
       home:['YOUR WORLD, KEPT CLOSE','Your places. Your kind of day.'],
       map:['YOUR WORLD, KEPT CLOSE','A good place to start.'],
@@ -351,7 +396,7 @@
       outings:['MAKE A DAY OF IT','A few stops, one lovely outing.'],
       settings:['YOUR APP, YOUR WAY','Settings & privacy.'],
       friends:['GOOD PLACES, BETTER TOGETHER','Bring your people along.'],
-      profile:['YOUR OWN LITTLE ATLAS','A life, in places.']
+      profile:[t('settings.eyebrow'),t('nav.settings')],account:[t('profile.eyebrow'),t('nav.profile')]
     };
     $('#page-eyebrow').textContent=titles[page][0];
     $('#page-title').textContent=titles[page][1];
@@ -380,12 +425,6 @@
     }
     if(page==='friends'&&state.socialUser){void refreshSharedMaps();refreshRequests();}
     if(page==='map')renderSharedMapControls();
-    if((page==='map'||page==='discover')&&state.locationWatchId===null){
-      let shouldTrack=true;
-      try{shouldTrack=localStorage.getItem('spotsave-live-location')!=='false';}
-      catch(error){console.warn('Live location preference could not be read:',error);}
-      if(shouldTrack)startLiveLocation();
-    }
     if((page==='map'||page==='discover')&&!state.discoverController&&(!state.discoverLoadedAt||Date.now()-state.discoverLoadedAt>300000))findDiscover();
   }
   function initMap() {
@@ -543,10 +582,13 @@
     }catch(error){console.info('Reverse geocoding unavailable:',error.message);}
   }
   function locateUser() {
+    const epoch=state.locationEpoch;
+    if(document.hidden||!verifiedId)return Promise.reject(Error('Open SpotSave om je locatie te gebruiken.'));
     if(state.locationRequest)return state.locationRequest;
     state.locationRequest=new Promise((resolve,reject)=>{
       if(!navigator.geolocation)return reject(new Error('Location is not available in this browser.'));
       navigator.geolocation.getCurrentPosition(position=>{
+        if(document.hidden||epoch!==state.locationEpoch)return reject(Error('Locatie gestopt.'));
         state.currentPosition={lat:position.coords.latitude,lng:position.coords.longitude};
         state.currentAccuracy=position.coords.accuracy||0;
         if(state.map)updateUserMarker(state.currentPosition,state.currentAccuracy);
@@ -578,7 +620,7 @@
     }
     state.selected={...position,name:'Your current location',address:'Current location',source:'current'};
     updateSelection();drawSelectedMarker();
-    if(state.locationWatchId===null)startLiveLocation();
+    if(state.page==='map'||state.page==='discover')void findDiscover();
     return position;
   }
   function updateUserMarker(position,accuracy=0) {
@@ -605,17 +647,16 @@
     if(recenter){recenter.title=t('map.recenter');recenter.setAttribute('aria-label',t('map.recenter'));}
     syncSettingsControls();
   }
-  function rememberLiveLocation(enabled) {
-    try{localStorage.setItem('spotsave-live-location',String(enabled));}
-    catch(error){console.warn('Live location preference could not be saved:',error);}
-  }
   function startLiveLocation() {
+    if(document.hidden||!verifiedId)return;
+    if(!confirm('Je positie volgen terwijl SpotSave zichtbaar is? Kaartdiensten ontvangen je zoekgebied. Je kunt dit altijd uitzetten.'))return;
     if(state.locationWatchId!==null)return;
     if(!navigator.geolocation){toast('Live location is not available in this browser.',true);return;}
     state.followLocation=true;
     $('#home-location-status').textContent=t('location.waiting');
     $('#profile-location-status').textContent=t('location.waiting');
     state.locationWatchId=navigator.geolocation.watchPosition(position=>{
+      if(document.hidden||state.locationWatchId===null)return;
       const current={lat:position.coords.latitude,lng:position.coords.longitude};
       const previous=state.currentPosition;
       state.currentPosition=current;
@@ -639,17 +680,20 @@
       if(error.code===1){
         navigator.geolocation.clearWatch(state.locationWatchId);
         state.locationWatchId=null;
-        rememberLiveLocation(false);
+
       }
       syncLocationControls();
       $('#home-location-status').textContent=message;
       $('#profile-location-status').textContent=message;
       toast(message,true);
     },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-    rememberLiveLocation(true);
+
     syncLocationControls();
   }
   function stopLiveLocation() {
+    state.currentPosition=null;
+    state.currentAccuracy=0;
+    state.locationEpoch=(state.locationEpoch||0)+1;
     if(state.locationWatchId!==null)navigator.geolocation?.clearWatch(state.locationWatchId);
     state.locationWatchId=null;
     state.locationReady=false;
@@ -658,7 +702,7 @@
     if(state.userAccuracyCircle){state.userAccuracyCircle.remove();state.userAccuracyCircle=null;}
     if(state.selected?.source==='current'){state.selected=null;updateSelection();if(state.selectedMarker){state.selectedMarker.remove();state.selectedMarker=null;}}
     syncSettingsControls();
-    rememberLiveLocation(false);
+
     syncLocationControls();
   }
   function toggleLiveLocation() {
@@ -766,7 +810,7 @@
     }
     try{
       const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:state.facing},width:{ideal:1280},height:{ideal:960}},audio:false});
-      if(requestId!==state.cameraRequestId){stream.getTracks().forEach(track=>track.stop());return;}
+      if(document.hidden||requestId!==state.cameraRequestId){stream.getTracks().forEach(track=>track.stop());return;}
       state.stream=stream;
       const video=$('#camera-video');video.srcObject=state.stream;await video.play();
       state.cameraStage='live';$('#camera-loading').classList.add('hidden');$('#camera-message').classList.add('hidden');setCameraButtons('live');
@@ -812,11 +856,14 @@
       state.cameraStage='unavailable';cameraMessage('Capture didn’t work',error.message||'The photo could not be saved. Try again or continue without one.');setCameraButtons('unavailable');
     }
   }
-  function uploadPhoto(file) {
+  async function uploadPhoto(file) {
     if(!file)return;
     if(!file.type.startsWith('image/')){toast('Choose an image file to add a photo.',true);return;}
     if(file.size>20*1024*1024){toast('That photo is over 20 MB. Choose a smaller image.',true);return;}
-    state.cameraRequestId++;stopCamera();state.capturedBlob=file;$('#photo-preview').src=URL.createObjectURL(file);
+    const requestId=++state.cameraRequestId;
+    try{file=await prepareSharedPhoto(file);}catch{toast("Kies een geldige JPEG, PNG of WebP tot 20 MB.",true);return;}
+    if(requestId!==state.cameraRequestId)return;
+    stopCamera();state.capturedBlob=file;$('#photo-preview').src=URL.createObjectURL(file);
     $('#photo-preview').classList.remove('hidden');$('#camera-video').classList.add('hidden');$('#camera-message').classList.add('hidden');
     state.cameraStage='review';setCameraButtons('review');
   }
@@ -840,7 +887,7 @@
         if(!existing)throw new Error('This saved place is no longer available.');
         existing.photo=state.capturedBlob;
         existing.photoUpdatedAt=Date.now();
-        await request(PLACE_STORE,'readwrite',store=>store.put(existing));
+        await writeRecord(PLACE_STORE,'put',existing);
         const id=existing.id;
         renderPlaces();hideCamera();toast('Photo updated.');openDetail(id);
         return;
@@ -849,7 +896,7 @@
       const cameraOpen=!$('#camera-modal').classList.contains('hidden');
       const enteredName=cameraOpen?$('#camera-name').value.trim():'';
       const place={id,name:enteredName||selected.name||selected.address||`Saved spot near ${selected.lat.toFixed(3)}, ${selected.lng.toFixed(3)}`,lat:selected.lat,lng:selected.lng,address:selected.address||'',category:cameraOpen?$('#camera-category').value:(selected.category||'Other'),note:cameraOpen?$('#camera-note').value.trim():(selected.note||''),favorite:false,createdAt:Date.now(),photo:withPhoto?state.capturedBlob:null,photoCreditUrl:selected.photoCreditUrl||'',source:selected.source||'map',eventId:selected.eventId||'',eventStartsAt:selected.eventStartsAt||'',eventEndsAt:selected.eventEndsAt||'',eventLocalDate:selected.eventLocalDate||'',eventLocalTime:selected.eventLocalTime||'',eventTimezone:selected.eventTimezone||'',eventVenue:selected.eventVenue||'',eventUrl:selected.eventUrl||'',imageUrl:selected.imageUrl||''};
-      await request(PLACE_STORE,'readwrite',store=>store.add(place));
+      await writeRecord(PLACE_STORE,'add',place);
       state.places.unshift(place);state.capturedBlob=null;renderPlaces();renderMapMarkers();hideCamera();state.selected=null;updateSelection();switchPage('saved');
       toast(withPhoto?'Place and photo saved to your atlas.':'Place saved to your atlas.');openDetail(place.id);
     }catch(error){console.error('Could not save the place:',error);toast(`Couldn't save this place: ${error.message||'local storage failed'}`,true);}
@@ -893,6 +940,8 @@
     const bio=state.profile.bio||'A personal collection of places to keep.';
     document.documentElement.style.setProperty('--profile-accent',state.profile.accent||DEFAULT_PROFILE_ACCENT);
     $('#profile-name-display').textContent=name;
+    $('#settings-name').textContent=name;
+    renderProfileAvatar($('#settings-avatar'),name);
     $('#profile-bio-display').textContent=bio;
     renderProfileAvatar($('#profile-avatar'),name);
     $('#profile-place-count').textContent=String(state.places.length);
@@ -946,7 +995,7 @@
   }
   function resizeProfileAvatar(file) {
     return new Promise((resolve,reject)=>{
-      if(!file.type.startsWith('image/')){reject(new Error('Choose an image file for your profile photo.'));return;}
+      if(!['image/jpeg','image/webp','image/png'].includes(file.type)){reject(new Error('Choose an image file for your profile photo.'));return;}
       if(file.size>10*1024*1024){reject(new Error('Profile photos must be smaller than 10 MB.'));return;}
       const objectUrl=URL.createObjectURL(file),image=new Image();
       const release=()=>URL.revokeObjectURL(objectUrl);
@@ -996,7 +1045,7 @@
       const accent=$('#profile-accent').value;
       if(!PROFILE_ACCENTS.has(accent)){toast('Choose one of the available profile colours.',true);return;}
       const next={name,bio:$('#profile-bio').value.trim(),avatar,accent};
-      try{localStorage.setItem('spotsave-profile',JSON.stringify(next));}
+      try{localStorage.setItem(scopedKey('spotsave-profile'),JSON.stringify(next));}
       catch(error){toast(`Could not save your local profile: ${error.message}`,true);return;}
       state.profile=next;
       let accountError=null;
@@ -1012,7 +1061,7 @@
           state.accountVisibility=data.account_visibility==='public'?'public':'private';
           state.appStyle=data.app_theme||state.appStyle;
           applyAppStyle(state.appStyle);
-          savePreference('spotsave-account-visibility',state.accountVisibility);
+
         }catch(error){
           accountError=error;
           state.socialProfile={...state.socialProfile,display_name:next.name};
@@ -1082,7 +1131,7 @@
     panel.dataset.step=step;
     panel.classList.remove('tried');
     $('#tour-heading').textContent=title;
-    $('#tour-copy').textContent=step===3&&localPreview?(nl?'Met een account kun je vrienden zoeken op gebruikersnaam. Maak daarna onder Vrienden een gedeelde kaart en nodig ze uit. Samen voegen jullie plekken en ideeën toe.':'With an account you can find friends by username. In Friends, create a shared map and invite them to add places and ideas.'):copy;
+    $('#tour-copy').textContent=copy;
     $('#tour-count').textContent=(step+1)+' / '+slides.length+'   ·   '+t('nav.'+tourPages[step]);
     $('#tour-progress').style.setProperty('--progress',((step+1)/slides.length*100)+'%');
     const sample=$('#tour-example');
@@ -1098,7 +1147,7 @@
     };
     $('#tour-back').disabled=step===0;
     $('#tour-back').textContent=nl?'Terug':'Back';
-    $('#tour-next').textContent=step===slides.length-1?(replayTour?(nl?'Terug naar profiel':'Back to profile'):(nl?'Open SpotSave':'Open SpotSave')):(nl?'Volgende':'Next');
+    $('#tour-next').textContent=step===slides.length-1?(replayTour?(nl?'Terug naar instellingen':'Back to settings'):(nl?'Open SpotSave':'Open SpotSave')):(nl?'Volgende':'Next');
     reveal($('#tour-content'));
   }
   function reveal(el){
@@ -1208,12 +1257,10 @@
     const signedIn=Boolean(state.socialUser);
     const complete=hasCompleteAccountProfile(state.socialProfile);
     const recovery=state.authRecoveryMode;
-    if(configured&&signedIn&&complete&&!recovery)state.authGateRequested=false;
+
     const loading=signedIn&&state.authAccountLoading&&!complete&&!recovery;
-    if(signedIn||recovery)localPreview=false;
-    const previewActive=localPreview&&!state.authGateRequested;
-    const ready=previewActive||(configured&&signedIn&&complete&&!recovery);
-    const key=previewActive?'spotsave-tour-v2:local':ready?'spotsave-tour-v2:'+state.socialUser.id:'';
+    const ready=configured&&signedIn&&verifiedId===state.socialUser.id&&complete&&!recovery;
+    const key=ready?'spotsave-tour-v2:'+state.socialUser.id:'';
     if(!ready)replayTour=false;
     const touring=ready&&(replayTour||!seen(key));
     $('#first-tour').classList.toggle('hidden',!touring);
@@ -1223,11 +1270,10 @@
     }
     $('#auth-gate').classList.toggle('hidden',ready&&!touring);
     document.body.classList.toggle('auth-locked',!ready||touring);
-    $('#auth-cancel').classList.toggle('hidden',!localPreview||!state.authGateRequested);
-    $('#auth-login-panel').classList.toggle('hidden',previewActive||(!configured&&!window.spotSavePreview)||signedIn||recovery);
+    $('#auth-login-panel').classList.toggle('hidden',!configured||signedIn||recovery);
     $('#auth-profile-panel').classList.toggle('hidden',!configured||!signedIn||complete||loading||recovery);
     $('#auth-recovery-panel').classList.toggle('hidden',!configured||!recovery);
-    $('#auth-config-panel').classList.toggle('hidden',configured||Boolean(window.spotSavePreview));
+    $('#auth-config-panel').classList.toggle('hidden',configured);
     $('#auth-loading-panel').classList.toggle('hidden',!configured||!signedIn||!loading);
     if(signedIn&&!complete&&!loading){
       const email=state.socialUser.email||'';
@@ -1240,15 +1286,11 @@
     $('#auth-status').classList.toggle('is-error',Boolean(state.authStatusMessage&&/could not|failed|error|unable/i.test(state.authStatusMessage)));
     if(ready&&!touring){
       if(!state.mapInitialized){initMap();renderMapMarkers();}
-      let shouldTrack=false;
-      try{shouldTrack=localStorage.getItem('spotsave-live-location')==='true';}
-      catch(error){console.warn('Live location preference could not be read:',error);}
-      if(shouldTrack&&state.locationWatchId===null)startLiveLocation();
     }
   }
   function openSocialAccess() {
     if(state.socialUser){switchPage('friends');return;}
-    state.authGateRequested=true;state.authStatusMessage='';
+    state.authStatusMessage='';
     renderAuthMode();renderAuthGate();
   }
   function renderSocial() {
@@ -1279,6 +1321,53 @@
     renderSocialGraph();renderSocialFeed();renderSocialChat();renderSharedMaps();renderProfile();renderFeed();renderAuthGate();
     renderDiscover();renderSmartPlan();
   }
+  function authProtectionMessage(error){
+    const nl=state.language==='nl';
+    if(error.code==='captcha_failed'||/captcha/i.test(error.message||''))
+      return nl?'De botcontrole is mislukt. Controleer je verbinding en probeer opnieuw.':'Bot check failed. Check your connection and try again.';
+    if(error.status===429||error.code==='over_request_rate_limit')
+      return nl?'Te veel verzoeken. Wacht enkele minuten en probeer opnieuw.':'Too many requests. Wait a few minutes and try again.';
+    return error.message;
+  }
+  let challengeScript;
+  async function requestCaptcha(){
+    const sitekey=supabaseConfig.turnstileSiteKey?.trim();
+    if(!sitekey)return undefined;
+    if(!challengeScript)challengeScript=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      const failed=()=>{
+        clearTimeout(timeout);
+        script.remove();
+        challengeScript=null;
+        reject(new Error('Cannot load CAPTCHA.'));
+      };
+      const timeout=setTimeout(failed,15000);
+      script.onload=()=>{
+        if(!window.turnstile?.render)return failed();
+        clearTimeout(timeout);
+        resolve();
+      };
+      script.onerror=failed;
+      document.head.append(script);
+    });
+    await challengeScript;
+    const container=document.createElement('div');
+    $('#auth-status').before(container);
+    container.scrollIntoView({block:'nearest'});
+    let widget,timer;
+    try{
+      return await new Promise((resolve,reject)=>{
+        const fail=()=>reject(new Error('CAPTCHA failed. Please try again.'));
+        timer=setTimeout(fail,120000);
+        widget=window.turnstile.render(container,{sitekey,size:'flexible',callback:resolve,'error-callback':fail,'expired-callback':fail});
+      });
+    }finally{
+      clearTimeout(timer);
+      if(widget!=null)window.turnstile.remove(widget);
+      container.remove();
+    }
+  }
   async function initSocial() {
     const projectUrl=validSupabaseProjectUrl?supabaseProjectUrl.replace(/\/$/,''):'';
     if(!window.supabase?.createClient||!projectUrl||!supabasePublicKey) {
@@ -1295,6 +1384,13 @@
     const {data:{subscription}}=state.supabase.auth.onAuthStateChange((event,session)=>{
       const nextUser=session?.user||null;
       const userChanged=nextUser?.id!==state.socialUser?.id;
+      if(userChanged&&state.socialUser){
+        document.body.classList.add('auth-locked');
+        state.db?.close();deviceKey=null;verifiedId='';
+        stopCamera();
+        location.replace(authRedirectUrl());
+        return;
+      }
       state.socialUser=nextUser;
       if(event==='PASSWORD_RECOVERY')state.authRecoveryMode=true;
       if(userChanged) {
@@ -1342,6 +1438,30 @@
     if(state.socialLoadingUserId===userId)return;
     state.socialLoadingUserId=userId;state.authAccountLoading=true;renderAuthGate();
     try {
+      const validation=await state.supabase.auth.getUser();
+      if(state.socialUser?.id!==userId)return;
+      if(validation.error||validation.data.user?.id!==userId||validation.data.user.is_anonymous){
+        await state.supabase.auth.signOut({scope:'local'});
+        throw new Error('Sign in again to continue.');
+      }
+      verifiedId=userId;
+      $('#nearby-opt').checked=readPreference(scopedKey('nearby-opt'),'false')==='true';
+      state.profile=readProfile();
+      state.friends=readFriends();
+      if(!state.db){
+        try{
+          state.db=await dbReady();
+          state.db.onversionchange=()=>{state.db.close();location.reload();};
+          deviceKey=await loadDeviceKey();
+          await loadData();
+          renderFriends();
+        }catch(error){
+          state.db?.close();state.db=null;
+          toast(state.language==='nl'?'Lokale opslag niet beschikbaar.':'Local storage unavailable.',true);
+        }
+      }
+      if(state.socialUser?.id!==userId)return;
+      void preloadNearbyPlaces();
       let profileResult=await state.supabase.from('profiles')
         .select('id,username,display_name,account_visibility,app_theme').eq('id',userId).maybeSingle();
       if(profileResult.error&&/account_visibility|app_theme|column/i.test(profileResult.error.message||'')){
@@ -1356,7 +1476,7 @@
       state.appStyle=profile?.app_theme||state.profile.appStyle||'navy';
       state.profile={...state.profile,appStyle:state.appStyle};
       applyAppStyle(state.appStyle);
-      savePreference('spotsave-account-visibility',state.accountVisibility);
+
       $('#social-display-name').value=profile?.display_name||state.profile.name||'';
       $('#social-username').value=profile?.username||'';
       await Promise.all([loadSocialGraph(),loadSocialFeed(),loadSharedMaps()]);
@@ -1377,7 +1497,7 @@
   }
   async function saveSocialProfile(event) {
     event.preventDefault();
-    if(!state.supabase||!state.socialUser)return;
+    if(!state.supabase||!verifiedId||verifiedId!==state.socialUser?.id)return;
     const form=event.currentTarget;
     const username=form.elements.namedItem('username').value.trim().toLowerCase();
     const displayName=form.elements.namedItem('displayName').value.trim();
@@ -1399,7 +1519,7 @@
       state.accountVisibility=data.account_visibility==='public'?'public':'private';
       state.appStyle=data.app_theme||state.appStyle;
       applyAppStyle(state.appStyle);
-      savePreference('spotsave-account-visibility',state.accountVisibility);
+
       $('#social-display-name').value=data.display_name;
       $('#social-username').value=data.username;
       setSocialStatus('Your SpotSave profile was saved.');
@@ -1446,6 +1566,7 @@
     state.socialRequests.forEach(edge=>{
       const card=document.createElement('article');card.className='social-person';
       card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>${edge.profile.username?'@'+escapeHtml(edge.profile.username):''} ${t("trip.incoming")}</small></div><div class="social-person-actions"><button class="button button-primary" data-social-accept="${escapeHtml(edge.id)}">${t("trip.accept")}</button><button class="button button-secondary" data-social-decline="${escapeHtml(edge.id)}">${t("trip.decline")}</button></div>`;
+      safetyActions($('.social-person-actions',card),edge.profile.id,'profile',edge.profile.id,edge.profile.display_name);
       requests.append(card);
     });
     const allFriends=[
@@ -1456,6 +1577,7 @@
     allFriends.forEach(edge=>{
       const card=document.createElement('article');card.className='social-person';
       card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>${edge.profile.username?'@'+escapeHtml(edge.profile.username):''}${edge.pending?' · '+t('trip.sent'):''}</small></div><div class="social-person-actions">${edge.pending?`<button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.cancel")}</button>`:`<button class="button button-secondary" data-social-message="${escapeHtml(edge.profile.id)}">${t("trip.message")}</button><button class="button button-secondary" data-social-remove="${escapeHtml(edge.id)}">${t("trip.remove")}</button>`}</div>`;
+      safetyActions($('.social-person-actions',card),edge.profile.id,'profile',edge.profile.id,edge.profile.display_name);
       friends.append(card);
     });
     renderSocialSearchResult();
@@ -1494,7 +1616,7 @@
         action.type='button';action.className='button button-primary';action.dataset.socialAdd=profile.id;
       }
       action.textContent=label||t('trip.addFriend');
-      card.append(action);target.append(card);
+      card.append(action);safetyActions(card,profile.id,'profile',profile.id,profile.display_name);target.append(card);
     }
   }
   async function searchSocialUser(event){
@@ -1627,6 +1749,7 @@
       const manage=card.querySelector('[data-shared-map-open]');
       manage.textContent=t('simple.manage');
       actions.append(ideas,manage);card.append(actions);
+      safetyActions(card,map.owner_id,'map',map.id);
       list.append(card);
     });
     renderSharedMapDetail();renderSharedMapControls();
@@ -1648,6 +1771,7 @@
       const chip=document.createElement('span');chip.className='shared-map-member';
       const removeable=member.user_id!==map.owner_id&&(member.user_id===state.socialUser.id||map.owner_id===state.socialUser.id);
       chip.innerHTML=`<span>${escapeHtml(name)}${member.user_id===state.socialUser.id?` · ${t('friends.you')}`:''}</span>${removeable?`<button type="button" data-shared-map-remove-member="${escapeHtml(member.user_id)}" aria-label="${t('friends.removeMember')} ${escapeHtml(name)}">×</button>`:''}`;
+      safetyActions(chip,member.user_id,'profile',member.user_id,name);
       members.append(chip);
     });
     const inviteSelect=$('#shared-map-invitee');
@@ -1683,6 +1807,7 @@
       card.innerHTML=`${photo}<div class="shared-map-place-copy">${canRemove?`<button class="shared-map-item-remove" type="button" data-shared-map-remove-place="${escapeHtml(place.id)}" aria-label="${t('friends.removePlace')}">×</button>`:''}<strong>${escapeHtml(place.place_name)}</strong><small>${escapeHtml(place.place_address||`${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}`)} · ${t('friends.mapAddedBy')} ${escapeHtml(author)}</small>${place.caption?`<p>${escapeHtml(place.caption)}</p>`:''}<div class="shared-map-place-actions"><button class="button button-secondary" type="button" data-shared-map-show-place="${escapeHtml(place.id)}">${t('friends.showOnMap')}</button><a class="button button-secondary" href="${directionsUrl(place.latitude,place.longitude)}" target="_blank" rel="noopener noreferrer">${t('discover.spinDirections')} ↗</a></div></div>`;
       const image=$('img',card);
       if(image)image.addEventListener('error',()=>image.closest('.shared-map-place-photo')?.remove(),{once:true});
+      safetyActions(card,place.added_by,'place',place.id,author);
       placeList.append(card);
     });
     const ideas=$('#shared-map-ideas');ideas.replaceChildren();
@@ -1691,6 +1816,7 @@
       const author=idea.author_id===state.socialUser.id?t('simple.mine'):idea.author?.display_name||idea.author?.username||'SpotSave member';
       const canRemove=idea.author_id===state.socialUser.id||map.owner_id===state.socialUser.id;
       row.innerHTML=`<div class="shared-map-idea-copy"><p>${escapeHtml(idea.body)}</p><small>${escapeHtml(author)} · ${timeLabel(idea.created_at)}</small></div>${canRemove?`<button class="shared-map-idea-remove" type="button" data-shared-map-remove-idea="${escapeHtml(idea.id)}" aria-label="${t('friends.removeIdea')}">×</button>`:''}`;
+      safetyActions(row,idea.author_id,'idea',idea.id,author);
       ideas.append(row);
     });
   }
@@ -1929,12 +2055,25 @@
       setSharedMapStatus(t('friends.memberRemoved'));
     }catch(error){setSharedMapStatus(`Could not remove this person: ${error.message}`,true);}
   }
+  async function prepareSharedPhoto(file){
+    if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20971520)
+      throw new Error('Choose a JPEG, PNG or WebP photo up to 20 MB.');
+    const image=await createImageBitmap(file);
+    try{
+      const scale=Math.min(1,2048/Math.max(image.width,image.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+      if(!photo)throw new Error('Could not prepare photo.');
+      return photo;
+    }finally{image.close();}
+  }
   async function uploadSharedMapPhoto(mapId,photoId,photo) {
     if(!photo)return '';
-    const extensionByType={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
-    const mimeType=extensionByType[photo.type];
-    if(!mimeType)throw new Error('Choose a JPEG, PNG or WebP photo.');
-    if(photo.size>20*1024*1024)throw new Error('Photos must be smaller than 20 MB.');
+    photo=await prepareSharedPhoto(photo);
+    const mimeType='jpg';
     const photoPath=`${mapId}/${state.socialUser.id}/${photoId}.${mimeType}`;
     const {error}=await state.supabase.storage.from('shared-map-photos').upload(photoPath,photo,{contentType:photo.type,upsert:false});
     if(error)throw error;
@@ -1947,6 +2086,7 @@
     if(!name||name.length>160||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){
       setSharedMapStatus('Enter a place name and a valid map location.',true);return;
     }
+    if(!confirm('Exacte coördinaten, tekst en eventuele foto delen met huidige en toekomstige leden van '+map.name+'?'))return;
     const placeId=crypto.randomUUID?crypto.randomUUID():`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`.replace(/[xy]/g,character=>{
       const random=Math.random()*16|0;
       return (character==='x'?random:(random&3|8)).toString(16);
@@ -2100,17 +2240,14 @@
     if(!map||!place||!state.supabase)return;
     if(!window.confirm('Remove this place from the shared map?'))return;
     try{
-      const {error}=await state.supabase.from('shared_map_places').delete().eq('id',placeId).eq('map_id',map.id);
-      if(error)throw error;
-      let photoError=null;
       if(place.photo_path){
-        try{
-          const result=await state.supabase.storage.from('shared-map-photos').remove([place.photo_path]);
-          photoError=result.error;
-        }catch(error){photoError=error;}
+        const {error}=await state.supabase.storage.from('shared-map-photos').remove([place.photo_path]);
+        if(error)throw error;
       }
+      const {error}=await state.supabase.from('shared_map_places').delete().eq('id',placeId).eq('map_id',map.id).select('id').single();
+      if(error)throw error;
       await loadSharedMapDetails(map.id);await loadSharedMaps();
-      setSharedMapStatus(photoError?`Place removed, but its photo could not be deleted: ${photoError.message}`:t('friends.mapPlaceRemoved'),Boolean(photoError));
+      setSharedMapStatus(t('friends.mapPlaceRemoved'));
     }catch(error){setSharedMapStatus(`Could not remove this place: ${error.message}`,true);}
   }
   async function removeSharedMapIdea(ideaId) {
@@ -2208,7 +2345,7 @@
     }
     const postsWithDetails=await Promise.all((posts||[]).map(async post=>{
       const photoResult=post.photo_path
-        ?await state.supabase.storage.from('feed-photos').createSignedUrl(post.photo_path,3600)
+        ?await state.supabase.storage.from('feed-photos').createSignedUrl(post.photo_path,600)
         :{data:null,error:null};
       if(photoResult.error)console.warn('A shared photo could not be opened:',photoResult.error.message);
       return{
@@ -2244,6 +2381,9 @@
       card.innerHTML=`<div class="social-post-header"><div class="friend-avatar">${escapeHtml((author.display_name||author.username||'S').trim().charAt(0).toUpperCase())}</div><div><strong>${escapeHtml(author.display_name||author.username||'SpotSave friend')}</strong><small>@${escapeHtml(author.username||'member')} · ${timeLabel(post.created_at)}</small></div></div>${photo}<div class="social-post-body"><h5>${escapeHtml(post.place_name)}</h5><p>${escapeHtml(post.place_address||`${Number(post.latitude).toFixed(5)}, ${Number(post.longitude).toFixed(5)}`)}</p>${post.caption?`<div class="feed-note">${escapeHtml(post.caption)}</div>`:''}<div class="social-post-actions"><button class="feed-action${liked?' liked':''}" data-social-like="${escapeHtml(post.id)}">${liked?'♥':'♡'} <span>${post.likes.length} likes</span></button><a class="feed-action" href="${directionsUrl(post.latitude,post.longitude)}" target="_blank" rel="noopener noreferrer">↗ <span>Directions</span></a></div><div class="social-post-comments">${comments}<form class="feed-comment-form" data-social-comment="${escapeHtml(post.id)}"><input name="comment" maxlength="1000" required placeholder="Write a comment…" aria-label="Write a comment"><button class="text-link" type="submit">Post</button></form></div></div>`;
       const img=$('img',card);
       if(img)img.addEventListener('error',()=>img.closest('.social-post-photo')?.remove(),{once:true});
+      safetyActions(card,post.author_id,'post',post.id,author.display_name);
+      if(post.author_id===state.socialUser.id)safetyButton(card,'Bericht verwijderen',()=>removeFeedPost(post));
+      $$('.social-post-comment',card).forEach((row,i)=>{const c=post.comments[i];safetyActions(row,c.author_id,'comment',c.id,c.author?.display_name);});
       feed.append(card);
     });
   }
@@ -2252,20 +2392,20 @@
     if(!state.places.length){setSocialStatus('Save a place on this device before sharing it.',true);return;}
     if(!state.socialFriends.length){setSocialStatus('Add and accept a SpotSave friend before sharing a place.',true);return;}
     const place=state.places[0];
-    if(!window.confirm(`Share “${place.name}” with your accepted SpotSave friends?`))return;
+    if(!window.confirm(`Share “${place.name}” including exact coordinates, notes and photo with current and future accepted friends?`))return;
     const postId=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
     let photoPath='';
     try {
       if(place.photo) {
-        const extension=place.photo.type==='image/png'?'png':place.photo.type==='image/webp'?'webp':'jpg';
+        const photo=await prepareSharedPhoto(place.photo),extension='jpg';
         photoPath=`${state.socialUser.id}/${postId}.${extension}`;
-        const {error:uploadError}=await state.supabase.storage.from('feed-photos').upload(photoPath,place.photo,{
-          contentType:place.photo.type||'image/jpeg',upsert:false
+        const {error:uploadError}=await state.supabase.storage.from('feed-photos').upload(photoPath,photo,{
+          contentType:photo.type,upsert:false
         });
         if(uploadError)throw uploadError;
       }
       const {error}=await state.supabase.from('posts').insert({
-        id:postId,author_id:state.socialUser.id,place_name:place.name,place_address:place.address||'',
+        id:postId,author_id:state.socialUser.id,place_name:place.name,place_address:String(place.address||'').slice(0,300),
         latitude:place.lat,longitude:place.lng,caption:place.note||'',photo_path:photoPath||null
       });
       if(error)throw error;
@@ -2322,6 +2462,7 @@
       const row=document.createElement('div');
       row.className=`social-message${message.sender_id===user.id?' own':''}`;
       row.innerHTML=`<p>${escapeHtml(message.body)}</p><small>${message.sender_id===user.id?'You':escapeHtml(friend.display_name||friend.username)} · ${timeLabel(message.created_at)}</small>`;
+      safetyActions(row,message.sender_id,'message',message.id,friend.display_name);
       list.append(row);
     });
     list.scrollTop=list.scrollHeight;
@@ -2362,7 +2503,7 @@
   }
   function persistFriends() {
     try {
-      localStorage.setItem('spotsave-friends',JSON.stringify(state.friends));
+      localStorage.setItem(scopedKey('spotsave-friends'),JSON.stringify(state.friends));
       renderFriends();
     } catch (error) {
       toast(`Could not save this local contact: ${error.message}`,true);
@@ -2417,7 +2558,7 @@
   async function toggleFavorite(id) {
     const place=state.places.find(item=>item.id===id);if(!place)return;
     place.favorite=!place.favorite;
-    try{await request(PLACE_STORE,'readwrite',store=>store.put(place));renderPlaces();toast(place.favorite?'Added to favorites.':'Removed from favorites.');}
+    try{await writeRecord(PLACE_STORE,'put',place);renderPlaces();toast(place.favorite?'Added to favorites.':'Removed from favorites.');}
     catch(error){toast(`Could not update favorite: ${error.message}`,true);}
   }
   function openDetail(id) {
@@ -2466,7 +2607,7 @@
     $('#edit-form').addEventListener('submit',async event=>{
       event.preventDefault();const data=new FormData(event.currentTarget);
       place.name=String(data.get('name')).trim();place.category=String(data.get('category'));place.note=String(data.get('note')).trim();
-      try{await request(PLACE_STORE,'readwrite',store=>store.put(place));$('#generic-modal').classList.add('hidden');renderPlaces();renderMapMarkers();toast('Place details updated.');openDetail(id);}
+      try{await writeRecord(PLACE_STORE,'put',place);$('#generic-modal').classList.add('hidden');renderPlaces();renderMapMarkers();toast('Place details updated.');openDetail(id);}
       catch(error){toast(`Could not update this place: ${error.message}`,true);}
     });
   }
@@ -2478,7 +2619,7 @@
       try{
         await request(PLACE_STORE,'readwrite',store=>store.delete(id));state.places=state.places.filter(item=>item.id!==id);
         state.outings.forEach(outing=>{outing.placeIds=outing.placeIds.filter(placeId=>placeId!==id);});
-        await Promise.all(state.outings.map(outing=>request(OUTING_STORE,'readwrite',store=>store.put(outing))));
+        await Promise.all(state.outings.map(outing=>writeRecord(OUTING_STORE,'put',outing)));
         $('#generic-modal').classList.add('hidden');renderPlaces();renderOutings();renderMapMarkers();toast('Place and photo deleted.');
       }catch(error){toast(`Could not delete this place: ${error.message}`,true);}
     });
@@ -2490,7 +2631,7 @@
     $('#confirm-remove-photo').addEventListener('click',async()=>{
       try{
         place.photo=null;delete place.photoUpdatedAt;
-        await request(PLACE_STORE,'readwrite',store=>store.put(place));
+        await writeRecord(PLACE_STORE,'put',place);
         $('#generic-modal').classList.add('hidden');renderPlaces();toast('Photo removed; the place is still saved.');openDetail(id);
       }catch(error){toast(`Could not remove the photo: ${error.message}`,true);}
     });
@@ -3088,7 +3229,7 @@
   }
   async function loadNearbyEvents(center,radiusMeters,requestId,forceRefresh=false) {
     const radiusKm=Math.min(50,Math.max(1,Math.round(radiusMeters/1000)));
-    if(!state.supabase) {
+    if(!state.supabase||!verifiedId) {
       state.eventStatusMessage=t('events.setupNeeded');
       renderEvents(state.eventStatusMessage);renderDiscover();
       return;
@@ -3164,7 +3305,11 @@
       renderDiscover();
       const areaName=areaId?state.selected.name:'';
       let center=useGps?await locateUser():(selectedCenter?{lat:state.selected.lat,lng:state.selected.lng}:state.currentPosition);
-      if(!center)center=await locateUser();
+      if(!center&&$('#nearby-opt').checked&&!document.hidden&&navigator.permissions?.query){
+        const permission=await navigator.permissions.query({name:'geolocation'});
+        if(permission.state==='granted')center=await locateUser();
+      }
+      if(!center)throw Error(state.language==='nl'?'Zoek een plaats, tik op de kaart of kies je huidige locatie.':'Search, tap the map or choose your current location.');
       if(controller.signal.aborted||state.discoverController!==controller)return [];
       eventSearchLinks(center);
       if(state.page!=='map'&&state.map&&!state.selected&&state.map.getZoom()===2){
@@ -3530,14 +3675,7 @@
     if(!state.db||!state.smartPlan.length)return;
     const newPlaces=[],placeIds=[];
     const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const transaction=state.db.transaction([PLACE_STORE,OUTING_STORE],'readwrite');
-    const completed=new Promise((resolve,reject)=>{
-      transaction.oncomplete=resolve;
-      transaction.onerror=()=>reject(transaction.error||new Error('The plan could not be saved.'));
-      transaction.onabort=()=>reject(transaction.error||new Error('The plan save was cancelled.'));
-    });
     try {
-      const placeStore=transaction.objectStore(PLACE_STORE);
       state.smartPlan.forEach(activity=>{
         const existing=state.places.find(saved=>(activity.eventId&&saved.eventId===activity.eventId)
           ||(saved.name.toLocaleLowerCase()===activity.name.toLocaleLowerCase()&&distance(saved,activity)<0.1));
@@ -3552,11 +3690,18 @@
           eventLocalTime:activity.localTime||'',eventTimezone:activity.timezone||'',eventVenue:activity.venue||'',eventUrl:activity.url||'',
           imageUrl:activity.imageUrl||''
         };
-        placeStore.add(saved);newPlaces.push(saved);placeIds.push(saved.id);
+        newPlaces.push(saved);placeIds.push(saved.id);
       });
       const outing={id,name:state.language==='nl'?'Slim buurtuitje':'Smart nearby outing',placeIds,createdAt:Date.now()};
-      transaction.objectStore(OUTING_STORE).add(outing);
-      await completed;
+      const rows=await Promise.all(newPlaces.map(place=>sealRecord(PLACE_STORE,place)));
+      const savedOuting=await sealRecord(OUTING_STORE,outing);
+      await new Promise((resolve,reject)=>{
+        const tx=state.db.transaction([PLACE_STORE,OUTING_STORE],'readwrite');
+        tx.oncomplete=resolve;
+        tx.onabort=()=>reject(tx.error);
+        for(const row of rows)tx.objectStore(PLACE_STORE).add(row);
+        tx.objectStore(OUTING_STORE).add(savedOuting);
+      });
       state.places=[...newPlaces,...state.places];state.outings.unshift(outing);
       state.smartPlanSaved=true;
       renderPlaces();renderOutings();renderSmartPlan();
@@ -3571,6 +3716,7 @@
     if(!state.supabase||!state.socialUser||!map) {
       $('#smart-plan-status').textContent=t('discover.planNoSharedMap');switchPage('friends');setFriendPanel('maps');return;
     }
+    if(!confirm('Alle locaties in dit plan delen met huidige en toekomstige kaartleden?'))return;
     const button=$('#share-smart-plan');button.disabled=true;
     try {
       const rows=state.smartPlan.map(activity=>({
@@ -3636,7 +3782,7 @@
   async function createOuting() {
     const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const outing={id,name:'A little outing',placeIds:[],createdAt:Date.now()};
-    try{await request(OUTING_STORE,'readwrite',store=>store.add(outing));state.outings.unshift(outing);renderOutings();editOuting(id);}
+    try{await writeRecord(OUTING_STORE,'add',outing);state.outings.unshift(outing);renderOutings();editOuting(id);}
     catch(error){toast(`Could not create an outing: ${error.message}`,true);}
   }
   function renderOutings() {
@@ -3685,11 +3831,130 @@
     $('#outing-form').addEventListener('submit',async event=>{
       event.preventDefault();outing.name=$('#outing-name').value.trim();
       outing.placeIds=orderedIds;
-      try{await request(OUTING_STORE,'readwrite',store=>store.put(outing));$('#generic-modal').classList.add('hidden');renderOutings();toast('Outing saved.');}
+      try{await writeRecord(OUTING_STORE,'put',outing);$('#generic-modal').classList.add('hidden');renderOutings();toast('Outing saved.');}
       catch(error){toast(`Could not save outing: ${error.message}`,true);}
     });
   }
+  function safetyButton(parent,label,action){
+    const button=document.createElement('button');
+    button.className='safe-action';button.type='button';button.textContent=label;
+    button.addEventListener('click',async event=>{
+      event.stopPropagation();
+      button.disabled=true;
+      try{await action();}
+      catch(error){toast(error.code==='23505'?'Dit is al verwerkt.':'Actie mislukt. Controleer je verbinding of neem contact op met Support.',true);}
+      finally{button.disabled=false;}
+    });
+    parent.append(button);
+  }
+  function safetyActions(parent,subject,kind,item,label=''){
+    if(!subject||!item||subject===state.socialUser?.id)return;
+    const actions=document.createElement('div');
+    actions.style.gridColumn='1/-1';
+    safetyButton(actions,['place','post'].includes(kind)?'Plek of foto melden':'Melden',async()=>{
+      const reason=prompt('Wat is er aan de hand? Vermeld of het om een foto, plek, tekst of persoon gaat. Deel geen gevoelige gegevens.')?.trim();
+      if(!reason)return;
+      if(reason.length<3||reason.length>800)return toast('Gebruik 3 tot 800 tekens.',true);
+      const {error}=await state.supabase.from('safety_reports').insert({subject,kind,item,reason});
+      if(error)throw error;
+      toast('Je melding is ontvangen voor beoordeling.');
+    });
+    safetyButton(actions,'Blokkeren',async()=>{
+      if(!confirm('Deze gebruiker blokkeren? De vriendschap stopt. Jullie kunnen elkaar niet meer benaderen. Andere kaartleden kunnen eerdere bijdragen nog zien.'))return;
+      const {error}=await state.supabase.from('safety_blocks').insert({blocked:subject,label:String(label||'').slice(0,60)});
+      if(error)throw error;
+      location.reload();
+    });
+    parent.append(actions);
+  }
+  async function showBlocks(){
+    const list=$('#blocked-list');
+    list.textContent='Laden…';
+    const {data,error}=await state.supabase.from('safety_blocks').select('blocked,label');
+    if(error){list.textContent='Blokkades laden mislukt.';return;}
+    list.textContent=data.length?'':'Je hebt niemand geblokkeerd.';
+    for(const entry of data){
+      const row=document.createElement('div');
+      row.textContent=entry.label||'Account '+entry.blocked.slice(0,8);
+      safetyButton(row,'Deblokkeren',async()=>{
+        const {error}=await state.supabase.from('safety_blocks').delete().eq('blocked',entry.blocked);
+        if(error)throw error;
+        await showBlocks();
+      });
+      list.append(row);
+    }
+  }
+  async function removeFeedPost(post){
+    if(!confirm('Dit bericht en de gedeelde foto verwijderen? Je privéplek blijft bewaard.'))return;
+    if(post.photo_path){
+      const {error}=await state.supabase.storage.from('feed-photos').remove([post.photo_path]);
+      if(error)throw error;
+    }
+    const {error}=await state.supabase.from('posts').delete().eq('id',post.id).select('id').single();
+    if(error)throw error;
+    await loadSocialFeed();
+  }
+  function bindPrivacy(){
+    $('#open-account').onclick=()=>{switchPage('account');$('#back-account').focus();$('#page-account').scrollIntoView();};
+    $('#back-account').onclick=()=>{switchPage('profile');$('#open-account').focus();$('#open-account').scrollIntoView({block:'center'});};
+    $('#open-privacy').onclick=()=>{switchPage('settings');$('#page-settings').scrollIntoView();};
+    $('#back-privacy').onclick=()=>{switchPage('profile');$('#open-privacy').scrollIntoView({block:'center'});};
+    const dialog=$('#erase-dialog'),field=$('#erase-check'),submit=$('#confirm-erase'),result=$('#erase-result');
+    $('#safe-visibility').onchange=event=>{
+      $('#profile-visibility').value=event.target.value;
+      $('#profile-visibility').dispatchEvent(new Event('change'));
+    };
+    $('#nearby-opt').onchange=event=>{
+      savePreference(scopedKey('nearby-opt'),event.target.checked);
+      if(event.target.checked)void locateUser().catch(error=>toast(error.message,true));
+      if(!event.target.checked)stopLiveLocation();
+    };
+    $('#safe-blocks').onclick=showBlocks;
+    $('#erase-profile').onclick=$('#erase-account').onclick=()=>{
+      field.value='';submit.disabled=true;field.disabled=false;result.textContent='';dialog.showModal();
+    };
+    $('#cancel-erase').onclick=()=>dialog.close();
+    field.oninput=()=>{submit.disabled=field.value!=='VERWIJDER';};
+    dialog.oncancel=event=>{if(field.disabled)event.preventDefault();};
+    submit.onclick=async()=>{
+      if(!verifiedId||field.value!=='VERWIJDER'||field.disabled)return;
+      const account=verifiedId,dbName=scopedKey(DB_NAME);
+      submit.disabled=true;field.disabled=true;$('#cancel-erase').disabled=true;
+      result.textContent='Je account wordt verwijderd…';
+      try{
+        const {data,error}=await state.supabase.functions.invoke('delete-account',{body:{confirm:'DELETE',account}});
+        if(error?.context?.status===403||error?.context?.status===401){
+          result.textContent='Meld je af en log opnieuw in. Bevestig binnen vijf minuten.';return;
+        }
+        if(error||data?.result!=='deleted')throw Error();
+      }catch{
+        result.textContent='Verwijdering niet bevestigd. Mogelijk zijn al foto’s verwijderd. Probeer opnieuw of neem contact op met Support.';return;
+      }finally{
+        $('#cancel-erase').disabled=false;
+        field.disabled=false;field.value='';
+      }
+      result.textContent='Account verwijderd. Lokale gegevens wissen…';
+      state.db?.close();
+      try{
+        for(const key of ['spotsave-profile','spotsave-friends','spotsave-tour-v2','nearby-opt','spotsave-account-visibility'])localStorage.removeItem(key+':'+account);
+        await new Promise((resolve,reject)=>{
+          const removal=indexedDB.deleteDatabase(dbName);
+          removal.onsuccess=resolve;removal.onerror=reject;
+          removal.onblocked=()=>{result.textContent='Sluit andere SpotSave-tabbladen om lokale gegevens te wissen.';};
+        });
+      }catch{alert('Je account is verwijderd. Wis ook de websitegegevens van dit apparaat.');}
+      try{await state.supabase.auth.signOut({scope:'local'});}finally{location.replace(authRedirectUrl());}
+    };
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){
+        stopLiveLocation();
+        if(state.stream||state.cameraStage==='loading'||state.cameraStage==='countdown')hideCamera();
+      }
+    });
+  }
+
   function bindEvents() {
+    bindPrivacy();
     $$('[data-page]').forEach(button=>button.addEventListener('click',()=>switchPage(button.dataset.page)));
     $('#save-location').addEventListener('click',()=>saveFlow());
     $('#home-save-location').addEventListener('click',()=>saveFlow(true));
@@ -3723,20 +3988,18 @@
       }
     });
     $('#profile-visibility').addEventListener('change',async event=>{
+      const previousVisibility=state.accountVisibility;
       state.accountVisibility=event.currentTarget.value==='public'?'public':'private';
-      savePreference('spotsave-account-visibility',state.accountVisibility);
+
       syncSettingsControls();
       if(state.supabase&&state.socialUser){
         try{
           const {data,error}=await state.supabase.from('profiles').update({account_visibility:state.accountVisibility,updated_at:new Date().toISOString()}).eq('id',state.socialUser.id).select('id,username,display_name,account_visibility,app_theme').single();
-          if(error&&/account_visibility|column/i.test(error.message||'')){
-            setProfileAccountStatus(state.language==='nl'?'Zichtbaarheid lokaal opgeslagen. Voer het nieuwste SQL-schema uit om deze instelling synchroniseren.':'Account visibility saved locally. Run the latest SQL schema to sync this setting.',true);
-            return;
-          }
           if(error)throw error;
           state.socialProfile=data;
           setProfileAccountStatus(state.language==='nl'?'Accountzichtbaarheid opgeslagen.':'Account visibility saved.');
-        }catch(error){setProfileAccountStatus(`Could not save account visibility: ${error.message}`,true);}
+          $('#privacy-status').textContent='Zichtbaarheid opgeslagen.';
+        }catch(error){state.accountVisibility=previousVisibility;syncSettingsControls();$('#privacy-status').textContent='Wijziging mislukt.';setProfileAccountStatus(`Could not save account visibility: ${error.message}`,true);}
       }
     });
     $('#locate-button').addEventListener('click',async()=>{try{await locateAndCenter();}catch(error){toast(error.message,true);}});
@@ -3839,10 +4102,7 @@
     $('#profile-clear-nearby').addEventListener('click',clearNearbyCache);
     $('#connect-social-account').addEventListener('click',openSocialAccess);
     $$('[data-connect-account]').forEach(button=>button.addEventListener('click',openSocialAccess));
-    $('#auth-cancel').addEventListener('click',()=>{
-      if(!localPreview)return;
-      state.authGateRequested=false;state.authStatusMessage='';renderAuthGate();
-    });
+
     $('#invite-friend').addEventListener('click',inviteFriend);
     $('#share-app-link')?.addEventListener('click',inviteFriend);
     $('#edit-profile').addEventListener('click',profileEditor);
@@ -3868,7 +4128,7 @@
       if(like){
         const place=state.places.find(item=>item.id===like.dataset.feedLike);if(!place)return;
         place.feedLiked=!place.feedLiked;
-        try{await request(PLACE_STORE,'readwrite',store=>store.put(place));renderFeed();}
+        try{await writeRecord(PLACE_STORE,'put',place);renderFeed();}
         catch(error){toast(`Could not update this memory: ${error.message}`,true);}
       }else if(details)openDetail(details.dataset.feedDetails);
       else if(share)sharePlace(state.places.find(item=>item.id===share.dataset.sharePlace));
@@ -3881,7 +4141,7 @@
       if(!place||!text)return;
       if(!Array.isArray(place.feedComments))place.feedComments=[];
       place.feedComments.push({name:state.socialProfile?.display_name||state.profile.name,text,createdAt:Date.now()});
-      try{await request(PLACE_STORE,'readwrite',store=>store.put(place));renderFeed();}
+      try{await writeRecord(PLACE_STORE,'put',place);renderFeed();}
       catch(error){place.feedComments.pop();toast(`Could not add your note: ${error.message}`,true);}
     });
     $('#discover-grid').addEventListener('click',event=>{
@@ -3915,20 +4175,6 @@
       setAuthStatus('');
       try {
         const password=$('#auth-password').value;
-        const preview=window.spotSavePreview;
-        if(preview&&preview.email===email){
-          if(signup)throw new Error(state.language==='nl'?'Gebruik Inloggen.':'Use Sign in.');
-          const bytes=new TextEncoder().encode(email+'\n'+password);
-          const digest=await crypto.subtle.digest('SHA-256',bytes);
-          const value=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-          if(value!==preview.digest)throw new Error(state.language==='nl'?'Onjuist wachtwoord.':'Incorrect password.');
-          localPreview=true;
-          state.authGateRequested=false;
-          $('#auth-email-form').reset();
-          document.querySelectorAll('.secret-field button[aria-pressed="true"]').forEach(eye=>eye.click());
-          renderAuthGate();
-          return;
-        }
         if(!state.supabase)throw new Error('Account sign-in is not configured.');
         const emailEnabled=await authProviderEnabled('email');
         if(emailEnabled===false){
@@ -3936,9 +4182,10 @@
             ?'E-mailinloggen is in dit Supabase-project nog niet ingeschakeld. Zet Email aan in Authentication → Providers.'
             :'Email sign-in is not enabled for this Supabase project yet. Enable Email in Authentication → Providers.');
         }
+        const captchaToken=await requestCaptcha();
         const result=signup
-          ?await state.supabase.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl(),data:{display_name:name}}})
-          :await state.supabase.auth.signInWithPassword({email,password});
+          ?await state.supabase.auth.signUp({email,password,options:{captchaToken,emailRedirectTo:authRedirectUrl(),data:{display_name:name}}})
+          :await state.supabase.auth.signInWithPassword({email,password,options:{captchaToken}});
         if(result.error)throw result.error;
         if(signup&&!result.data.session){
           state.authMode='login';
@@ -3960,7 +4207,7 @@
           over_email_send_rate_limit:'Er zijn te veel e-mails aangevraagd. Probeer het later opnieuw.',
           signup_disabled:'Registratie staat uit in Supabase.'
         }:{};
-        setAuthStatus(label+' '+(messages[error.code]||error.message),true);
+        setAuthStatus(label+' '+(messages[error.code]||authProtectionMessage(error)),true);
         $('#auth-status').scrollIntoView({block:'nearest'});
       }
       finally {button.disabled=false;}
@@ -4011,10 +4258,10 @@
               :'Email password recovery is not available yet. Enable Email in Supabase Authentication → Providers.');
           }
           const email=$('#auth-reset-email').value.trim().toLowerCase();
-          const {error}=await state.supabase.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});
+          const {error}=await state.supabase.auth.resetPasswordForEmail(email,{captchaToken:await requestCaptcha(),redirectTo:authRedirectUrl()});
           if(error)throw error;
           setAuthStatus(t('auth.resetSent'));
-        }catch(error){setAuthStatus(`${t('auth.resetError')} ${error.message}`,true);}
+        }catch(error){setAuthStatus(`${t('auth.resetError')} ${authProtectionMessage(error)}`,true);}
         finally{button.disabled=false;}
       });
       $('#auth-recovery-form').addEventListener('submit',async event=>{
@@ -4118,7 +4365,7 @@
     if(!navigator.geolocation||!navigator.permissions?.query)return;
     try{
       const permission=await navigator.permissions.query({name:'geolocation'});
-      if(permission.state!=='granted'||readPreference('spotsave-live-location','')==='false')return;
+      if(permission.state!=='granted'||document.hidden||!$('#nearby-opt').checked)return;
       if(state.selected||state.discoverController||state.spinLocationController||state.discoverLoadedAt)return;
       await findDiscover();
     }catch(error){
@@ -4155,7 +4402,6 @@
       savePreference('spotsave-display-mode',select.value);
     }));
     bindWelcome();bindEvents();applyAppStyle(state.profile.appStyle||state.appStyle);switchPage('home');applyLanguage();
-    void preloadNearbyPlaces();
     const eventTimeTimer=window.setInterval(()=>{
       const hadEvents=state.events.length>0;
       pruneExpiredEvents();
@@ -4165,8 +4411,6 @@
       }
       if(state.map)renderMapMarkers();
     },60000);
-    try{state.db=await dbReady();await loadData();}
-    catch(error){console.error('SpotSave could not start local storage:',error);toast(`Local storage is unavailable: ${error.message}`,true);$('#saved-empty').classList.remove('hidden');}
     await initSocial();
     updateSelection();
     renderFriends();
