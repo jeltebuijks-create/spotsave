@@ -46,3 +46,12 @@ body[data-mode=dark] button.erase-visible{background:#391b27;color:#ffb5bc}
 #erase-dialog .erase-help{display:block;color:#a9d8ff;padding:12px 0;text-decoration:underline}
 #map .leaflet-control-attribution,#detail-map .leaflet-control-attribution{font-size:11px!important;color:#16344d;background:#fffffff0}
 #map .leaflet-control-attribution a,#detail-map .leaflet-control-attribution a{color:#134262!important}
+
+.legal .edition{font-size:.92rem;color:#adc3dd}
+.legal :is(.jump,.request-info){border:1px solid #364e66;border-radius:20px;padding:1rem 1.2rem;background:#111e2f;margin:1.5rem 0}
+.legal .request-info h2{margin-top:0}
+.legal :is(p,li) a{display:inline;padding:0}
+.legal li{margin:.65rem 0;color:#d5deee}
+.legal ul{padding-left:1.35rem}
+.legal :target{scroll-margin:20px}
+.legal a:focus-visible,.legal button:focus-visible{outline:3px solid #8ce4c6;outline-offset:3px}
