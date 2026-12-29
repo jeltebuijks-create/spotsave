@@ -121,7 +121,7 @@ window.SpotSaveLabels = {
   ],
   "hi": [
     "Hello",
-    "Hoi"
+    "Hallo"
   ],
   "emptyRecent": [
     "Choose a point on the map to save your first memory.",
@@ -212,16 +212,16 @@ window.SpotSaveLabels = {
     "Dit onderdeel is niet meer beschikbaar."
   ],
   "hideHint": [
-    "Hide this map only for you? Everyone keeps access. Restore it via Hidden maps.",
-    "Alleen voor jou verbergen? Iedereen houdt toegang. Herstel via Verborgen kaarten."
+    "Remove this map and chat from your list? You remain a member. Everyone keeps access. You can restore both later.",
+    "Deze kaart en chat uit je overzicht verwijderen? Je blijft lid en iedereen houdt toegang. Je kunt beide later terugzetten."
   ],
   "hide": [
-    "Hide for me",
-    "Voor mij verbergen"
+    "Remove map for me",
+    "Verwijder kaart voor mij"
   ],
   "hidden": [
-    "Hidden maps",
-    "Verborgen kaarten"
+    "Restore removed maps",
+    "Verwijderde kaarten terugzetten"
   ],
   "none": [
     "Nothing here yet",
@@ -1190,5 +1190,133 @@ window.SpotSaveLabels = {
   "text179": [
     "Map location",
     "Kaartlocatie"
+  ],
+  "groupChat": [
+    "Map chat",
+    "Kaartchat"
+  ],
+  "emptyChats": [
+    "Add a friend or create a shared map to start chatting.",
+    "Voeg een vriend toe of maak een gedeelde kaart om te chatten."
+  ],
+  "mapAudience": [
+    "All current and future members of this map can read this chat.",
+    "Alle huidige en toekomstige leden van deze kaart kunnen dit gesprek lezen."
+  ],
+  "chatAudience": [
+    "Private · Just the two of you",
+    "Privé · Alleen jullie twee"
+  ],
+  "chatShare": [
+    "Share a place",
+    "Deel een plek"
+  ],
+  "newFriend": [
+    "+ Friend",
+    "+ Vriend"
+  ],
+  "newMap": [
+    "+ Map",
+    "+ Kaart"
+  ],
+  "findChat": [
+    "Search friends and maps",
+    "Zoek vrienden en kaarten"
+  ],
+  "manageFriends": [
+    "Manage friends",
+    "Vrienden beheren"
+  ],
+  "manageMaps": [
+    "Manage shared maps",
+    "Kaarten beheren"
+  ],
+  "showPhoto": [
+    "Share my profile picture with friends",
+    "Deel mijn profielfoto met vrienden"
+  ],
+  "showPresence": [
+    "Show when I’m online to friends",
+    "Toon aan vrienden wanneer ik online ben"
+  ],
+  "presenceHint": [
+    "Only accepted friends can see your photo and recent activity. Status may lag by two minutes.",
+    "Alleen geaccepteerde vrienden zien je gedeelde foto en online status. De status kan twee minuten achterlopen."
+  ],
+  "picture": [
+    "Photo",
+    "Foto"
+  ],
+  "picError": [
+    "Choose a JPEG, PNG or WebP up to 20 MB.",
+    "Kies een JPEG, PNG of WebP tot 20 MB."
+  ],
+  "chatRecent": [
+    "Recent conversations",
+    "Recente gesprekken"
+  ],
+  "roster": [
+    "Friends & maps",
+    "Vrienden en kaarten"
+  ],
+  "noChat": [
+    "No matches",
+    "Geen resultaten"
+  ],
+  "openChatMap": [
+    "Manage map",
+    "Beheer kaart"
+  ],
+  "noAvatar": [
+    "Choose a profile picture first.",
+    "Kies eerst een profielfoto."
+  ],
+  "unreadChat": [
+    "unread",
+    "ongelezen"
+  ],
+  "picTo": [
+    "Send photo to",
+    "Foto sturen naar"
+  ],
+  "chatPreferences": [
+    "Chat profile",
+    "Chatprofiel"
+  ],
+  "newPhoto": [
+    "Choose photo",
+    "Kies foto"
+  ],
+  "retryPic": [
+    "Load photo",
+    "Foto laden"
+  ],
+  "chatShared": [
+    "Shared",
+    "Gedeeld"
+  ],
+  "idea": [
+    "Idea",
+    "Idee"
+  ],
+  "addIdea": [
+    "+ Idea",
+    "+ Idee"
+  ],
+  "addSpot": [
+    "+ Place",
+    "+ Plek"
+  ],
+  "sharedHere": [
+    "Ideas & places",
+    "Ideeën en plekken"
+  ],
+  "noShared": [
+    "No ideas or places in these messages yet.",
+    "Nog geen ideeën of plekken in deze berichten."
+  ],
+  "spotLabel": [
+    "Place",
+    "Plek"
   ]
 };

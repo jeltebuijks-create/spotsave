@@ -271,7 +271,7 @@
     document.documentElement.lang=state.language;
     for(const {node,key} of fixedText)if(node.isConnected)node.data=node.data.replace(node.data.trim(),msg(key));
     if(library.language!==state.language){library.language=state.language;renderExpansion();}
-    $('#friends-panel-title').textContent=t($('#page-friends').dataset.panel==='ideas'?'simple.board':'friends.sharedTitle');
+    $('#friends-panel-title').textContent=t('friends.sharedTitle');
     $('#repeat-tour').textContent=state.language==='nl'?'Rondleiding bekijken':'View tutorial';
     $$('#language-select').forEach(select=>{select.value=state.language;});
     $$('[data-i18n]').forEach(element=>{
@@ -390,6 +390,7 @@
       $('#category-filter').value='';
       renderPlaces();
     }
+    if(page!=='friends'&&state.socialChatFriend)closeChat();
     state.page=page;
     if(page==='home'||page==='account'||page==='friends')renderExpansion();
     $('.app-shell').classList.toggle('content-mode',page!=='home');
@@ -431,7 +432,8 @@
       back.scrollIntoView({block:'start',behavior:'instant'});
       window.scrollTo({top:0,behavior:'instant'});
     }
-    if(page==='friends'&&state.socialUser){void refreshSharedMaps();refreshRequests();}
+    if(page!=='friends')$('.friend-feed').hidden=true;
+    if(page==='friends'&&state.socialUser){void refreshSharedMaps();refreshRequests();void loadOverview();void loadCards().catch(showProblem);}
     if(page==='map')renderSharedMapControls();
     if((page==='map'||page==='discover')&&!state.discoverController&&(!state.discoverLoadedAt||Date.now()-state.discoverLoadedAt>300000))findDiscover();
   }
@@ -1111,6 +1113,7 @@
     });
   }
   function setSocialStatus(message,error=false) {
+    if(message===t('trip.privacy'))message='';
     state.socialStatusMessage=message;
     const status=$('#social-status');
     if(status){status.textContent=message;status.classList.toggle('social-status-error',error);}
@@ -1424,6 +1427,7 @@
         state.authStatusMessage='';
         state.authAccountLoading=Boolean(nextUser);
         state.socialProfile=null;state.socialLoadingUserId='';state.socialSearchResult=null;$('#social-search-result').replaceChildren();
+        closeChat();conversations.version++;conversations.cards.clear();conversations.latest.clear();
         state.socialFriends=[];state.socialRequests=[];state.socialOutgoing=[];state.socialPosts=[];state.socialChatFriend=null;
         state.sharedMaps=[];state.activeSharedMap=null;closeSharedMapChannel();closeSharedMapsChannel();
         if(!nextUser&&state.selected?.source==='shared'){
@@ -1585,10 +1589,11 @@
     renderSocialGraph();renderSocialSearchResult();renderExpansion();
   }
   function renderSocialGraph() {
+    renderChats();
     const requests=$('#social-requests'),friends=$('#social-friends');
     if(!requests||!friends)return;
     requests.replaceChildren();friends.replaceChildren();
-    if(!state.socialRequests.length)requests.innerHTML='<div class="social-empty">'+t("trip.none")+'</div>';
+
     state.socialRequests.forEach(edge=>{
       const card=document.createElement('article');card.className='social-person';
       card.innerHTML=`<div class="friend-avatar">${escapeHtml(edge.profile.display_name.trim().charAt(0).toUpperCase()||'•')}</div><div class="social-person-info"><strong>${escapeHtml(edge.profile.display_name||edge.profile.username)}</strong><small>${edge.profile.username?'@'+escapeHtml(edge.profile.username):''} ${t("trip.incoming")}</small></div><div class="social-person-actions"><button class="button button-primary" data-social-accept="${escapeHtml(edge.id)}">${t("trip.accept")}</button><button class="button button-secondary" data-social-decline="${escapeHtml(edge.id)}">${t("trip.decline")}</button></div>`;
@@ -1634,7 +1639,7 @@
       const label=profile.id===state.socialUser?.id?t('trip.self')
         :state.socialFriends.some(edge=>edge.profile.id===profile.id)?t('trip.already')
         :state.socialOutgoing.some(edge=>edge.addressee_id===profile.id)?t('trip.sent')
-        :incoming?(nl?'Zie Verzoeken':'See requests'):'';
+        :incoming?(nl?'Uitnodiging ontvangen':'Invitation received'):'';
       const card=document.createElement('div');card.className='social-search-result';
       card.innerHTML='<span><strong>'+escapeHtml(profile.display_name||profile.username)+'</strong><small>@'+escapeHtml(profile.username)+'</small></span>';
       const action=document.createElement(label?'small':'button');
@@ -1704,7 +1709,7 @@
     try {
       const {error}=await state.supabase.from('friendships').delete().eq('id',id);
       if(error)throw error;
-      if(state.socialChatFriend&&state.socialChatFriend.friendshipId===id)state.socialChatFriend=null;
+      if(state.socialChatFriend&&state.socialChatFriend.friendshipId===id)closeChat();
       await loadSocialGraph();renderSocial();setSocialStatus('Friend connection removed.');
     } catch(error) {setSocialStatus(`Could not remove this connection: ${error.message}`,true);}
   }
@@ -1714,25 +1719,9 @@
     const status=$('#shared-map-status');
     if(status){status.textContent=message;status.classList.toggle('social-status-error',error);}
   }
-  function updateIdeaBoard(){
-    const board=$('#page-friends').dataset.panel==='ideas';
-    $('#friends-panel-title').textContent=t(board?'simple.board':'friends.sharedTitle');
-    const maps=state.sharedMaps;
-    $('#idea-start').classList.toggle('hidden',maps.length>0);
-    $('#idea-content').classList.toggle('hidden',!maps.length);
-    const select=$('#idea-map');
-    const map=state.activeSharedMap;
-    select.replaceChildren(...maps.map(item=>new Option(item.name,item.id)));
-    select.value=map?.id||'';
-    const loading=!map||map.loading;
-    $('#shared-map-idea-input').disabled=Boolean(loading);
-    $('#shared-map-idea-form button').disabled=Boolean(loading||postingIdea);
-    $('#ideas-empty').textContent=loading?t('simple.loading'):map.ideas.length?'':t('simple.empty');
-    if(!map)$('#shared-map-ideas').replaceChildren();
-    if(board&&maps.length&&!map&&!state.sharedMapStatusError)void openSharedMap(maps[0].id);
-  }
-  let postingIdea=false;
+
   function renderSharedMaps() {
+    renderChats();
     const connected=Boolean(state.supabase&&state.socialUser);
     const picker=$('#map-switch');
     picker.replaceChildren(new Option(t('trip.own'),''));
@@ -1755,8 +1744,7 @@
     list.replaceChildren();
     if(!connected){
       empty.classList.add('hidden');
-      $('#shared-map-idea-input').value='';
-      $('#shared-map-ideas').replaceChildren();
+
       renderSharedMapDetail();renderSharedMapControls();
       if(state.map)renderMapMarkers();
       return;
@@ -1768,18 +1756,15 @@
       card.innerHTML=`<div class="shared-map-card-copy"><strong>${escapeHtml(map.name)}</strong><small>${escapeHtml(meta)}</small></div><button class="button button-secondary" type="button" data-shared-map-open="${escapeHtml(map.id)}">${t('friends.manageMap')}</button>`;
       const actions=document.createElement('div');
       actions.className='trip-buttons';
-      const ideas=document.createElement('button');
-      ideas.className='button button-primary';ideas.type='button';
-      ideas.textContent=t('simple.ideas');
-      ideas.onclick=()=>setFriendPanel('ideas',map.id);
+
       const manage=card.querySelector('[data-shared-map-open]');
       manage.textContent=t('simple.manage');
-      actions.append(ideas,manage,action(msg('hide'),()=>hideMap(map.id)));card.append(actions);
+      actions.append(action(msg('groupChat'),()=>openMapChat(map.id)),manage,action(msg('hide'),()=>hideMap(map.id)));card.append(actions);
       safetyActions(card,map.owner_id,'map',map.id);
       list.append(card);
     });
     renderSharedMapDetail();renderSharedMapControls();
-    updateIdeaBoard();
+
     if(state.map)renderMapMarkers();
   }
   function renderSharedMapDetail() {
@@ -1833,18 +1818,11 @@
       card.innerHTML=`${photo}<div class="shared-map-place-copy">${canRemove?`<button class="shared-map-item-remove" type="button" data-shared-map-remove-place="${escapeHtml(place.id)}" aria-label="${t('friends.removePlace')}">×</button>`:''}<strong>${escapeHtml(place.place_name)}</strong><small>${escapeHtml(place.place_address||`${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}`)} · ${t('friends.mapAddedBy')} ${escapeHtml(author)}</small>${place.caption?`<p>${escapeHtml(place.caption)}</p>`:''}<div class="shared-map-place-actions"><button class="button button-secondary" type="button" data-shared-map-show-place="${escapeHtml(place.id)}">${t('friends.showOnMap')}</button><a class="button button-secondary" href="${directionsUrl(place.latitude,place.longitude)}" target="_blank" rel="noopener noreferrer">${t('discover.spinDirections')} ↗</a></div></div>`;
       const image=$('img',card);
       if(image)image.addEventListener('error',()=>image.closest('.shared-map-place-photo')?.remove(),{once:true});
+      $('.shared-map-place-actions',card).append(action(msg('reply'),()=>openMapChat(map.id,place)));
       safetyActions(card,place.added_by,'place',place.id,author);
       placeList.append(card);
     });
-    const ideas=$('#shared-map-ideas');ideas.replaceChildren();
-    map.ideas.forEach(idea=>{
-      const row=document.createElement('article');row.className='shared-map-idea';
-      const author=idea.author_id===state.socialUser.id?t('simple.mine'):idea.author?.display_name||idea.author?.username||'SpotSave member';
-      const canRemove=idea.author_id===state.socialUser.id||map.owner_id===state.socialUser.id;
-      row.innerHTML=`<div class="shared-map-idea-copy"><p>${escapeHtml(idea.body)}</p><small>${escapeHtml(author)} · ${timeLabel(idea.created_at)}</small></div>${canRemove?`<button class="shared-map-idea-remove" type="button" data-shared-map-remove-idea="${escapeHtml(idea.id)}" aria-label="${t('friends.removeIdea')}">×</button>`:''}`;
-      safetyActions(row,idea.author_id,'idea',idea.id,author);
-      ideas.append(row);
-    });
+
   }
   function renderSharedMapControls() {
     const button=$('#map-add-shared-place');
@@ -1871,6 +1849,7 @@
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
     const hidden=new Set(((await checked(hiddenQuery))||[]).map(row=>row.map_id));
     library.hidden=(maps||[]).filter(m=>hidden.has(m.id));
+    $('#hidden-tools').replaceChildren(...(library.hidden.length?[action(msg('hidden'),showHidden)]:[]));
     const listed=(maps||[]).filter(m=>!hidden.has(m.id));
     const ids=listed.map(map=>map.id);
     let members=[],places=[];
@@ -1903,7 +1882,7 @@
   async function loadSharedMapDetails(mapId) {
     if(!state.supabase||!state.socialUser||state.activeSharedMap?.id!==mapId)return;
     const requestId=++state.sharedMapDetailRequestId,userId=state.socialUser.id;
-    const [mapResult,membersResult,placesResult,ideasResult]=await Promise.all([
+    const [mapResult,membersResult,placesResult]=await Promise.all([
       state.supabase.from('shared_maps').select('id,owner_id,name,created_at,updated_at').eq('id',mapId).single(),
       state.supabase.from('shared_map_members')
         .select('map_id,user_id,created_at,profile:profiles!shared_map_members_user_id_fkey(id,username,display_name)')
@@ -1911,11 +1890,9 @@
       state.supabase.from('shared_map_places')
         .select('id,map_id,added_by,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!shared_map_places_added_by_fkey(id,username,display_name)')
         .eq('map_id',mapId).order('created_at',{ascending:false}).limit(100),
-      state.supabase.from('shared_map_ideas')
-        .select('id,map_id,author_id,body,created_at,author:profiles!shared_map_ideas_author_id_fkey(id,username,display_name)')
-        .eq('map_id',mapId).order('created_at',{ascending:false}).limit(100)
+
     ]);
-    for(const result of [mapResult,membersResult,placesResult,ideasResult])if(result.error)throw result.error;
+    for(const result of [mapResult,membersResult,placesResult])if(result.error)throw result.error;
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapDetailRequestId||state.activeSharedMap?.id!==mapId)return;
     let photoErrors=0;
     const placesWithPhotos=await Promise.all((placesResult.data||[]).map(async place=>{
@@ -1929,7 +1906,7 @@
       ...mapResult.data,
       members:membersResult.data||[],
       places:placesWithPhotos.map(p=>({...p,lat:Number(p.latitude),lng:Number(p.longitude),name:p.place_name})),
-      ideas:ideasResult.data||[]
+
     };
     state.activeSharedMap=map;
     state.sharedMaps=state.sharedMaps.map(item=>item.id===mapId?{...item,...map,placeCount:map.places.length}:item);
@@ -1968,21 +1945,19 @@
     if(!state.supabase||!state.socialUser)return;
     const userId=state.socialUser.id;
     state.sharedMapsChannel=state.supabase.channel(`shared-map-invites:${userId}`)
+      .on('postgres_changes',{event:'DELETE',schema:'public',table:'shared_map_members'},()=>{void loadSharedMaps().catch(showProblem);})
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'shared_maps'},()=>{void loadSharedMaps().catch(showProblem);})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'shared_map_members',filter:`user_id=eq.${userId}`},()=>{
         void loadSharedMaps().catch(error=>setSharedMapStatus(`Could not load a shared-map invitation: ${error.message}`,true));
       }).subscribe();
   }
-  function setFriendPanel(id,mapId){
-    const maps=id!=='people';
-    $('#page-friends').dataset.panel=id;
-    $('#people-panel').classList.toggle('hidden',maps);
-    $('#shared-maps-card').classList.toggle('hidden',!maps);
-    document.querySelectorAll('[data-friend-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.friendPanel===id)));
-    if(id==='ideas'&&mapId&&mapId!==state.activeSharedMap?.id)void openSharedMap(mapId);
-    else if(maps)updateIdeaBoard();
-    $('.friend-tabs').scrollIntoView({block:'nearest'});
+  function revealFriendForm(find){
+    if(state.socialChatFriend)closeChat();
+    $('#find-inline').hidden=!find;$('#create-inline').hidden=find;
+
+    (find?$('#social-search-username'):$('#shared-map-name')).focus();
   }
+
   function resetMapSelection(){
     clickedMapPlace=null;
     state.selected=null;
@@ -1991,7 +1966,7 @@
     updateSelection();
   }
   function closeSharedView(){
-    if($('#page-friends').dataset.panel==='ideas')setFriendPanel('maps');
+
     state.activeSharedMap=null;
     state.sharedMapDetailRequestId++;
     closeSharedMapChannel();
@@ -2006,7 +1981,7 @@
     closeSharedMapChannel();
     if(state.activeSharedMap?.id!==mapId){
       $('#shared-map-place-note').value='';
-      $('#shared-map-idea-input').value='';
+
     }
     state.activeSharedMap={...summary,places:[],ideas:[],loading:true};
     resetMapSelection();
@@ -2020,7 +1995,7 @@
       return true;
     }catch(error){
       if(state.activeSharedMap?.id===mapId){
-        setFriendPanel('maps');
+
         closeSharedView();
         setSharedMapStatus(error.message,true);
         toast(error.message,true);
@@ -2048,7 +2023,7 @@
       const {data,error}=await state.supabase.from('shared_maps')
         .insert({owner_id:state.socialUser.id,name}).select('id').single();
       if(error)throw error;
-      mapId=data.id;input.value='';
+      mapId=data.id;input.value='';$('#create-inline').hidden=true;
     }catch(error){
       setSharedMapStatus(`Could not create the shared map: ${error.message}`,true);
       button.disabled=false;return;
@@ -2110,8 +2085,7 @@
     if(error)throw error;
     return photoPath;
   }
-  async function addSharedMapPlace(place) {
-    const map=state.activeSharedMap;
+  async function addSharedMapPlace(place,map=state.activeSharedMap) {
     if(!map||!state.supabase||!state.socialUser)return;
     const name=String(place.name||'').trim(),lat=Number(place.lat),lng=Number(place.lng);
     if(!name||name.length>160||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){
@@ -2180,31 +2154,7 @@
       toast(t('trip.done')+' '+map.name);
     });
   }
-  async function addSharedMapIdea(event) {
-    event.preventDefault();
-    const map=state.activeSharedMap,input=$('#shared-map-idea-input'),body=input.value.trim();
-    if(!map||!body||!state.supabase||!state.socialUser)return;
-    if(postingIdea||map.loading)return;
-    const button=$('#shared-map-idea-form button[type="submit"]');
-    postingIdea=true;button.disabled=true;button.textContent=t('simple.sharing');
-    setSharedMapStatus('');
-    let inserted=false;
-    try{
-      const {error}=await state.supabase.from('shared_map_ideas').insert({map_id:map.id,author_id:state.socialUser.id,body});
-      if(error)throw error;
-      inserted=true;
-      if(state.activeSharedMap?.id!==map.id)return;
-      if(input.value.trim()===body)input.value='';
-      await loadSharedMapDetails(map.id);
-      if(state.activeSharedMap?.id===map.id)setSharedMapStatus(t('friends.ideaAdded'));
-    }catch(error){
-      if(state.activeSharedMap?.id===map.id)setSharedMapStatus(t(inserted?'simple.saved':'simple.error'),true);
-    }finally{
-      postingIdea=false;
-      button.textContent=t('simple.add');
-      updateIdeaBoard();
-    }
-  }
+
   function confirmMapDeletion(){
     const map=state.activeSharedMap;
     const owner=state.socialUser?.id;
@@ -2281,15 +2231,7 @@
       setSharedMapStatus(t('friends.mapPlaceRemoved'));
     }catch(error){setSharedMapStatus(`Could not remove this place: ${error.message}`,true);}
   }
-  async function removeSharedMapIdea(ideaId) {
-    const map=state.activeSharedMap;
-    if(!map||!state.supabase)return;
-    try{
-      const {error}=await state.supabase.from('shared_map_ideas').delete().eq('id',ideaId).eq('map_id',map.id);
-      if(error)throw error;
-      await loadSharedMapDetails(map.id);setSharedMapStatus(t('friends.mapIdeaRemoved'));
-    }catch(error){setSharedMapStatus(`Could not remove this idea: ${error.message}`,true);}
-  }
+
   function openSharedPlaceDetails(placeId) {
     const place=state.activeSharedMap?.places.find(item=>item.id===placeId);
     if(!place)return;
@@ -2299,7 +2241,8 @@
       :'<div class="image-fallback">⌖</div>';
     $('#detail-content').innerHTML=`<div class="detail-photo">${photo}</div><div class="detail-body"><span class="eyebrow">${escapeHtml(state.activeSharedMap.name)}</span><h2 id="detail-title">${escapeHtml(place.place_name)}</h2><div class="detail-address">${escapeHtml(place.place_address||`${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}`)}</div>${place.caption?`<div class="detail-note">${escapeHtml(place.caption)}</div>`:''}<div class="detail-meta"><span>${t('friends.mapAddedBy')} ${escapeHtml(place.author?.display_name||place.author?.username||'SpotSave member')}</span><span>${Number(place.latitude).toFixed(5)}, ${Number(place.longitude).toFixed(5)}</span></div><div class="detail-actions"><button class="button button-secondary" id="shared-map-spot-map" type="button">${t('friends.showOnMap')}</button><a class="button button-primary" href="${directionsUrl(place.latitude,place.longitude)}" target="_blank" rel="noopener noreferrer">${t('discover.spinDirections')} ↗</a></div></div>`;
     $('#detail-modal').classList.remove('hidden');
-    if(isSaved)$('#share-detail-place').before(action(msg('organise'),()=>placeMenu(place)));
+    const mapId=state.activeSharedMap.id;
+    $('#shared-map-spot-map').before(action(msg('reply'),()=>{$('#detail-modal').classList.add('hidden');return openMapChat(mapId,place);}));
     $('#shared-map-spot-map').addEventListener('click',()=>showSharedMapPlaceOnMap(placeId));
   }
   function showSharedMapPlaceOnMap(placeId) {
@@ -2340,11 +2283,11 @@
   function handleSharedMapDetailClick(event) {
     const show=event.target.closest('[data-shared-map-show-place]');
     const removePlace=event.target.closest('[data-shared-map-remove-place]');
-    const removeIdea=event.target.closest('[data-shared-map-remove-idea]');
+
     const removeMember=event.target.closest('[data-shared-map-remove-member]');
     if(show)showSharedMapPlaceOnMap(show.dataset.sharedMapShowPlace);
     else if(removePlace)void removeSharedMapPlace(removePlace.dataset.sharedMapRemovePlace);
-    else if(removeIdea)void removeSharedMapIdea(removeIdea.dataset.sharedMapRemoveIdea);
+
     else if(removeMember)void removeSharedMapMemberFromDetail(removeMember.dataset.sharedMapRemoveMember);
   }
   async function loadSocialFeed(target) {
@@ -2352,11 +2295,11 @@
     if(!state.supabase||!state.socialUser)return;
     const userId=state.socialUser.id;
     const {data:posts,error}=await state.supabase.from('posts')
-      .select('id,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)')
+      .select('id,direct_to,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)')
       .order('created_at',{ascending:false}).limit(library.feedLimit);
     if(error)throw error;
     if(state.socialUser?.id!==userId)return;
-    if(typeof target==='string'&&!posts.some(p=>p.id===target)){const {data}=await state.supabase.from('posts').select('id,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)').eq('id',target).maybeSingle();if(data)posts.unshift(data);}
+    if(typeof target==='string'&&!posts.some(p=>p.id===target)){const {data}=await state.supabase.from('posts').select('id,direct_to,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at,author:profiles!posts_author_id_fkey(username,display_name)').eq('id',target).maybeSingle();if(data)posts.unshift(data);}
     const ids=(posts||[]).map(post=>post.id);
     let likes=[],comments=[];
     if(ids.length) {
@@ -2481,52 +2424,423 @@
     if(error){setSocialStatus(`Could not post your comment: ${error.message}`,true);return;}
     await loadSocialFeed();
   }
-  async function openSocialChat(friendId) {
-    const friend=state.socialFriends.find(edge=>edge.profile.id===friendId);
-    if(!friend)return;
-    state.socialChatFriend={...friend.profile,friendshipId:friend.id};
-    $('#social-chat').classList.remove('hidden');
-    $('#social-chat-title').textContent=(state.language==='nl'?'Chat met ':'Messages with ')+(friend.profile.display_name||friend.profile.username);
+  const conversations={cards:new Map(),latest:new Map(),version:0};
+  const threadKey=(group,id)=>(group?'room:':'dm:')+id;
+  async function loadOverview(){
+    const db=state.supabase,uid=verifiedId,version=++conversations.version;
+    if(!uid||!db?.rpc||state.page!=='friends')return;
+    try{
+      const data=await checked(db.rpc('chat_overview'));
+      if(uid!==verifiedId||version!==conversations.version)return;
+      conversations.latest=new Map(data.map(r=>[threadKey(r.is_room,r.destination),r]));
+      renderChats();
+    }catch(error){console.warn('Chat overview unavailable');}
+  }
+  async function loadCards(){
+    const uid=verifiedId,db=state.supabase;
+    if(!uid||!db?.rpc)return;
+    const rows=await checked(db.from('friend_cards').select('user_id,avatar,presence,active_at'));
+    if(uid!==verifiedId)return;
+    conversations.cards=new Map(rows.map(r=>[r.user_id,r]));
+    renderChats();
+  }
+  async function presencePulse(){
+    const uid=verifiedId,db=state.supabase;
+    if(!uid||!db?.rpc)return;
+    if(conversations.cards.get(uid)?.presence)await checked(db.rpc('chat_presence',{online:!document.hidden}));
+    if(state.page==='friends'&&!document.hidden){
+      const rows=await checked(db.from('friend_cards').select('user_id,presence,active_at'));
+      if(uid!==verifiedId)return;
+      conversations.cards=new Map(rows.map(r=>[r.user_id,{...conversations.cards.get(r.user_id),...r}]));
+      renderChats();
+    }
+  }
+  async function chatPreferences(){
+    const body=sheet(msg('chatPreferences'));
+    await loadCards();
+    const card=conversations.cards.get(verifiedId);
+    const photo=input('checkbox',!!card?.avatar),online=input('checkbox',!!card?.presence);
+    body.append(el('p','',msg('presenceHint')),field(msg('showPhoto'),photo),field(msg('showPresence'),online),
+      action(msg('save'),async()=>{
+        const avatar=photo.checked?(state.profile.avatar?.split(',')[1]||card?.avatar):null;
+        if(photo.checked&&!avatar){$('#ss-dialog .ss-status').textContent=msg('noAvatar');return;}
+        await checked(state.supabase.from('friend_cards').upsert({user_id:verifiedId,avatar,presence:online.checked}));
+        await loadCards();await presencePulse();closeSheet();toast(msg('saved'));
+      },'ss-action primary'));
+  }
+  function chatTime(stamp,short=false){
+    const date=new Date(stamp),today=date.toDateString()===new Date().toDateString();
+    const day=today?'':date.toLocaleDateString(state.language,{day:'numeric',month:'short'});
+    if(short&&day)return day;
+    return [day,date.toLocaleTimeString(state.language,{hour:'2-digit',minute:'2-digit',hour12:false})].filter(Boolean).join(' · ');
+  }
+  function face(id,name,group){
+    const node=el('span','chat-face'+(group?' room':'')),card=!group&&conversations.cards.get(id);
+    if(card?.avatar){
+      const img=el('img');img.alt='';img.src='data:image/jpeg;base64,'+card.avatar;node.append(img);
+    }else if(group){
+      node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="25" height="25" aria-hidden="true"><path d="M4 5l5-2 6 3 5-2v15l-5 2-6-3-5 2zM9 3v15m6-12v15"/></svg>';
+    }else node.textContent=name.trim().split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]).join('').toUpperCase();
+    if(card?.presence&&Date.now()-Date.parse(card.active_at)<120000){
+      node.classList.add('online');node.title='Online';node.setAttribute('aria-label','Online');
+    }
+    return node;
+  }
+  function renderChats(){
+    const list=$('#chat-list');
+    if(!list)return;
+    list.replaceChildren();
+    if(!state.socialUser){if(state.socialChatFriend)closeChat();return;}
+    const term=$('#chat-filter').value.trim().toLowerCase().replace(/^@/,'');
+    const entries=[
+      ...state.sharedMaps.map(m=>({id:m.id,name:m.name,group:true,subtitle:msg('groupChat')+' · '+m.members.length})),
+      ...state.socialFriends.map(({profile:p})=>({id:p.id,name:p.display_name||p.username,group:false,subtitle:'@'+p.username}))
+    ];
+    for(const entry of entries)entry.last=conversations.latest.get(threadKey(entry.group,entry.id));
+    entries.sort((a,b)=>(Date.parse(b.last?.last_at)||0)-(Date.parse(a.last?.last_at)||0)||a.name.localeCompare(b.name));
+    let heading='';
+    for(const {id,name,group,subtitle,last} of entries){
+      if(term&&!(name+' '+subtitle).toLowerCase().includes(term))continue;
+      const title=msg(last?'chatRecent':'roster');
+      if(heading!==title){list.append(el('h3','chat-heading',title));heading=title;}
+      const unread=last?Number(last.unread):library.notices.filter(n=>!n.seen&&(group?n.kind==='map'&&n.target===id:n.kind==='message'&&n.actor===id)).length;
+      const row=el('div','thread-row'),open=action('',()=>group?openMapChat(id):openSocialChat(id),'thread-open');
+      const copy=el('span','thread-copy'),meta=el('span','thread-meta');
+      copy.append(el('strong','',name),el('small','',last?.preview||subtitle));
+      if(last)meta.append(el('small','',chatTime(last.last_at,true)));
+      if(unread){
+        const badge=el('b','thread-count',unread>99?'99+':unread);
+        badge.setAttribute('aria-label',unread+' '+msg('unreadChat'));meta.append(badge);
+      }
+      open.append(face(id,name,group),copy,meta);row.append(open);
+      if(group)row.append(action(t('simple.maps'),()=>manageRoom(id),'thread-map'));
+      list.append(row);
+    }
+    if(!list.childElementCount)list.append(el('p','ss-empty',msg(term?'noChat':'emptyChats')));
+    const c=state.socialChatFriend;
+    if(c&&!entries.some(x=>x.group===!!c.group&&x.id===c.id))closeChat();
+  }
+  async function manageRoom(id){
+    if(await openSharedMap(id))$('#shared-map-detail').scrollIntoView({block:'start'});
+  }
+  async function markChatRead(c,items){
+    if(c.marking||!items.length||!state.supabase.rpc||document.hidden||state.socialChatFriend!==c)return;
+    const stamp=items.at(-1).created_at;
+    if(c.read===stamp)return;
+    c.marking=true;
+    try{await checked(state.supabase.rpc('read_chat',{destination:c.id,is_room:!!c.group,until_time:stamp}));}finally{c.marking=false;}
+    if(c.user!==verifiedId)return;
+    c.read=stamp;
+    await loadOverview();
+    const shared=new Set(items.map(x=>x.post_id||(x.spot?x.id:null)).filter(Boolean));
+    const ids=library.notices.filter(n=>!n.seen&&(c.group?n.kind==='map'&&n.target===c.id:((n.kind==='message'&&n.actor===c.id)||(['like','comment','reply','place'].includes(n.kind)&&shared.has(n.target))))&&Date.parse(n.created_at)<=Date.parse(stamp)).map(n=>n.id);
+    if(ids.length){await checked(state.supabase.from('inbox').update({seen:true}).in('id',ids));await refreshInbox();}
+  }
+  async function compressChatPhoto(file){
+    if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20971520)throw Error();
+    const image=await createImageBitmap(file);
+    try{
+      for(const size of [1440,1080,800,540]){
+        const scale=Math.min(1,size/Math.max(image.width,image.height)),canvas=el('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.78).split(',')[1];
+        if(data.length<=550000)return data;
+      }
+      throw Error();
+    }finally{image.close();}
+  }
+  function photoComposer(){
+    const c=state.socialChatFriend;
+    if(!c)return;
+    const body=sheet(msg('picTo')+' '+c.name),picker=imageField(),preview=el('img','chat-preview');
+    preview.hidden=true;
+    const send=action(msg('send'),async()=>{
+      if(c!==state.socialChatFriend||c.user!==verifiedId||!picture)return;
+      const x=c.reply;
+      await checked(state.supabase.rpc('chat_photo',{destination:c.id,is_room:!!c.group,picture,
+        parent:x&&!x.spot&&!x.post_id?x.id:null,spot:c.group?(x?.spot?x.id:x?.place_ref||null):null}));
+      if(c!==state.socialChatFriend)return;
+      closeSheet();setReply(c,null);c.follow=true;await loadSocialMessages();
+    },'ss-action primary');
+    let picture;
+    send.disabled=true;preview.alt=msg('picture');
+    picker.onchange=async()=>{
+      const file=picker.files[0];picture=null;preview.hidden=true;send.disabled=true;
+      if(!file)return;
+      picker.disabled=true;
+      try{
+        picture=await compressChatPhoto(file);
+        preview.src='data:image/jpeg;base64,'+picture;preview.hidden=false;send.disabled=false;
+      }catch{toast(msg('picError'),true);}
+      finally{picker.disabled=false;}
+    };
+    body.append(el('small','',c.group?msg('mapAudience'):msg('chatAudience')),field(msg('newPhoto'),picker),preview,send);
+  }
+  function chatImage(c,id){
+    const host=el('div','chat-media');
+    const load=async()=>{
+      const photo=c.images.get(id)||'data:image/jpeg;base64,'+(await checked(state.supabase.from('chat_images').select('jpeg').eq('id',id).single())).jpeg;
+      if(state.socialChatFriend!==c||!host.isConnected)return;
+      if(c.images.size>=20)c.images.delete(c.images.keys().next().value);
+      c.images.set(id,photo);
+      const img=el('img');img.src=photo;img.alt=msg('picture');
+      const button=action('',()=>{const copy=img.cloneNode();copy.className='chat-preview';sheet(msg('picture')).append(copy);},'photo-open');
+      button.append(img);host.replaceChildren(button);
+    };
+    host.append(action(msg('retryPic'),load));
+    c.observer.observe(host);
+    host.fetchPhoto=()=>load().catch(()=>{});
+    return host;
+  }
+  function closeChat(){
+    state.socialChatFriend?.observer?.disconnect();
+    state.socialChatFriend=null;
+    renderSocialChat();
+  }
+  function renderSocialChat(){
+    const closed=!state.socialChatFriend;
+    $('#social-chat').classList.toggle('hidden',closed);
+    $('#chat-panel').classList.toggle('has-thread',!closed);
+    $('#page-friends').classList.toggle('in-conversation',!closed);
+    if(closed){
+      $('#social-message-input').value='';
+      for(const id of ['social-messages','chat-reply','chat-tools','social-chat-title'])$('#'+id).replaceChildren();
+    }
+  }
+  function openSocialChat(id,target){
+    const edge=state.socialFriends.find(f=>f.profile.id===id);
+    if(!edge)return toast(msg('unavailable'),true);
+    return enterChat({id,friendshipId:edge.id,name:edge.profile.display_name||edge.profile.username,target});
+  }
+  function openMapChat(id,place,target){
+    const map=state.sharedMaps.find(m=>m.id===id);
+    if(!map)return toast(msg('unavailable'),true);
+    return enterChat({id,name:map.name,group:true,target:target||place?.id},place);
+  }
+  async function enterChat(c,place){
+    closeSheet();
+    if(state.page!=='friends')switchPage('friends');
+    $('#find-inline').hidden=$('#create-inline').hidden=true;
+    closeChat();
+    c.limit=80;c.version=0;c.user=verifiedId;
+    c.images=new Map();c.follow=true;
+    c.observer=new IntersectionObserver(events=>{
+      for(const entry of events)if(entry.isIntersecting){
+        c.observer.unobserve(entry.target);void entry.target.fetchPhoto();
+      }
+    },{root:$('#social-messages'),rootMargin:'120px'});
+    state.socialChatFriend=c;
+    renderSocialChat();
+    $('#social-chat-title').replaceChildren(face(c.id,c.name,c.group),el('span','',c.name));
+    $('#social-message-input').maxLength=1000;
+    const tools=$('#chat-tools');
+    tools.append(el('small','',c.group?msg('mapAudience'):msg('chatAudience')),
+      action(msg('addIdea'),()=>chatIdea(c),'ss-action chat-idea'),
+      action(msg('addSpot'),()=>shareInChat(c),'ss-action chat-spot'),
+      action(msg('chatShared'),()=>conversationItems(c),'ss-action chat-shared'));
+    $('#chat-camera').setAttribute('aria-label',msg('picture'));
+    if(place)setReply(c,{...place,spot:true});
+    $('#chat-panel').scrollIntoView({block:'start'});
     await loadSocialMessages();
+
+  }
+  function setReply(c,item){
+    if(c!==state.socialChatFriend)return;
+    c.reply=item;
+    const bar=$('#chat-reply');bar.replaceChildren();
+    if(!item)return;
+    bar.append(el('span','',msg('reply')+' · '+(item.place_name||item.body).slice(0,90)),action('×',()=>setReply(c,null)));
     $('#social-message-input').focus();
   }
-  async function loadSocialMessages() {
-    const friend=state.socialChatFriend,user=state.socialUser;
-    if(!state.supabase||!user||!friend)return;
-    const filter=`and(sender_id.eq.${user.id},recipient_id.eq.${friend.id}),and(sender_id.eq.${friend.id},recipient_id.eq.${user.id})`;
-    const {data,error}=await state.supabase.from('direct_messages')
-      .select('id,sender_id,recipient_id,body,created_at').or(filter).order('created_at',{ascending:true}).limit(100);
-    if(error){setSocialStatus(`Could not load messages: ${error.message}`,true);return;}
-    const list=$('#social-messages');list.replaceChildren();
-    if(!data?.length)list.innerHTML='<div class="social-empty">'+msg('text108')+'</div>';
-    (data||[]).forEach(message=>{
-      const row=document.createElement('div');
-      row.className=`social-message${message.sender_id===user.id?' own':''}`;
-      row.innerHTML=`<p>${escapeHtml(message.body)}</p><small>${message.sender_id===user.id?'You':escapeHtml(friend.display_name||friend.username)} · ${timeLabel(message.created_at)}</small>`;
-      safetyActions(row,message.sender_id,'message',message.id,friend.display_name);
-      list.append(row);
-    });
-    list.scrollTop=list.scrollHeight;
+  async function chatData(c){
+    const db=state.supabase,pair=(a,b)=>'and('+a+'.eq.'+c.user+','+b+'.eq.'+c.id+'),and('+a+'.eq.'+c.id+','+b+'.eq.'+c.user+')';
+    const recent=q=>checked(q.order('created_at',{ascending:false}).limit(c.limit));
+    const [messages,places]=await Promise.all(c.group?[
+      recent(db.from('shared_map_ideas').select('id,author_id,chat,body,place_ref,reply_id,heart,created_at,chat_images(id)').eq('map_id',c.id)),
+      recent(db.from('shared_map_places').select('id,added_by,place_name,place_address,latitude,longitude,caption,photo_path,created_at').eq('map_id',c.id))
+    ]:[
+      recent(db.from('direct_messages').select('id,sender_id,body,reply_id,heart,created_at,chat_images(id)').or(pair('sender_id','recipient_id'))),
+      recent(db.from('posts').select('id,author_id,place_name,place_address,latitude,longitude,caption,photo_path,created_at').or(pair('author_id','direct_to')))
+    ]);
+    const ids=places.map(p=>p.id);
+    const [comments,likes,photos]=await Promise.all([
+      !c.group&&ids.length?recent(db.from('post_comments').select('id,post_id,author_id,body,parent_id,created_at').in('post_id',ids)):[],
+      !c.group&&ids.length?checked(db.from('post_likes').select('user_id,post_id').in('post_id',ids)):[],
+      places.some(p=>p.photo_path)?db.storage.from(c.group?'shared-map-photos':'feed-photos').createSignedUrls(places.filter(p=>p.photo_path).map(p=>p.photo_path),600).then(r=>r.data||[]).catch(()=>[]):[]
+    ]);
+    for(const m of messages){
+      m.idea=c.group?m.chat===false:m.body.startsWith(ideaPrefix)&&m.body.length>ideaPrefix.length;
+      if(m.idea&&!c.group)m.body=m.body.slice(ideaPrefix.length);
+    }
+    const items=[...messages,...comments,...places.map(p=>({...p,spot:true,photoUrl:photos.find(x=>x.path===p.photo_path)?.signedUrl}))];
+    return {items:items.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)),likes,more:[messages,places,comments].some(rows=>rows.length===c.limit)};
   }
-  async function sendSocialMessage(event) {
+  async function loadSocialMessages(){
+    const c=state.socialChatFriend,list=$('#social-messages');
+    if(!c||!state.socialUser)return;
+    const revision=++c.version,valid=()=>state.socialChatFriend===c&&verifiedId===c.user&&revision===c.version;
+    if(!list.childElementCount)list.textContent=msg('loading');
+    try{
+      const {items,likes,more}=await chatData(c);
+      if(!valid())return;
+      const map=c.group&&state.sharedMaps.find(m=>m.id===c.id);
+      const name=id=>id===c.user?t('friends.you'):!c.group?c.name:map?.members.find(m=>m.user_id===id)?.profile?.display_name||msg('private');
+      const byId=new Map(items.map(x=>[x.id,x]));
+      const sender=x=>x.sender_id||x.author_id||x.added_by;
+      c.observer.disconnect();
+      const rows=document.createDocumentFragment();
+      if(c.reply&&!byId.has(c.reply.id)&&!more)setReply(c,null);
+      if(more&&c.limit<1000)rows.append(action(msg('more'),()=>{c.older=true;c.limit=Math.min(1000,c.limit+80);return loadSocialMessages();}));
+      for(const x of items){
+        if(x.heart)continue;
+        const id=sender(x),row=el('article','social-message'+(id===c.user?' own':''));
+        row.dataset.item=x.id;
+        row.append(el('small','',name(id)+' · '+chatTime(x.created_at)));
+        if(x.idea){row.classList.add('idea-card');row.append(el('strong','idea-title','💡 '+msg('idea')));}
+        const parent=byId.get(x.reply_id||x.parent_id||x.place_ref||x.post_id);
+        if(parent)row.append(el('blockquote','',parent.place_name||parent.body.slice(0,100)));
+        const attachment=Array.isArray(x.chat_images)?x.chat_images[0]:x.chat_images;
+        if(attachment)row.append(chatImage(c,attachment.id));
+        if(x.spot){
+          if(x.photoUrl){const img=el('img');img.src=x.photoUrl;img.alt='';img.loading='lazy';row.append(img);}
+          const a=el('a','',x.place_name+' ↗');a.href=directionsUrl(x.latitude,x.longitude);a.target='_blank';a.rel='noopener noreferrer';
+          row.append(a,el('small','',x.place_address),action(msg('save'),async()=>{await keepPlace(fromPost(x));toast(msg('saved'));}),action(msg('outing'),()=>chooseOuting([fromPost(x)])));
+        }
+        if(!attachment&&(x.body||x.caption))row.append(el('p','',x.body||x.caption));
+        const tools=el('div','chat-buttons');
+        tools.append(action(msg('reply'),()=>setReply(c,x)));
+        if(!x.post_id){
+          const hearts=x.spot&&!c.group?likes.filter(l=>l.post_id===x.id):items.filter(h=>h.heart&&(h.reply_id||h.place_ref)===x.id);
+          const mine=hearts.find(h=>(h.user_id||sender(h))===c.user);
+          const heart=action((mine?'♥ ':'♡ ')+hearts.length,()=>chatHeart(c,x,mine));
+          heart.setAttribute('aria-label',msg('like')+' '+hearts.length);
+          tools.append(heart);
+          if(hearts.length)tools.append(el('small','',hearts.map(h=>name(h.user_id||sender(h))).join(', ')));
+        }
+        if(x.idea&&c.group&&(id===c.user||map?.owner_id===c.user)){
+          tools.append(action(msg('delete'),async()=>{
+            if(c!==state.socialChatFriend||!confirm(t('friends.removeIdea')+'?'))return;
+            await checked(state.supabase.from('shared_map_ideas').delete().eq('map_id',c.id).eq('id',x.id));
+            await loadSocialMessages();void loadOverview();
+          }));
+        }
+        row.append(tools);
+        if(id!==c.user){
+          const options=el('details','bubble-menu');options.append(el('summary','','•••'));
+          safetyActions(options,id,x.spot?(c.group?'place':'post'):x.post_id?'comment':c.group?'idea':'message',x.id,name(id));
+          tools.append(options);
+        }
+        rows.append(row);
+      }
+      if(!rows.childElementCount)rows.append(el('p','',msg('text108')));
+      const bottom=!c.visibleItems||list.scrollHeight-list.scrollTop-list.clientHeight<20,top=list.scrollTop,oldHeight=list.scrollHeight;
+      list.replaceChildren(rows);
+      const focus=byId.get(c.target);
+      const targetId=focus?.heart?(focus.reply_id||focus.place_ref):c.target;
+      const target=targetId&&Array.from(list.children).find(row=>row.dataset.item===targetId);
+      if(target)target.scrollIntoView({block:'center'});
+      else list.scrollTop=bottom||c.follow?list.scrollHeight:top+(c.older?list.scrollHeight-oldHeight:0);
+      c.follow=c.older=false;c.target=null;
+      c.visibleItems=items;c.more=more;
+      if(list.scrollHeight-list.scrollTop-list.clientHeight<20)void markChatRead(c,items).catch(showProblem);
+    }catch(error){if(valid()){list.textContent=msg('unavailable');showProblem(error);}}
+  }
+  function chatPayload(c,x,body,heart=false){
+    return c.group?{map_id:c.id,author_id:c.user,chat:true,body,heart,place_ref:x?.spot?x.id:x?.place_ref||null,reply_id:x&&!x.spot?x.id:null}
+      :{sender_id:c.user,recipient_id:c.id,body,heart,reply_id:x?.id||null};
+  }
+  async function chatHeart(c,x,mine){
+    if(c!==state.socialChatFriend)return;
+    if(!c.group&&x.spot){
+      const q=state.supabase.from('post_likes');
+      await checked(mine?q.delete().eq('user_id',c.user).eq('post_id',x.id):q.insert({user_id:c.user,post_id:x.id}));
+      void loadSocialFeed().catch(showProblem);
+    }else{
+      const q=state.supabase.from(c.group?'shared_map_ideas':'direct_messages');
+      await checked(mine?q.delete().eq('id',mine.id):q.insert(chatPayload(c,x,'♥',true)));
+    }
+    await loadSocialMessages();
+  }
+  async function sendSocialMessage(event){
     event.preventDefault();
-    if(!state.supabase||!state.socialUser||!state.socialChatFriend)return;
-    const input=$('#social-message-input'),body=input.value.trim();
-    if(!body)return;
-    const button=$('#social-message-form button');button.disabled=true;
-    try {
-      const {error}=await state.supabase.from('direct_messages').insert({
-        sender_id:state.socialUser.id,recipient_id:state.socialChatFriend.id,body
-      });
-      if(error)throw error;
-      input.value='';await loadSocialMessages();
-    } catch(error) {setSocialStatus(`Could not send your message: ${error.message}`,true);}
-    finally {button.disabled=false;}
+    const c=state.socialChatFriend,input=$('#social-message-input'),body=input.value.trim();
+    if(!c||!body||c.busy||c.user!==verifiedId)return;
+    const x=c.reply,button=$('#social-message-form button[type=submit]');
+    c.busy=true;button.disabled=true;
+    try{
+      if(!c.group&&(x?.spot||x?.post_id)){
+        await checked(state.supabase.from('post_comments').insert({post_id:x.post_id||x.id,parent_id:x.post_id?x.id:null,author_id:c.user,body}));
+        void loadSocialFeed().catch(showProblem);
+      }else await checked(state.supabase.from(c.group?'shared_map_ideas':'direct_messages').insert(chatPayload(c,x,body)));
+      if(c!==state.socialChatFriend)return;
+      if(input.value.trim()===body)input.value='';
+      setReply(c,null);c.follow=true;await loadSocialMessages();
+    }catch(error){showProblem(error);}
+    finally{button.disabled=false;c.busy=false;}
   }
-  function renderSocialChat() {
-    const panel=$('#social-chat');
-    if(!panel)return;
-    panel.classList.toggle('hidden',!state.socialChatFriend);
+  // Keep the original map ideas and use the same private message channel for two people.
+  const ideaPrefix='💡 ';
+  function chatIdea(c){
+    const body=sheet(t('friends.addIdea')+' · '+c.name);
+    const draft=el('textarea','idea-input');
+    draft.maxLength=1000;draft.rows=4;draft.placeholder=t('simple.example');
+    const submit=action(t('friends.addIdea'),async()=>{
+      const text=draft.value.trim();
+      if(!text){draft.focus();return;}
+      if(c!==state.socialChatFriend||c.user!==verifiedId)return;
+      const record=c.group?{map_id:c.id,author_id:c.user,body:text,chat:false}
+        :chatPayload(c,null,ideaPrefix+text);
+      await checked(state.supabase.from(c.group?'shared_map_ideas':'direct_messages').insert(record));
+      if(c!==state.socialChatFriend)return;
+      if(body.isConnected)closeSheet();
+      c.follow=true;await loadSocialMessages();void loadOverview();
+    },'ss-action primary');
+    body.append(el('small','',c.group?msg('mapAudience'):msg('chatAudience')),field(msg('idea'),draft),submit);
+    draft.focus();
+  }
+  function conversationItems(c){
+    const body=sheet(msg('sharedHere')+' · '+c.name);
+    function draw(){
+      if(c!==state.socialChatFriend||!body.isConnected)return;
+      body.replaceChildren();
+      const items=(c.visibleItems||[]).filter(x=>x.idea||x.spot).reverse();
+      if(!items.length)body.append(el('p','',msg('noShared')));
+      for(const x of items){
+        const button=action('',()=>{
+          if(c!==state.socialChatFriend)return;
+          closeSheet();
+          const row=$('#social-messages [data-item="'+CSS.escape(x.id)+'"]');
+          if(!row){toast(msg('unavailable'),true);return;}
+          row.scrollIntoView({block:'center'});
+          row.animate([{opacity:.4},{opacity:1}],330);
+        },'ss-action shared-entry');
+        button.append(el('small','',(x.idea?msg('idea'):msg('spotLabel'))+' · '+chatTime(x.created_at)),el('strong','',x.place_name||x.body));
+        body.append(button);
+      }
+      if(c.more&&c.limit<1000)body.append(action(msg('more'),async()=>{
+        c.older=true;c.limit=Math.min(1000,c.limit+80);await loadSocialMessages();draw();
+      }));
+    }
+    draw();
+  }
+  function shareInChat(c){
+    const body=sheet(msg('chatShare')+' · '+c.name);
+    if(!state.places.length)body.append(el('p','',msg('emptyRecent')));
+    for(const p of state.places)body.append(action(p.name,async()=>{
+      if(c!==state.socialChatFriend)return;
+      if(c.group){
+        const map=state.sharedMaps.find(m=>m.id===c.id);
+        if(!map)return toast(msg('unavailable'),true);
+        const result=await addSharedMapPlace({...p,caption:p.note},map);
+        if(!result){if(result===false)showProblem();return;}
+      }else{
+        if(!confirm(msg('shareWarning')+' · '+c.name))return;
+        await sendPrivatePlace(p,c.id);
+        void loadSocialFeed().catch(showProblem);
+      }
+      closeSheet();c.follow=true;await loadSocialMessages();
+    }));
   }
   function handleSocialClick(event) {
     const accept=event.target.closest('[data-social-accept]');
@@ -2594,7 +2908,9 @@
     window.open(waUrl,'_blank','noopener,noreferrer');
   }
   async function inviteFriend() {
-    await shareLink('SpotSave','Join me to find and save lovely places:',window.location.href.split('#')[0]);
+    const invite=new URL(location.pathname,location.origin);
+    if(state.socialProfile?.username)invite.searchParams.set('profile',state.socialProfile.username);
+    await shareLink('SpotSave',msg('newFriend'),invite.href);
   }
   async function toggleFavorite(id) {
     const place=state.places.find(item=>item.id===id);if(!place)return;
@@ -3779,7 +4095,7 @@
   async function shareSmartPlan() {
     const map=state.activeSharedMap;
     if(!state.supabase||!state.socialUser||!map) {
-      $('#smart-plan-status').textContent=t('discover.planNoSharedMap');switchPage('friends');setFriendPanel('maps');return;
+      $('#smart-plan-status').textContent=t('discover.planNoSharedMap');switchPage('friends');revealFriendForm(false);return;
     }
     if(!confirm('Alle locaties in dit plan delen met huidige en toekomstige kaartleden?'))return;
     const button=$('#share-smart-plan');button.disabled=true;
@@ -4395,15 +4711,21 @@
     $('#shared-maps-refresh').addEventListener('click',refreshSharedMaps);
     $('#shared-map-invite-form').addEventListener('submit',addSharedMapMember);
     $('#shared-map-place-form').addEventListener('submit',addSavedPlaceToSharedMap);
-    $('#idea-map').onchange=event=>void openSharedMap(event.target.value);
-    $('#idea-create').onclick=()=>{setFriendPanel('maps');$('#shared-map-name').focus();};
-    $('#open-ideas').onclick=()=>setFriendPanel('ideas');
-    $('#shared-map-ideas').addEventListener('click',handleSharedMapDetailClick);
-    $('#shared-map-idea-form').addEventListener('submit',addSharedMapIdea);
+    $('#open-ideas').onclick=()=>openMapChat(state.activeSharedMap.id);
+    $('#manage-chat-profile').onclick=()=>chatPreferences().catch(showProblem);
+
     $('#shared-map-detail').addEventListener('click',handleSharedMapDetailClick);
     $('#shared-map-delete').onclick=confirmMapDeletion;
     $('#shared-map-detail-close').addEventListener('click',closeSharedView);
-    document.querySelectorAll('[data-friend-panel]').forEach(button=>button.onclick=()=>setFriendPanel(button.dataset.friendPanel));
+    $('#chat-filter').oninput=renderChats;
+    $('#chat-filter').setAttribute('aria-label',msg('findChat'));
+    $('#find-person').onclick=()=>$('#find-inline').hidden?revealFriendForm(true):$('#find-inline').hidden=true;
+    $('#make-map').onclick=()=>$('#create-inline').hidden?revealFriendForm(false):$('#create-inline').hidden=true;
+    $('#chat-camera').onclick=photoComposer;
+    $('#social-messages').onscroll=event=>{
+      const list=event.target,c=state.socialChatFriend;
+      if(c?.visibleItems&&list.scrollHeight-list.scrollTop-list.clientHeight<20)void markChatRead(c,c.visibleItems).catch(showProblem);
+    };
     $('#map-switch').addEventListener('change',async event=>{
       const id=event.target.value;
       if(!id){
@@ -4418,7 +4740,7 @@
     $('#map-add-shared-place').addEventListener('click',openAddSelectedSharedPlace);
     $('#social-message-form').addEventListener('submit',sendSocialMessage);
     $('#social-refresh-messages').addEventListener('click',loadSocialMessages);
-    $('#social-close-chat').addEventListener('click',()=>{state.socialChatFriend=null;renderSocialChat();});
+    $('#social-close-chat').addEventListener('click',closeChat);
     $('#create-outing').addEventListener('click',createOuting);$('#create-outing-empty').addEventListener('click',createOuting);
     $('#outings-list').addEventListener('click',event=>{const button=event.target.closest('[data-edit-outing]');if(button)editOuting(button.dataset.editOuting);});
     $('#camera-cancel').addEventListener('click',hideCamera);$('#camera-flip').addEventListener('click',flipCamera);
@@ -4712,7 +5034,13 @@
     for(const o of state.outings)body.append(action(o.name,()=>add(o)));
   }
   function pageTo(page){closeSheet();switchPage(page);window.scrollTo(0,0);}
-  function openFriends(){pageTo('friends');setFriendPanel('people');}
+  function openFriends(){if(state.socialChatFriend)closeChat();pageTo('friends');}
+  function showFriendsFeed(){
+    openFriends();
+    const feed=$('.friend-feed');feed.hidden=false;feed.open=true;
+    feed.ontoggle=()=>{if(!feed.open)feed.hidden=true;};
+    feed.scrollIntoView({block:'start'});
+  }
   function miniCard(p,subtitle,fn){
     const card=el('article','ss-mini'),open=action('',fn,'ss-open'),image=p.photo?URL.createObjectURL(p.photo):safeExternalUrl(p.imageUrl);
     if(image){
@@ -4731,8 +5059,8 @@
   function renderHome(){
     if(!$('#home-sections')||state.page!=='home')return;
     const host=$('#home-sections');revokeImages(host);host.replaceChildren();
-    const name=state.socialProfile?.display_name||state.socialProfile?.username||state.profile.name;
-    $('#ss-greeting').textContent=msg('hi')+', '+name.trim().split(/\s+/)[0];
+    const name=state.socialProfile?.username||state.socialProfile?.display_name||state.profile.name;
+    $('#ss-greeting').textContent=msg('hi')+', '+name;
     renderProfileAvatar($('#ss-avatar'),name);
     const recent=homeSection('recent','all',()=>pageTo('saved'),!state.places.length&&msg('emptyRecent'));
     for(const p of state.places.slice(0,5)){
@@ -4741,26 +5069,11 @@
       star.setAttribute('aria-label',msg('favorites'));star.setAttribute('aria-pressed',String(!!p.favorite));
       card.append(star);recent.append(card);
     }
-    const albums=homeSection('collections','create',()=>collectionEditor(),!library.collections.length&&msg('emptyAlbums'));
-    for(const c of library.collections){
-      const items=state.places.filter(p=>c.ids.includes(p.id));
-      const card=miniCard({...c,photo:c.photo||items[0]?.photo},items.length+' · '+(c.description||msg('places')),()=>openCollection(c));
-      card.append(action(msg('edit'),()=>collectionEditor(c)));albums.append(card);
-    }
-    const origin=state.currentPosition||state.discoverCenter;
-    const ideas=state.discover.filter(passesFilters).slice(0,60).sort((a,b)=>Number(!!b.imageUrl)-Number(!!a.imageUrl)).slice(0,4);
-    const nearby=homeSection('nearby','discover',()=>pageTo('discover'),!ideas.length&&(state.discoverLoading?msg('loading'):msg('emptyNearby')));
-    for(const p of ideas){
-      const card=miniCard(p,[p.category,origin?distance(origin,p).toFixed(1)+' km':''].filter(Boolean).join(' · '),()=>openDetail(p.id));
-      card.append(action(msg('save'),async()=>{await keepPlace(p);toast(msg('saved'));}));nearby.append(card);
-    }
-    const posts=state.socialPosts.filter(p=>p.author_id!==verifiedId).slice(0,4);
-    const social=homeSection('friends','all',()=>{openFriends();$('.friend-feed').open=true;$('#social-feed').scrollIntoView();},!posts.length&&msg('emptyFriends'));
+
+    const posts=state.socialPosts.filter(p=>!p.direct_to&&p.author_id!==verifiedId).slice(0,4);
+    const social=homeSection('friends','all',()=>showFriendsFeed(),!posts.length&&msg('emptyFriends'));
     for(const post of posts)social.append(miniCard(fromPost(post),(post.author?.display_name||msg('friends'))+' · ♥ '+post.likes.length+' · '+post.comments.length+' '+msg('comments'),()=>visitPost(post.id)));
-    const today=localDay();
-    const plans=state.outings.filter(o=>!o.date||o.date>=today).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
-    const outings=homeSection('plans','create',createOuting,!plans.length&&msg('emptyPlans'));
-    for(const o of plans.slice(0,5))outings.append(miniCard(o,o.date||msg('noDate'),()=>editOuting(o.id)));
+
   }
   function localDay(){
     const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -4819,6 +5132,16 @@
       }));
     });
   }
+  async function sendPrivatePlace(p,to){
+    const id=crypto.randomUUID(),photo=p.photo?await prepareSharedPhoto(p.photo):null;
+    const path=photo?verifiedId+'/'+id+'.jpg':null;
+    const bucket=state.supabase.storage.from('feed-photos');
+    if(photo)await checked(bucket.upload(path,photo,{contentType:'image/jpeg',upsert:false}));
+    try{
+      await checked(state.supabase.from('posts').insert({id,direct_to:to,author_id:verifiedId,place_name:p.name.slice(0,160),place_address:(p.address||'').slice(0,300),caption:(p.note||'').slice(0,1000),latitude:p.lat,longitude:p.lng,photo_path:path}));
+
+    }catch(e){if(path&&e.code)await bucket.remove([path]);throw e;}
+  }
   function sendPlaces(places){
     const body=sheet(msg('send')),selected=new Set();
     if(!state.socialFriends.length){body.append(el('p','',msg('emptyFriends')));return;}
@@ -4833,20 +5156,13 @@
       if(!confirm(msg('shareWarning')+' ('+places.length+' × '+selected.size+')'))return;
       for(const to of selected)for(const p of places){
         const key=to+':'+p.id;if(sent.has(key))continue;
-        const id=crypto.randomUUID(),photo=p.photo?await prepareSharedPhoto(p.photo):null;
-        const path=photo?verifiedId+'/'+id+'.jpg':null;
-        const bucket=state.supabase.storage.from('feed-photos');
-        if(photo)await checked(bucket.upload(path,photo,{contentType:'image/jpeg',upsert:false}));
-        try{
-          await checked(state.supabase.from('posts').insert({id,direct_to:to,author_id:verifiedId,place_name:p.name.slice(0,160),place_address:(p.address||'').slice(0,300),caption:(p.note||'').slice(0,1000),latitude:p.lat,longitude:p.lng,photo_path:path}));
-          sent.add(key);
-        }catch(e){if(path&&e.code)await bucket.remove([path]);throw e;}
+        await sendPrivatePlace(p,to);sent.add(key);
       }
       closeSheet();toast(msg('sent'));await loadSocialFeed();
     },'ss-action primary'));
   }
   async function visitPost(id,comment){
-    openFriends();$('.friend-feed').open=true;
+    showFriendsFeed();
     if(!state.socialPosts.some(p=>p.id===id))await loadSocialFeed(id);
     const card=$('[data-post="'+CSS.escape(id)+'"]');
     const target=comment&&card?.querySelector('[data-comment="'+CSS.escape(comment)+'"]')||card;
@@ -4887,6 +5203,7 @@
     if(!verifiedId)return;
     const rows=await checked(state.supabase.from('inbox').select('id,actor,kind,target,detail,seen,created_at,person:profiles!inbox_actor_fkey(display_name)').order('created_at',{ascending:false}).limit(80));
     library.notices=rows||[];
+    renderChats();
     const unread=library.notices.filter(n=>!n.seen).length;
     $$('.ss-badge').forEach(b=>{b.textContent=unread||'';b.hidden=!unread;});
   }
@@ -4904,11 +5221,16 @@
       body.append(action((n.seen?'':'● ')+(n.person?.display_name||msg('private'))+' · '+msg(n.kind)+' · '+new Date(n.created_at).toLocaleString(state.language),async()=>{
         await checked(state.supabase.from('inbox').update({seen:true}).eq('id',n.id));
         await refreshInbox();
-        if(['like','comment','reply','place'].includes(n.kind))return visitPost(n.target,n.detail);
+        if(['like','comment','reply','place'].includes(n.kind)){
+          const post=await checked(state.supabase.from('posts').select('author_id,direct_to').eq('id',n.target).maybeSingle());
+          if(post?.direct_to)return openSocialChat(post.author_id===verifiedId?post.direct_to:post.author_id,n.detail||n.target);
+          return visitPost(n.target,n.detail);
+        }
         openFriends();
-        if(n.kind==='map'){setFriendPanel('maps');await openSharedMap(n.target);return;}
+        if(n.kind==='map'){await loadSharedMaps();return openMapChat(n.target,null,n.detail);}
         await loadSocialGraph();
         if(n.kind==='message')return openSocialChat(n.actor);
+        if(n.kind!=='request')$('#friend-admin').open=true;
         $(n.kind==='request'?'#social-requests':'#social-friends').scrollIntoView({block:'center'});
       },'ss-action ss-notice'));
     }
@@ -4921,7 +5243,7 @@
       refreshTimer=setTimeout(async()=>{
         if(!verifiedId||document.hidden)return;
         try{
-          await refreshInbox();
+          await Promise.all([refreshInbox(),loadOverview()]);
           if(!$('#social-feed').contains(document.activeElement))await loadSocialFeed();
           await loadSocialGraph();
           if(state.socialChatFriend)await loadSocialMessages();
@@ -4929,6 +5251,7 @@
       },400);
     };
     void refreshInbox().catch(()=>{});
+    void loadCards().then(presencePulse).catch(()=>{});
     liveChannel=state.supabase.channel('activity:'+verifiedId)
       .on('postgres_changes',{event:'*',schema:'public',table:'inbox',filter:'user_id=eq.'+verifiedId},refresh)
       .on('postgres_changes',{event:'*',schema:'public',table:'friendships'},refresh)
@@ -4936,11 +5259,13 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'post_likes'},refresh)
       .on('postgres_changes',{event:'*',schema:'public',table:'posts'},refresh)
       .on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'shared_map_places'},refresh)
+      .on('postgres_changes',{event:'*',schema:'public',table:'shared_map_ideas'},refresh)
       .subscribe();
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
     const user=new URL(location.href).searchParams.get('profile');
     if(user&&/^[a-z0-9_]{3,24}$/.test(user)){
-      openFriends();$('#social-search-username').value=user;$('#social-search-form').requestSubmit();
+      openFriends();revealFriendForm(true);$('#social-search-username').value=user;$('#social-search-form').requestSubmit();
     }
   }
   function profileLink(){
@@ -5010,8 +5335,8 @@
   function bindExpansion(){
     registerFixedText();
     const home=el('section','ss-home');home.id='atlas';
-    home.innerHTML='<header class="ss-head"><div><small>SpotSave</small><h2 id="ss-greeting"></h2></div><div class="profile-avatar" id="ss-avatar"></div></header><div id="ss-quick"></div><div id="home-sections"></div>';
-    $('#page-home').prepend(home);
+    home.innerHTML='<div id="home-sections"></div>';
+    $('.live-location-strip').after(home);
     const dialog=el('dialog');dialog.id='ss-dialog';document.body.append(dialog);
     dialog.onclose=()=>revokeImages(dialog);
     insertTools('#saved-grid','library-tools');
@@ -5022,7 +5347,9 @@
     insertTools('#page-account .profile-account-card','security-tools','after');
     insertTools('#page-profile .settings-top','account-tools','after');
     insertTools('#shared-map-list','hidden-tools');
-    insertTools('#page-friends .friend-tabs','inbox-tools');
+    const pulse=()=>void presencePulse().catch(()=>{});
+    window.setInterval(pulse,60000);
+    document.addEventListener('visibilitychange',pulse);
     insertTools('#social-feed','feed-more','after');
     $$('.nav-item[data-page="friends"]').forEach(nav=>{const b=el('span','ss-badge');b.hidden=true;nav.append(b);});
     $('#open-account').addEventListener('click',renderExpansion);
@@ -5031,20 +5358,13 @@
     renderExpansion();
   }
   function renderExpansion(){
-    if(!$('#ss-quick'))return;
-    const icons=['M12 5v14M5 12h14','M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M16 8l-3 5-5 3 3-5Z','M6 4h12v17l-6-4-6 4Z','M4 6h16v15H4zM8 3v6m8-6v6M4 12h16'];
-    $('#ss-quick').replaceChildren(...['savePlace','discover','savedTab','plan'].map((key,i)=>{
-      const b=action(msg(key),[()=>saveFlow(true),()=>pageTo('discover'),()=>pageTo('saved'),createOuting][i],'ss-quick');
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-      svg.innerHTML='<path d="'+icons[i]+'"/>';b.prepend(svg);return b;
-    }));
+    if(!$('#home-sections'))return;
     $('#ss-avatar').onclick=()=>pageTo('account');
     $('#account-tools').replaceChildren(inboxButton(),action(msg('storage'),storageOptions),action(msg('preferences'),()=>preferences(true)));
-    $('#security-tools').replaceChildren(action(msg('profileLink'),profileLink),action(msg('security'),accountOptions),action(state.socialFriends.length+' '+msg('friends'),openFriends),action(msg('shared'),()=>{openFriends();$('.friend-feed').open=true;$('#social-feed').scrollIntoView();}));
+    $('#security-tools').replaceChildren(action(msg('chatPreferences'),chatPreferences),action(msg('profileLink'),profileLink),action(msg('security'),accountOptions),action(state.socialFriends.length+' '+msg('friends'),openFriends),action(msg('shared'),()=>showFriendsFeed()));
     $('#audience-tools').replaceChildren(action(msg('audience'),()=>preferences(false)));
-    $('#hidden-tools').replaceChildren(action(msg('hidden'),showHidden));
-    $('#inbox-tools').replaceChildren(inboxButton(),action(msg('requestsTab')+' · '+state.socialRequests.length,()=>{openFriends();$('#social-requests').scrollIntoView({block:'center'});}));
+    $('#hidden-tools').replaceChildren(...(library.hidden.length?[action(msg('hidden'),showHidden)]:[]));
+    renderChats();
     const hours=options(['any','known','now'].map(key=>[key,msg(key)]),()=>renderDiscover());
     hours.id='ss-hours';hours.value=$('#ss-hours')?.value||'any';
     const range=options([['',msg('anyDistance')],...['1','2','5','10','25','50'].map(n=>[n,n+' km'])],()=>renderDiscover());

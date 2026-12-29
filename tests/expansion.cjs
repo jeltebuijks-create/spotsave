@@ -69,6 +69,99 @@ await p.waitForTimeout(150);
 const frame=await p.evaluate(()=>document.querySelector('#activity-wheel').getAnimations()[0].effect.getKeyframes().at(-1).transform);
 console.log(frame);assert.ok(parseFloat(frame.slice(7))>=2880);
 await p.waitForTimeout(3400);assert.ok(await p.isVisible('#spin-result'));
+
+await p.evaluate(()=>test.switchPage('home'));
+
+// Two distinct conversations with the same person.
+assert.match(await p.innerText('#ss-greeting'),/testname/);
+assert.equal(await p.locator('#home-sections h3').count(),2);
+assert.ok(await p.isVisible('#home-primary-save'));
+await p.evaluate(()=>test.switchPage('friends'));await p.waitForTimeout(300);p.setDefaultTimeout(3000);
+await p.evaluate(()=>{
+ const {state,switchPage}=test;
+
+ const profile={id:'bob',display_name:'Bob',username:'bob'};
+ state.socialFriends=[{id:'ab',profile}];
+ state.sharedMaps=[{id:'map',name:'Trip',members:[{user_id:'bob',profile}]}];
+ const original=state.supabase.from;
+ window.rows={direct_messages:[{sender_id:'bob',id:'dm',body:'Only us'}],shared_map_ideas:[],shared_map_places:[{id:'spot',added_by:'bob',place_name:'Utrecht',latitude:52,longitude:5}],posts:[]};
+ state.supabase.from=table=>{
+  if(!rows[table])return original(table);
+  const q={select:()=>q,order:()=>q,eq:()=>q,or:()=>q,limit:()=>({data:rows[table].map(m=>({...m,created_at:new Date().toISOString()}))}),insert:m=>{rows[table].push({...m,id:'new'+rows[table].length});return {data:[]}}};
+  return q;
+ };
+});
+await p.click('#find-person');
+assert.ok(await p.isVisible('#social-search-username'));
+await p.click('#make-map');
+assert.ok(await p.isVisible('#shared-map-name'));
+await p.click('#make-map');
+assert.equal(await p.locator('#page-friends [data-friend-panel],#inbox-tools').count(),0);
+await p.evaluate(()=>{test.state.language='nl';test.applyLanguage()});
+await p.setViewportSize({width:320,height:680});
+await p.fill('#chat-filter','Bob');assert.equal(await p.locator('.thread-open').count(),1);await p.fill('#chat-filter','');
+await p.click('#chat-list button:has-text("Bob")',{timeout:2500});
+assert.match(await p.innerText('#social-messages'),/Only us/);
+const addIdea=async text=>{
+ assert.equal(await p.locator('#social-chat .thread-map,#shared-maps-card:visible,#ideas-inline').count(),0);
+ await p.click('#chat-tools .chat-idea');
+ await p.fill('.idea-input',text);await p.click('#ss-dialog .primary');
+ await p.waitForSelector('#social-messages .idea-card');
+ assert.match(await p.innerText('#social-messages'),new RegExp(text));
+ await p.click('#chat-tools .chat-shared');
+ assert.match(await p.innerText('#ss-dialog'),new RegExp(text));
+ await p.click('#ss-dialog .shared-entry:has-text("'+text+'")');
+};
+await addIdea('Picnic Bob');
+assert.equal(await p.evaluate(()=>rows.direct_messages[1].recipient_id),'bob');
+await p.click('.chat-spot');
+assert.ok(await p.isVisible('#ss-dialog'));
+await p.click('#ss-dialog .ss-head button');
+await p.fill('#social-message-input','draft');
+await p.click('#social-close-chat');
+await p.click('#chat-list button:has-text("Trip")');
+assert.equal(await p.inputValue('#social-message-input'),'');
+assert.doesNotMatch(await p.innerText('#social-messages'),/Only us/);
+await p.click('#social-messages .chat-buttons button:first-child',{timeout:2500});
+await p.fill('#social-message-input','Nice!');
+await p.click('#social-message-form button[type=submit]');
+await p.waitForSelector('#social-messages .own',{timeout:2500});
+assert.equal(await p.evaluate(()=>rows.shared_map_ideas[0].place_ref),'spot');
+await p.click('#social-messages [data-item=spot] .chat-buttons > button[aria-label]');
+assert.equal(await p.evaluate(()=>rows.shared_map_ideas[1].heart),true);
+assert.equal(await p.evaluate(()=>rows.direct_messages.length),2);
+await addIdea('Museum Trip');
+assert.doesNotMatch(await p.innerText('#social-messages'),/Picnic Bob/);
+assert.equal(await p.evaluate(()=>rows.shared_map_ideas[2].map_id),'map');
+assert.equal(await p.evaluate(()=>rows.shared_map_ideas[2].chat),false);
+await p.click('.chat-shared');
+assert.match(await p.innerText('#ss-dialog'),/Utrecht/);
+await p.click('#ss-dialog .shared-entry:has-text("Utrecht")');
+await p.evaluate(()=>{
+ const db=test.state.supabase;
+ const original=db.from;
+ db.from=table=>table==='chat_images'?{select(){return this},eq(){return this},single(){return {data:{jpeg:window.pic.picture}}}}:original(table);
+ db.rpc=async(name,args)=>{
+  if(name==='chat_photo'){
+   window.pic=args;
+   rows.shared_map_ideas.push({id:'photo',author_id:'alice',body:'📷',chat_images:{id:'pic'}});
+  }
+  return {data:[]};
+ };
+});
+await p.waitForTimeout(250);
+assert.ok(await p.evaluate(()=>{
+ const button=document.querySelector('#social-message-form button[type=submit]').getBoundingClientRect();
+ return button.bottom<innerHeight-65&&button.right<=innerWidth;
+}));
+await p.click('#chat-camera');
+const bytes=await p.evaluate(()=>document.createElement('canvas').toDataURL('image/png').split(',')[1]);
+await p.setInputFiles('#ss-dialog input[type=file]',{name:'photo.png',mimeType:'image/png',buffer:Buffer.from(bytes,'base64')});
+await p.click('#ss-dialog .primary');
+await p.waitForSelector('.chat-media img');
+assert.ok(await p.evaluate(()=>pic.is_room&&pic.destination==='map'&&pic.picture.startsWith('/9j/')));
+await p.click('#social-close-chat');
+console.log('Chats OK');
 await p.evaluate(()=>{test.switchPage('account');test.profileLink()});
 assert.ok(await p.isVisible('#ss-dialog img'));console.log('QR OK');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;})

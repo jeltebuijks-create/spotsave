@@ -158,7 +158,7 @@
         </div>
       </header>
       <section id="page-home" class="page content-page feed-page">
-        <div class="feed-welcome"><div><span class="eyebrow" data-i18n="home.eyebrow">YOUR LITTLE CORNER OF THE WORLD</span><h2 data-i18n="home.title">Places are better when they’re remembered.</h2><p data-i18n="home.description">Your saved moments and nearby inspiration, together in one place.</p></div><button class="button button-primary home-save-cta" id="home-primary-save"><span class="home-save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h3l1.5-2h5L16 8h3v11H5z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span><span><strong data-i18n="home.save">Save location</strong></span><b aria-hidden="true">→</b></button></div>
+        <div class="feed-welcome"><div><span class="eyebrow" data-i18n="home.eyebrow">YOUR LITTLE CORNER OF THE WORLD</span><h2 id="ss-greeting"></h2><p data-i18n="home.description">Your saved moments and nearby inspiration, together in one place.</p></div><button type="button" class="profile-avatar" id="ss-avatar" aria-label="Profile"></button><button class="button button-primary home-save-cta" id="home-primary-save"><span class="home-save-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h3l1.5-2h5L16 8h3v11H5z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span><span><strong data-i18n="home.save">Save location</strong></span><b aria-hidden="true">→</b></button></div>
         <div class="live-location-strip"><span class="live-dot"></span><span id="home-location-status" data-i18n="location.off">Live location is off</span><button class="text-link" id="home-location-toggle" type="button" data-i18n="location.turnOn">Turn on</button></div>
         <div class="feed-layout"><div><div class="section-heading feed-section-heading"><div><span class="eyebrow" data-i18n="welcome.0">YOUR RECENT MEMORIES</span><h3 data-i18n="welcome.1">From your little atlas</h3></div><button class="quiet-link" data-page="saved" data-i18n="welcome.2">All saved places →</button></div><div id="feed-list" class="feed-list"></div></div><aside class="feed-aside"><div class="feed-aside-card"><span class="eyebrow" data-i18n="welcome.3">A FRESH IDEA</span><h3 data-i18n="welcome.4">Make today a little more interesting.</h3><p data-i18n="welcome.5">Find real parks, sports spots, cafés and places around you.</p><button class="button button-secondary" data-page="discover" data-i18n="welcome.6">Explore nearby ↗</button></div><div class="feed-aside-card"><span class="eyebrow" data-i18n="welcome.7">YOUR PLANS</span><h3 data-i18n="welcome.8">Make an outing of it.</h3><p data-i18n="welcome.9">Collect your favorite stops into one simple plan.</p><button class="text-link" data-page="outings" data-i18n="welcome.10">See your outings →</button></div></aside></div>
       </section>
@@ -273,58 +273,58 @@
         <div class="discover-meta"><span id="discover-freshness">Nearby results haven’t been checked yet.</span><span>Hours and “open now” aren’t verified by this map data.</span></div>
         <div id="discover-grid" class="discover-grid"></div>
       </section>
-      <section id="page-friends" data-panel="people" class="page content-page hidden">
-        <div class="content-toolbar"><div><span class="eyebrow" data-i18n="trip.group">GOOD PLACES, BETTER TOGETHER</span><h2 data-i18n="trip.title">Friends.</h2></div><button class="button button-primary" id="invite-friend" data-i18n="trip.invite">Invite friend ↗</button></div>
-        <div class="friend-tabs"><button type="button" aria-pressed="true" data-friend-panel="people" data-i18n="trip.people">Friends</button><button type="button" aria-pressed="false" data-friend-panel="maps" data-i18n="simple.maps">Maps</button><button type="button" aria-pressed="false" data-friend-panel="ideas" data-i18n="simple.ideas">Ideas</button></div>
+      <section id="page-friends" class="page content-page hidden">
+        <div class="content-toolbar"><div><span class="eyebrow">SpotSave</span><h2 data-i18n="trip.people">Friends</h2></div>
+          <div class="circle-actions">
+            <button type="button" class="ss-action" id="find-person" data-i18n="extra.newFriend">+ Friend</button>
+            <button type="button" class="ss-action primary" id="make-map" data-i18n="extra.newMap">+ Map</button>
+          </div>
+        </div>
         <div class="friends-info"><div class="friends-symbol">♧</div><div><button class="button button-primary" id="connect-social-account" type="button" data-i18n="friends.connect">Sign in or create an account</button></div></div>
         <section class="social-card" id="people-panel">
           <div id="social-status" class="inline-status" role="status" aria-live="polite">Online friend sharing isn’t available yet. Your places stay on this device.</div>
           <div id="social-account" class="social-account hidden">
-            <div class="social-columns">
-              <section class="social-subsection">
-                <h4 data-i18n="trip.find">Find a friend</h4>
+          <div id="find-inline" hidden>
                 <div class="friend-identity"><span id="friend-handle"></span><button type="button" class="text-link" id="friend-visibility"></button></div>
                 <form id="social-search-form" class="social-form-row"><input id="social-search-username" maxlength="60" required data-i18n-placeholder="trip.username" placeholder="Search exact username" aria-label="Search by name or username"><button class="button button-secondary" type="submit" data-i18n="trip.search">Search</button></form>
                 <div id="social-search-result" aria-live="polite"></div>
-                <div class="social-section-title"><h4 data-i18n="trip.requests">Friend requests</h4><button class="text-link" type="button" id="refresh-requests" data-i18n="trip.refresh">Refresh</button></div><div id="social-requests" class="social-list"></div>
-                <h4 data-i18n="trip.list">Your friends</h4><div id="social-friends" class="social-list"></div>
-              </section>
-              <section class="social-subsection">
-                <details class="friend-feed"><summary data-i18n="trip.posts">Friends’ places</summary><div class="social-section-title"><button class="button button-secondary" id="social-refresh-feed" type="button" data-i18n="trip.refresh">Refresh</button></div>
-                <button class="button button-primary" id="social-share-place" type="button" data-i18n="trip.share">Share my latest saved place</button>
-                <div id="social-feed" class="social-feed"></div><div class="friends-shortcuts"><button class="button button-secondary" data-page="saved" data-i18n="trip.saved">Saved places</button><button class="button button-secondary" data-page="discover" data-i18n="trip.together">Find somewhere together</button></div></details>
-              </section>
+            <button class="text-link" id="invite-friend" data-i18n="trip.invite">Invite friend ↗</button>
+          </div>
+          <div id="create-inline" hidden>
+            <p class="trip-help" data-i18n="simple.mapsHelp"></p><form id="shared-map-create-form" class="shared-map-create-form"><label class="visually-hidden" for="shared-map-name" data-i18n="friends.mapName">Trip or day-out name</label><input id="shared-map-name" name="name" maxlength="100" required data-i18n-placeholder="simple.newmap" placeholder="For example: Summer holiday"><button class="button button-primary" type="submit" data-i18n="simple.create">Create a shared map</button></form>
+          </div>
+          <button hidden id="refresh-requests" type="button">Refresh</button>
+          <div id="social-requests" class="social-list"></div>
+          <section id="chat-panel">
+            <div class="chat-index">
+              <input id="chat-filter" type="search" data-i18n-placeholder="extra.findChat" aria-label="Search chats">
+              <div id="chat-list"></div>
             </div>
             <section id="social-chat" class="social-chat hidden">
               <div class="social-section-title"><h4 id="social-chat-title">Messages</h4><div class="social-chat-controls"><button class="button button-secondary" id="social-refresh-messages" data-i18n="trip.refresh" type="button">Refresh</button><button class="button button-secondary" id="social-close-chat" data-i18n="friends.close" type="button">Close</button></div></div>
-              <div id="social-messages" class="social-messages"></div>
-              <form id="social-message-form" class="social-form-row"><input id="social-message-input" maxlength="2000" required data-i18n-placeholder="simple.message" placeholder="Write a message…" aria-label="Write a message"><button class="button button-primary" type="submit" data-i18n="simple.send">Send</button></form>
+              <div id="chat-tools"></div><div id="social-messages" class="social-messages"></div>
+              <div id="chat-reply"></div><form id="social-message-form" class="social-form-row"><button type="button" id="chat-camera" class="ss-action" aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="22" height="22" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><input id="social-message-input" maxlength="2000" required data-i18n-placeholder="simple.message" placeholder="Write a message…" aria-label="Write a message"><button class="button button-primary" type="submit" data-i18n="simple.send">Send</button></form>
             </section>
-          </div>
+          </section>
+          <details id="friend-admin" class="friends-fold"><summary data-i18n="extra.manageFriends">Manage friends</summary>
+            <button id="manage-chat-profile" type="button" class="ss-action" data-i18n="extra.chatPreferences">Chat profile</button><div id="social-friends" class="social-list"></div>
+          </details>
+                <details class="friend-feed" hidden><summary data-i18n="trip.posts">Friends’ places</summary><div class="social-section-title"><button class="button button-secondary" id="social-refresh-feed" type="button" data-i18n="trip.refresh">Refresh</button></div>
+                <button class="button button-primary" id="social-share-place" type="button" data-i18n="trip.share">Share my latest saved place</button>
+                <div id="social-feed" class="social-feed"></div><div class="friends-shortcuts"><button class="button button-secondary" data-page="saved" data-i18n="trip.saved">Saved places</button><button class="button button-secondary" data-page="discover" data-i18n="trip.together">Find somewhere together</button></div></details>
+        </div>
         </section>
-        <section class="social-card shared-maps-card hidden" id="shared-maps-card">
-          <div class="section-heading"><h3 id="friends-panel-title">Shared maps</h3><button class="text-link" id="shared-maps-refresh" type="button" data-i18n="friends.refresh">Refresh</button></div>
+        <section class="social-card shared-maps-card" id="shared-maps-card">
           <div id="shared-map-status" class="inline-status" role="status" aria-live="polite"></div>
           <div id="shared-map-connect" class="shared-map-connect hidden"><p data-i18n="friends.sharedConnect">Connect a SpotSave account to create shared maps and invite real friends.</p><button class="button button-primary" type="button" data-connect-account data-i18n="friends.connect">Sign in or create an account</button></div>
           <div id="shared-map-account-content" class="hidden">
-            <p class="trip-help" data-i18n="simple.mapsHelp"></p><form id="shared-map-create-form" class="shared-map-create-form"><label class="visually-hidden" for="shared-map-name" data-i18n="friends.mapName">Trip or day-out name</label><input id="shared-map-name" name="name" maxlength="100" required data-i18n-placeholder="simple.newmap" placeholder="For example: Summer holiday"><button class="button button-primary" type="submit" data-i18n="simple.create">Create a shared map</button></form>
+          <details id="map-admin" class="friends-fold"><summary data-i18n="extra.manageMaps">Manage maps</summary>
+          <div class="section-heading"><h3 id="friends-panel-title">Shared maps</h3><button class="text-link" id="shared-maps-refresh" type="button" data-i18n="friends.refresh">Refresh</button></div>
             <div id="shared-map-list" class="shared-map-list"></div>
             <div id="shared-map-empty" class="social-empty hidden" data-i18n="friends.noMaps">No shared maps yet. Create one, then invite accepted friends.</div>
-            <section id="idea-board">
-              <div id="idea-start"><p data-i18n="simple.first"></p><button class="button button-primary" type="button" id="idea-create" data-i18n="simple.create"></button></div>
-              <div id="idea-content">
-                <label for="idea-map" data-i18n="simple.select">Map</label>
-                <select id="idea-map"></select>
-                <form id="shared-map-idea-form">
-                  <textarea id="shared-map-idea-input" maxlength="1000" required rows="2" data-i18n-placeholder="simple.example" aria-labelledby="friends-panel-title"></textarea>
-                  <div><small data-i18n="simple.who"></small><button class="button button-primary" type="submit" data-i18n="simple.add">Share idea</button></div>
-                </form>
-                <p id="ideas-empty" role="status"></p>
-                <div id="shared-map-ideas" class="shared-map-ideas" aria-live="polite"></div>
-              </div>
-            </section>
+          </details>
             <section id="shared-map-detail" class="shared-map-detail hidden" aria-live="polite">
-              <div class="social-section-title"><div><span class="eyebrow" data-i18n="friends.sharedMap">SHARED MAP</span><h4 id="shared-map-detail-title"></h4></div><div class="shared-map-detail-actions"><button class="button button-primary" id="shared-map-open-map" type="button" data-i18n="friends.openMap">Open map</button><button class="button button-secondary" id="open-ideas" type="button" data-i18n="simple.show">View ideas</button><button class="button button-secondary" id="shared-map-detail-close" type="button" data-i18n="friends.close">Close</button></div></div>
+              <div class="social-section-title"><div><span class="eyebrow" data-i18n="friends.sharedMap">SHARED MAP</span><h4 id="shared-map-detail-title"></h4></div><div class="shared-map-detail-actions"><button class="button button-primary" id="shared-map-open-map" type="button" data-i18n="friends.openMap">Open map</button><button class="button button-secondary" id="open-ideas" type="button" data-i18n="extra.groupChat">Map chat</button><button class="button button-secondary" id="shared-map-detail-close" type="button" data-i18n="friends.close">Close</button></div></div>
               <section class="shared-map-subsection"><h5 data-i18n="friends.members">People on this map</h5><div id="shared-map-members" class="shared-map-members"></div><form id="shared-map-invite-form" class="social-form-row shared-map-invite-form"><select id="shared-map-invitee" required aria-label="Choose an accepted friend"></select><button class="button button-secondary" type="submit" data-i18n="friends.addMember">Add friend</button></form></section>
               <section class="shared-map-subsection"><h5 data-i18n="friends.addSavedPlace">Add one of your saved places</h5><form id="shared-map-place-form" class="shared-map-place-form"><select id="shared-map-place-select" required aria-label="Choose one of your saved places"></select><input id="shared-map-place-note" maxlength="1000" data-i18n-placeholder="friends.ideaPlaceholder" placeholder="Add a note or idea for everyone"><button class="button button-secondary" type="submit" data-i18n="friends.addPlace">Add to trip map</button></form></section>
               <section class="shared-map-subsection"><h5 data-i18n="friends.locations">Places and photos</h5><div id="shared-map-places" class="shared-map-places"></div><p id="shared-map-places-empty" class="social-empty hidden" data-i18n="friends.noPlaces">No places yet. Add one from your saved places or pin a spot on the map.</p></section>

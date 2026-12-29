@@ -68,3 +68,7 @@ Voer na privacy.sql de migratie supabase/social.sql eerst in een testproject uit
 Persoonlijke collecties, extra foto's en uitjes blijven per account op dit apparaat. De JSON-export is onversleuteld. Automatisch terugzetten en cloudsynchronisatie van deze gegevens ontbreken.
 
 Voer node tests/expansion.cjs uit vanuit de projectmap met dezelfde WebKit- en Leaflet-installatie als tests/mobile.cjs. Test echte e-mail, Google en live updates apart.
+
+Voer na social.sql ook supabase/chat.sql uit vóór publicatie van de chatinterface. Controleer privéchats en kaartchats met drie accounts. Het verwijderen uit je eigen overzicht beëindigt je lidmaatschap niet.
+
+Voer supabase/friends.sql na chat.sql uit en vóór het publiceren van de nieuwe Friends-interface. De migratie voegt chatfoto’s, optionele chatprofielen en leesstatus toe. Controleer Realtime en het ontvangen van foto’s met twee apparaten. Losse chatfoto’s worden verkleind en samen met het bericht in de database opgeslagen. Ze tellen mee voor de databaseopslag.
