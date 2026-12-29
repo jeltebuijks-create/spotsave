@@ -135,7 +135,7 @@
       const saved=JSON.parse(localStorage.getItem(scopedKey('spotsave-profile'))||'{}');
       const avatar=typeof saved.avatar==='string'&&saved.avatar.startsWith('data:image/jpeg;base64,')&&saved.avatar.length<=MAX_PROFILE_AVATAR_LENGTH?saved.avatar:'';
       const accent=PROFILE_ACCENTS.has(saved.accent)?saved.accent:DEFAULT_PROFILE_ACCENT;
-      const appStyle=['navy','blue','sage','violet','sunset'].includes(saved.appStyle)?saved.appStyle:'navy';
+      const appStyle=['navy','blue','sage','violet','sunset','jubon'].includes(saved.appStyle)?saved.appStyle:'navy';
       return {name:typeof saved.name==='string'?saved.name:'Your little atlas',bio:typeof saved.bio==='string'?saved.bio:'A personal collection of places to keep.',avatar,accent,appStyle};
     } catch (error) {
       console.warn('Saved profile settings could not be read:',error);
@@ -260,6 +260,7 @@
     const mode=value==='light'?'light':'dark';
     document.body.dataset.mode=mode;
     document.querySelectorAll('[data-display-mode]').forEach(select=>select.value=mode);
+    updateThemeColor();
   }
   Object.assign(translations.nl,{"trip.people":"Vrienden","trip.maps":"Gedeelde kaarten","trip.own":"Mijn kaart","trip.switch":"Kaart kiezen","trip.add":"Plek en foto toevoegen","trip.help":"Zoek op gebruikersnaam en stuur een verzoek. Zodra jullie vrienden zijn, kun je elkaar uitnodigen via Gedeelde kaarten.","trip.steps":"Geef je kaart een naam. Kies daarna wie er mee mag doen. Open de kaart en tik op een plek om een foto toe te voegen.","trip.username":"Naam of @gebruikersnaam","trip.tap":"Tik op de kaart om een plek met foto toe te voegen.","trip.visible":"Zichtbaar voor alle leden van","trip.upload":"Bezig met toevoegen…","trip.done":"Plek toegevoegd aan","trip.fail":"Toevoegen mislukt. Controleer de foto en probeer opnieuw.","trip.invite":"Uitnodigingslink delen ↗","trip.group":"Samen op pad","trip.title":"Vrienden","trip.account":"JOUW NETWERK","trip.feed":"Vrienden en berichten","trip.private":"Standaard privé","trip.find":"Vriend toevoegen","trip.requests":"Verzoeken","trip.list":"Mijn vrienden","trip.posts":"Plekken van vrienden","trip.share":"Deel mijn laatst bewaarde plek","trip.search":"Zoeken","trip.refresh":"Vernieuwen","trip.saved":"Bewaarde plekken","trip.together":"Samen iets ontdekken"});
   Object.assign(translations.en,{"trip.people":"Friends","trip.maps":"Shared maps","trip.own":"My map","trip.switch":"Choose a map","trip.add":"Add place and photo","trip.help":"Search by username and send a request. Once you are friends, invite each other under Shared maps.","trip.steps":"Name your map, then choose who can join. Open the map and tap a spot to add a photo.","trip.username":"Name or @username","trip.tap":"Tap the map to add a place with a photo.","trip.visible":"Visible to all members of","trip.upload":"Adding…","trip.done":"Place added to","trip.fail":"Unable to save. Check the photo and try again.","trip.invite":"Share invite link ↗","trip.group":"Explore together","trip.title":"Friends","trip.account":"YOUR NETWORK","trip.feed":"Friends and messages","trip.private":"Private by default","trip.find":"Find a friend","trip.requests":"Requests","trip.list":"My friends","trip.posts":"Friends’ places","trip.share":"Share my latest saved place","trip.search":"Search","trip.refresh":"Refresh","trip.saved":"Saved places","trip.together":"Find somewhere together"});
@@ -331,10 +332,11 @@
       :t('location.off');
   }
   function applyAppStyle(style='navy') {
-    const allowed=['navy','blue','sage','violet','sunset'];
+    const allowed=['navy','blue','sage','violet','sunset','jubon'];
     state.appStyle=allowed.includes(style)?style:'navy';
-    document.body.classList.remove('app-theme-navy','app-theme-blue','app-theme-sage','app-theme-violet','app-theme-sunset');
+    document.body.classList.remove('app-theme-navy','app-theme-blue','app-theme-sage','app-theme-violet','app-theme-sunset','app-theme-jubon');
     document.body.classList.add(`app-theme-${state.appStyle}`);
+    updateThemeColor();
     savePreference('spotsave-app-style',state.appStyle);
     if(state.profile){
       const nextProfile={...state.profile,appStyle:state.appStyle};
@@ -342,6 +344,14 @@
       try{if(verifiedId)localStorage.setItem(scopedKey('spotsave-profile'),JSON.stringify(nextProfile));}
       catch(error){console.warn('App style preference could not be persisted:',error);}
     }
+  }
+  function updateThemeColor(){
+    const themeColor=document.querySelector('meta[name="theme-color"]');
+    if(!themeColor)return;
+    const mode=document.body.dataset.mode==='light'?'light':'dark';
+    themeColor.content=state.appStyle==='jubon'
+      ?mode==='light'?'#f5f3ed':'#111b17'
+      :mode==='dark'?'#090a0f':'#f5f5f7';
   }
   function request(store,mode,action) {
     return new Promise((resolve,reject)=>{
@@ -646,12 +656,13 @@
   }
   function updateUserMarker(position,accuracy=0) {
     if(!state.map)return;
+    const locationColor=state.appStyle==='jubon'?'#d7b875':'#3182f6';
     const radius=Number.isFinite(accuracy)?Math.max(0,accuracy):0;
-    if(state.userAccuracyCircle)state.userAccuracyCircle.setLatLng([position.lat,position.lng]).setRadius(radius);
-    else if(radius)state.userAccuracyCircle=L.circle([position.lat,position.lng],{radius,color:'#3182f6',weight:1,opacity:.35,fillColor:'#3182f6',fillOpacity:.1,interactive:false}).addTo(state.map);
-    if(state.userMarker)state.userMarker.setLatLng([position.lat,position.lng]);
+    if(state.userAccuracyCircle)state.userAccuracyCircle.setLatLng([position.lat,position.lng]).setRadius(radius).setStyle({color:locationColor,fillColor:locationColor});
+    else if(radius)state.userAccuracyCircle=L.circle([position.lat,position.lng],{radius,color:locationColor,weight:1,opacity:.35,fillColor:locationColor,fillOpacity:.1,interactive:false}).addTo(state.map);
+    if(state.userMarker)state.userMarker.setLatLng([position.lat,position.lng]).setStyle({color:'#fff',fillColor:locationColor});
     else {
-      state.userMarker=L.circleMarker([position.lat,position.lng],{radius:8,color:'#fff',weight:3,fillColor:'#3182f6',fillOpacity:1,className:'user-location-dot'}).addTo(state.map);
+      state.userMarker=L.circleMarker([position.lat,position.lng],{radius:8,color:'#fff',weight:3,fillColor:locationColor,fillOpacity:1,className:'user-location-dot'}).addTo(state.map);
       state.userMarker.bindTooltip(msg('text174'));
     }
   }
@@ -668,9 +679,10 @@
     if(recenter){recenter.title=t('map.recenter');recenter.setAttribute('aria-label',t('map.recenter'));}
     syncSettingsControls();
   }
-  function startLiveLocation() {
+  function startLiveLocation(ask=true) {
     if(document.hidden||!verifiedId)return;
-    if(!confirm('Je positie volgen terwijl SpotSave zichtbaar is? Kaartdiensten ontvangen je zoekgebied. Je kunt dit altijd uitzetten.'))return;
+    if(ask&&!confirm('Je positie volgen terwijl SpotSave zichtbaar is? Kaartdiensten ontvangen je zoekgebied. Je kunt dit altijd uitzetten.'))return;
+    savePreference('spotsave-live-location','on');
     if(state.locationWatchId!==null)return;
     if(!navigator.geolocation){toast('Live location is not available in this browser.',true);return;}
     state.followLocation=true;
@@ -712,6 +724,7 @@
     syncLocationControls();
   }
   function stopLiveLocation() {
+    savePreference('spotsave-live-location','off');
     state.currentPosition=null;
     state.currentAccuracy=0;
     state.locationEpoch=(state.locationEpoch||0)+1;
@@ -1754,7 +1767,9 @@
     state.sharedMaps.forEach(map=>{
       const card=document.createElement('article');card.className='shared-map-card';
       const meta=`${map.placeCount} ${state.language==='nl'?'plekken':'places'} · ${map.members.length} ${state.language==='nl'?'mensen':'people'}`;
-      card.innerHTML=`<div class="shared-map-card-copy"><strong>${escapeHtml(map.name)}</strong><small>${escapeHtml(meta)}</small></div><button class="button button-secondary" type="button" data-shared-map-open="${escapeHtml(map.id)}">${t('friends.manageMap')}</button>`;
+      card.innerHTML=`<span class="shared-map-icon" aria-hidden="true">${map.avatarUrl?`<img src="${escapeHtml(map.avatarUrl)}" alt="">`:escapeHtml(map.icon||'📍')}</span><div class="shared-map-card-copy"><strong>${escapeHtml(map.name)}</strong><small>${escapeHtml(meta)}</small></div><button class="button button-secondary" type="button" data-shared-map-open="${escapeHtml(map.id)}">${t('friends.manageMap')}</button>`;
+      const cardPhoto=$('.shared-map-icon img',card);
+      if(cardPhoto)cardPhoto.addEventListener('error',()=>cardPhoto.replaceWith(document.createTextNode(map.icon||'📍')),{once:true});
       const actions=document.createElement('div');
       actions.className='trip-buttons';
 
@@ -1774,7 +1789,7 @@
     const connected=Boolean(state.supabase&&state.socialUser&&map);
     panel.classList.toggle('hidden',!connected);
     if(!connected)return;
-    $('#shared-map-detail-title').textContent=map.name;
+    $('#shared-map-detail-title').textContent=(map.icon||'📍')+' '+map.name;
     $('#shared-map-delete').classList.toggle('hidden',Boolean(map.loading||map.owner_id!==state.socialUser.id));
     $('#shared-map-delete').textContent=msg('deleteEveryone');
     const members=$('#shared-map-members');members.replaceChildren();
@@ -1844,8 +1859,16 @@
     }
     const requestId=++state.sharedMapRequestId,userId=state.socialUser.id;
     const hiddenQuery=Promise.resolve(state.supabase.from('hidden_maps').select('map_id'));
-    const {data:maps,error}=await state.supabase.from('shared_maps')
-      .select('id,owner_id,name,created_at,updated_at').order('updated_at',{ascending:false}).limit(50);
+    let {data:maps,error}=await state.supabase.from('shared_maps')
+      .select('id,owner_id,name,icon,avatar_path,created_at,updated_at').order('updated_at',{ascending:false}).limit(50);
+    if(error&&schemaError(error)&&/(icon|avatar_path)/i.test(error.message||'')){
+      ({data:maps,error}=await state.supabase.from('shared_maps')
+        .select('id,owner_id,name,icon,created_at,updated_at').order('updated_at',{ascending:false}).limit(50));
+      if(error&&schemaError(error)&&/icon/i.test(error.message||'')){
+        ({data:maps,error}=await state.supabase.from('shared_maps')
+          .select('id,owner_id,name,created_at,updated_at').order('updated_at',{ascending:false}).limit(50));
+      }
+    }
     if(error)throw error;
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
     const hidden=new Set(((await checked(hiddenQuery))||[]).map(row=>row.map_id));
@@ -1866,8 +1889,19 @@
       members=memberResult.data||[];places=placeResult.data||[];
     }
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
+    const avatarUrls=new Map();
+    const avatarPaths=[...new Set(listed.map(map=>map.avatar_path).filter(Boolean))];
+    if(avatarPaths.length){
+      try{
+        const {data,error}=await state.supabase.storage.from('shared-map-photos').createSignedUrls(avatarPaths,3600);
+        if(error)throw error;
+        for(const item of data||[])if(item.path&&item.signedUrl)avatarUrls.set(item.path,item.signedUrl);
+      }catch(error){console.info('Shared map photos are unavailable:',error.message);}
+    }
+    if(state.socialUser?.id!==userId||requestId!==state.sharedMapRequestId)return;
     state.sharedMaps=listed.map(map=>({
-      ...map,
+      ...map,icon:map.icon||'📍',
+      avatar_path:map.avatar_path||null,avatarUrl:avatarUrls.get(map.avatar_path)||'',
       members:members.filter(member=>member.map_id===map.id),
       placeCount:places.filter(place=>place.map_id===map.id).length
     }));
@@ -1883,8 +1917,14 @@
   async function loadSharedMapDetails(mapId) {
     if(!state.supabase||!state.socialUser||state.activeSharedMap?.id!==mapId)return;
     const requestId=++state.sharedMapDetailRequestId,userId=state.socialUser.id;
-    const [mapResult,membersResult,placesResult]=await Promise.all([
-      state.supabase.from('shared_maps').select('id,owner_id,name,created_at,updated_at').eq('id',mapId).single(),
+    let mapResult=await state.supabase.from('shared_maps').select('id,owner_id,name,icon,avatar_path,created_at,updated_at').eq('id',mapId).single();
+    if(mapResult.error&&schemaError(mapResult.error)&&/(icon|avatar_path)/i.test(mapResult.error.message||'')){
+      mapResult=await state.supabase.from('shared_maps').select('id,owner_id,name,icon,created_at,updated_at').eq('id',mapId).single();
+      if(mapResult.error&&schemaError(mapResult.error)&&/icon/i.test(mapResult.error.message||'')){
+        mapResult=await state.supabase.from('shared_maps').select('id,owner_id,name,created_at,updated_at').eq('id',mapId).single();
+      }
+    }
+    const [membersResult,placesResult]=await Promise.all([
       state.supabase.from('shared_map_members')
         .select('map_id,user_id,created_at,profile:profiles!shared_map_members_user_id_fkey(id,username,display_name)')
         .eq('map_id',mapId).order('created_at',{ascending:true}),
@@ -1904,7 +1944,8 @@
     }));
     if(state.socialUser?.id!==userId||requestId!==state.sharedMapDetailRequestId||state.activeSharedMap?.id!==mapId)return;
     const map={
-      ...mapResult.data,
+      ...mapResult.data,icon:mapResult.data.icon||'📍',avatar_path:mapResult.data.avatar_path||null,
+      avatarUrl:state.sharedMaps.find(item=>item.id===mapId)?.avatarUrl||'',
       members:membersResult.data||[],
       places:placesWithPhotos.map(p=>({...p,lat:Number(p.latitude),lng:Number(p.longitude),name:p.place_name})),
 
@@ -1955,18 +1996,21 @@
   function friendScreen(mode){
     const page=$('#page-friends');
     if(state.socialChatFriend)closeChat();
+    if(mode==='create'&&state.activeSharedMap)closeSharedView();
     page.dataset.view=mode;
     $('#find-inline').hidden=mode!=='people';
-    $('#create-inline').hidden=mode!=='maps';
+    $('#create-inline').hidden=mode!=='create';
     $('#friend-admin').open=mode==='people';
     $('#map-admin').open=mode==='maps';
     $('#friends-back').hidden=mode==='list';
-    $('#friends-heading').textContent=msg(mode==='list'?'friendsMain':mode==='maps'?'mapsPage':'peoplePage');
+    $('#friends-heading').textContent=mode==='create'
+      ?(state.language==='nl'?'Nieuwe kaart':'New map')
+      :msg(mode==='list'?'friendsMain':mode==='maps'?'mapsPage':'peoplePage');
     if(mode!=='list')$('.friend-feed').hidden=true;
     $('.main-area').scrollTop=0;window.scrollTo(0,0);
   }
   function revealFriendForm(find){
-    friendScreen(find?'people':'maps');
+    friendScreen(find?'people':'create');
     (find?$('#social-search-username'):$('#shared-map-name')).focus({preventScroll:true});
   }
 
@@ -2074,9 +2118,9 @@
     }catch(error){setSharedMapStatus(`Could not remove this person: ${error.message}`,true);}
   }
   async function prepareSharedPhoto(file){
-    if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20971520)
-      throw new Error('Choose a JPEG, PNG or WebP photo up to 20 MB.');
-    const image=await createImageBitmap(file);
+    if(!file.type.startsWith('image/')||file.size>20971520)
+      throw new Error('Choose an image up to 20 MB.');
+    const decoded=await decodePhoto(file),image=decoded.image;
     try{
       const scale=Math.min(1,2048/Math.max(image.width,image.height));
       const canvas=document.createElement('canvas');
@@ -2086,7 +2130,25 @@
       const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
       if(!photo)throw new Error('Could not prepare photo.');
       return photo;
-    }finally{image.close();}
+    }finally{decoded.close();}
+  }
+  async function decodePhoto(file){
+    if(typeof createImageBitmap==='function'){
+      try{
+        const image=await createImageBitmap(file);
+        return {image,close:()=>image.close()};
+      }catch{}
+    }
+    const url=URL.createObjectURL(file),image=new Image();
+    try{
+      if(typeof image.decode==='function'){
+        image.src=url;
+        await image.decode();
+      }else await new Promise((resolve,reject)=>{
+        image.onload=resolve;image.onerror=reject;image.src=url;
+      });
+      return {image,close:()=>URL.revokeObjectURL(url)};
+    }catch(error){URL.revokeObjectURL(url);throw error;}
   }
   async function uploadSharedMapPhoto(mapId,photoId,photo) {
     if(!photo)return '';
@@ -2168,8 +2230,8 @@
     });
   }
 
-  function confirmMapDeletion(){
-    const map=state.activeSharedMap;
+  function confirmMapDeletion(targetMap=state.activeSharedMap){
+    const map=targetMap;
     const owner=state.socialUser?.id;
     if(!owner||!map||map.loading||map.owner_id!==owner)return;
     const nl=state.language==='nl';
@@ -2185,7 +2247,7 @@
     cancel.onclick=()=>dialog.close();
     dialog.oncancel=event=>{if(confirm.disabled)event.preventDefault();};
     confirm.onclick=async()=>{
-      if(confirm.disabled||state.socialUser?.id!==owner||state.activeSharedMap?.id!==map.id)return;
+      if(confirm.disabled||state.socialUser?.id!==owner)return;
       cancel.disabled=confirm.disabled=true;
       status.textContent=nl?'Kaart verwijderen…':'Deleting map…';
       let photosStarted=false;
@@ -2194,7 +2256,8 @@
         const {data:owned,error:checkError}=await db.from('shared_maps').select('id').eq('id',map.id).eq('owner_id',owner).single();
         if(checkError||!owned)throw new Error('Map unavailable');
         // Storage requires active membership. Include photos beyond the 100 visible places.
-        const paths=[];
+        const paths=map.avatar_path?[map.avatar_path]:[];
+        if(paths.some(path=>!path.startsWith(map.id+'/')))throw new Error('Invalid map photo path');
         for(let start=0;;start+=100){
           const {data,error}=await db.from('shared_map_places').select('id,photo_path').eq('map_id',map.id)
             .not('photo_path','is',null).order('id').range(start,start+99);
@@ -2223,6 +2286,7 @@
       state.sharedMaps=state.sharedMaps.filter(item=>item.id!==map.id);
       if(state.activeSharedMap?.id===map.id)closeSharedView();
       else renderSharedMaps();
+      if(state.socialChatFriend?.group&&state.socialChatFriend.id===map.id)closeChat();
       setSharedMapStatus(nl?'Kaart verwijderd.':'Map deleted.');
       $('#shared-maps-card').scrollIntoView({block:'start'});
     };
@@ -2269,7 +2333,7 @@
   }
   function showActiveSharedMap() {
     const map=state.activeSharedMap;
-    if(!map)return;
+    if(!map||!state.socialUser)return;
     state.selected=null;
     if(state.selectedMarker){state.selectedMarker.remove();state.selectedMarker=null;}
     updateSelection();switchPage('map');
@@ -2441,8 +2505,9 @@
   const conversations={cards:new Map(),latest:new Map(),version:0,inboxVersion:0};
   function showBadges(){
     const visible=new Set([...state.sharedMaps.map(m=>threadKey(true,m.id)),...state.socialFriends.map(e=>threadKey(false,e.profile.id))]);
+    const muted=mutedChatKeys();
     let chats=0;
-    for(const key of visible)chats+=Number(conversations.latest.get(key)?.unread||0);
+    for(const key of visible)if(!muted.has(key))chats+=Number(conversations.latest.get(key)?.unread||0);
     const inbox=library.notices.filter(n=>!n.seen).length;
     for(const b of $$('.ss-badge')){
       const count=b.closest('.nav-item')?chats:inbox;
@@ -2452,6 +2517,35 @@
     $('#friend-invites').textContent=count?' ('+count+')':'';
   }
   const threadKey=(group,id)=>(group?'room:':'dm:')+id;
+  function mutedChatKeys(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(scopedKey('spotsave-muted-chats'))||'[]');
+      return new Set(Array.isArray(saved)?saved.filter(key=>typeof key==='string'):[]);
+    }catch{return new Set();}
+  }
+  function setChatMuted(key,muted){
+    const next=mutedChatKeys();
+    if(muted)next.add(key);else next.delete(key);
+    try{localStorage.setItem(scopedKey('spotsave-muted-chats'),JSON.stringify([...next]));}
+    catch(error){toast(`Could not save chat settings: ${error.message}`,true);return;}
+    renderChats();
+  }
+  function directChatPhotos(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(scopedKey('spotsave-direct-chat-photos'))||'{}');
+      return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+    }catch{return {};}
+  }
+  function directChatPhoto(id){
+    const photo=directChatPhotos()[id];
+    return typeof photo==='string'&&photo.startsWith('data:image/jpeg;base64,')?photo:'';
+  }
+  function saveDirectChatPhoto(id,photo){
+    const photos=directChatPhotos();
+    if(photo)photos[id]=photo;else delete photos[id];
+    try{localStorage.setItem(scopedKey('spotsave-direct-chat-photos'),JSON.stringify(photos));}
+    catch(error){throw new Error(state.language==='nl'?'Deze chatfoto past niet op dit apparaat.':'This chat photo does not fit on this device.');}
+  }
   async function loadOverview(){
     const db=state.supabase,uid=verifiedId,version=++conversations.version;
     if(!uid||!db?.rpc)return;
@@ -2494,6 +2588,46 @@
         await loadCards();await presencePulse();closeSheet();toast(msg('saved'));
       },'ss-action primary'));
   }
+  function openDirectChatSettings(){
+    const chat=state.socialChatFriend;
+    if(!chat||chat.group||!state.socialUser)return;
+    const content=sheet((state.language==='nl'?'Chatinstellingen':'Chat settings')+' · '+chat.name);
+    const current=directChatPhoto(chat.id);
+    const photoPreview=el('img','direct-chat-settings-photo-preview');
+    photoPreview.alt=state.language==='nl'?'Voorbeeld van de chatfoto':'Chat photo preview';
+    photoPreview.hidden=!current;
+    if(current)photoPreview.src=current;
+    const photoStatus=el('small','group-settings-photo-status',current
+      ?(state.language==='nl'?'Huidige chatfoto':'Current chat photo')
+      :(state.language==='nl'?'Geen chatfoto ingesteld':'No chat photo set'));
+    const picker=imageField();
+    picker.setAttribute('aria-label',state.language==='nl'?'Kies een chatfoto':'Choose a chat photo');
+    let pendingPhoto='',removePhoto=false;
+    picker.onchange=async()=>{
+      const file=picker.files?.[0];
+      if(!file)return;
+      try{
+        pendingPhoto='data:image/jpeg;base64,'+await compressChatPhoto(file);removePhoto=false;
+        photoPreview.src=pendingPhoto;photoPreview.hidden=false;photoStatus.textContent=file.name;
+      }catch{
+        pendingPhoto='';picker.value='';photoStatus.textContent=state.language==='nl'?'Kies een afbeelding onder 20 MB.':'Choose an image smaller than 20 MB.';
+      }
+    };
+    const mute=input('checkbox',mutedChatKeys().has(threadKey(false,chat.id)));
+    mute.onchange=()=>setChatMuted(threadKey(false,chat.id),mute.checked);
+    content.append(field(state.language==='nl'?'Chatfoto':'Chat photo',picker),photoPreview,photoStatus,
+      field(state.language==='nl'?'Meldingen dempen':'Mute this chat',mute));
+    if(current)content.append(action(state.language==='nl'?'Chatfoto verwijderen':'Remove chat photo',()=>{
+      pendingPhoto='';removePhoto=true;picker.value='';photoPreview.hidden=true;
+      photoStatus.textContent=state.language==='nl'?'Chatfoto wordt verwijderd na opslaan.':'Chat photo will be removed when saved.';
+    }));
+    content.append(action(state.language==='nl'?'Wijzigingen opslaan':'Save changes',async()=>{
+      if(pendingPhoto)saveDirectChatPhoto(chat.id,pendingPhoto);
+      else if(removePhoto)saveDirectChatPhoto(chat.id,'');
+      closeSheet();renderChats();
+      if(state.socialChatFriend===chat)$('#social-chat-title').replaceChildren(face(chat.id,chat.name,false),el('span','',chat.name));
+    },'ss-action primary'));
+  }
   function chatTime(stamp,short=false){
     const date=new Date(stamp),today=date.toDateString()===new Date().toDateString();
     const day=today?'':date.toLocaleDateString(state.language,{day:'numeric',month:'short'});
@@ -2501,12 +2635,11 @@
     return [day,date.toLocaleTimeString(state.language,{hour:'2-digit',minute:'2-digit',hour12:false})].filter(Boolean).join(' · ');
   }
   function face(id,name,group){
-    const node=el('span','chat-face'+(group?' room':'')),card=!group&&conversations.cards.get(id);
-    if(card?.avatar){
-      const img=el('img');img.alt='';img.src='data:image/jpeg;base64,'+card.avatar;node.append(img);
-    }else if(group){
-      node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="25" height="25" aria-hidden="true"><path d="M4 5l5-2 6 3 5-2v15l-5 2-6-3-5 2zM9 3v15m6-12v15"/></svg>';
-    }else node.textContent=name.trim().split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]).join('').toUpperCase();
+    const node=el('span','chat-face'+(group?' room':'')),card=!group&&conversations.cards.get(id),map=group&&state.sharedMaps.find(item=>item.id===id);
+    const avatar=group?map?.avatarUrl:directChatPhoto(id)||(card?.avatar?`data:image/jpeg;base64,${card.avatar}`:'');
+    if(avatar){const img=el('img');img.alt='';img.src=avatar;if(group)img.addEventListener('error',()=>img.replaceWith(document.createTextNode(map?.icon||'📍')),{once:true});node.append(img);}
+    else if(group)node.textContent=map?.icon||'📍';
+    else node.textContent=name.trim().split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]).join('').toUpperCase();
     if(card?.presence&&Date.now()-Date.parse(card.active_at)<120000){
       node.classList.add('online');node.title='Online';node.setAttribute('aria-label','Online');
     }
@@ -2517,9 +2650,10 @@
     if(!list)return;
     list.replaceChildren();showBadges();
     if(!state.socialUser){if(state.socialChatFriend)closeChat();return;}
+    const muted=mutedChatKeys();
     const term=$('#chat-filter').value.trim().toLowerCase().replace(/^@/,'');
     const entries=[
-      ...state.sharedMaps.map(m=>({id:m.id,name:m.name,group:true,subtitle:msg('groupChat')+' · '+m.members.length})),
+      ...state.sharedMaps.map(m=>({id:m.id,name:m.name,icon:m.icon||'📍',group:true,subtitle:msg('groupChat')+' · '+m.members.length})),
       ...state.socialFriends.map(({profile:p})=>({id:p.id,name:p.display_name||p.username,group:false,subtitle:'@'+p.username}))
     ];
     for(const entry of entries)entry.last=conversations.latest.get(threadKey(entry.group,entry.id));
@@ -2534,7 +2668,7 @@
       const copy=el('span','thread-copy'),meta=el('span','thread-meta');
       copy.append(el('strong','',name),el('small','',last?.preview||subtitle));
       if(last)meta.append(el('small','',chatTime(last.last_at,true)));
-      if(unread){
+      if(unread&&!muted.has(threadKey(group,id))){
         const badge=el('b','thread-count',unread>99?'99+':unread);
         badge.setAttribute('aria-label',unread+' '+msg('unreadChat'));meta.append(badge);
       }
@@ -2569,8 +2703,8 @@
     return list.scrollHeight-list.scrollTop-list.clientHeight<20;
   }
   async function compressChatPhoto(file){
-    if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20971520)throw Error();
-    const image=await createImageBitmap(file);
+    if(!file.type.startsWith('image/')||file.size>20971520)throw Error();
+    const decoded=await decodePhoto(file),image=decoded.image;
     try{
       for(const size of [1440,1080,800,540]){
         const scale=Math.min(1,size/Math.max(image.width,image.height)),canvas=el('canvas');
@@ -2580,7 +2714,7 @@
         if(data.length<=550000)return data;
       }
       throw Error();
-    }finally{image.close();}
+    }finally{decoded.close();}
   }
   function photoComposer(){
     const c=state.socialChatFriend;
@@ -2633,7 +2767,7 @@
     heart:'M12 21 3.8 13A5.6 5.6 0 0 1 12 5.4 5.6 5.6 0 0 1 20.2 13Z',
     idea:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 4h4',
     place:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Zm3-13a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-    shared:'M5 4h14v17l-7-5-7 5z'
+    shared:'M5 4h14v17l-7-5-7 5z',settings:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6 1.1 2.4 2.6.7 2.2-1.1 2.2 2.2-1.1 2.2.7 2.6 2.4 1.1v3.1l-2.4 1.1-.7 2.6 1.1 2.2-2.2 2.2-2.2-1.1-2.6.7L12 23l-1.1-2.4-2.6-.7-2.2 1.1-2.2-2.2L5 16.6l-.7-2.6L2 12.9V9.8l2.3-1.1L5 6.1 3.9 3.9l2.2-2.2 2.2 1.1 2.6-.7z'
   };
   function chatIcon(key,size=22,filled=false){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -2692,7 +2826,7 @@
   function openMapChat(id,place,target){
     const map=state.sharedMaps.find(m=>m.id===id);
     if(!map)return toast(msg('unavailable'),true);
-    return enterChat({id,name:map.name,group:true,target:target||place?.id},place);
+    return enterChat({id,name:map.name,icon:map.icon||'📍',group:true,target:target||place?.id},place);
   }
   async function enterChat(c,place){
     closeSheet();
@@ -2707,7 +2841,16 @@
     },{root:$('#social-messages'),rootMargin:'120px'});
     state.socialChatFriend=c;
     renderSocialChat();
-    $('#social-chat-title').replaceChildren(face(c.id,c.name,c.group),el('span','',c.name));
+    $('#social-chat-title').replaceChildren(face(c.id,c.name,c.group),el('span','',c.group?(c.icon||'📍')+' '+c.name:c.name));
+    $('#social-chat-title').classList.toggle('is-group-chat-title',Boolean(c.group));
+    $('#social-chat-title').setAttribute('role',c.group?'button':'heading');
+    $('#social-chat-title').setAttribute('tabindex',c.group?'0':'-1');
+    $('#social-chat-title').onclick=()=>c.group?openGroupMapSettings():openDirectChatSettings();
+    $('#social-chat-title').onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();c.group?openGroupMapSettings():openDirectChatSettings();}};
+    const mapSettings=$('#social-map-settings');
+    mapSettings.hidden=false;
+    chatControl(mapSettings,'settings',c.group?(state.language==='nl'?'Groepsmapinstellingen':'Group map settings'):(state.language==='nl'?'Chatinstellingen':'Chat settings'),22);
+    mapSettings.onclick=()=>c.group?openGroupMapSettings():openDirectChatSettings();
     $('#social-message-input').maxLength=1000;
     const tools=$('#chat-tools');
     $('#chat-audience').textContent=c.group?msg('mapAudience'):msg('chatAudience');
@@ -2986,6 +3129,110 @@
     else if(remove)void removeSocialFriend(remove.dataset.socialRemove);
     else if(message)void openSocialChat(message.dataset.socialMessage);
     else if(like)void toggleSocialLike(like.dataset.socialLike);
+  }
+  function openGroupMapSettings(){
+    const chat=state.socialChatFriend;
+    const map=chat?.group&&state.sharedMaps.find(item=>item.id===chat.id);
+    if(!map||!state.socialUser)return;
+    const owner=map.owner_id===state.socialUser?.id;
+    const content=sheet((state.language==='nl'?'Groepsmap':'Group map')+' · '+map.name);
+    const members=el('div','group-settings-members');
+    for(const member of map.members||[]){
+      const profile=member.profile||{},person=profile.display_name||profile.username||'SpotSave member';
+      const row=el('div','group-settings-member');row.append(el('span','',person+(member.user_id===state.socialUser.id?(state.language==='nl'?' · jij':' · you'):'')));
+      if(member.user_id!==map.owner_id&&(owner||member.user_id===state.socialUser.id)){
+        const remove=action('×',async()=>{
+          if(!confirm(state.language==='nl'?'Deze persoon van de map verwijderen?':'Remove this person from the map?'))return;
+          await checked(state.supabase.from('shared_map_members').delete().eq('map_id',map.id).eq('user_id',member.user_id));
+          await loadSharedMaps();closeSheet();if(member.user_id===state.socialUser.id)closeChat();else openGroupMapSettings();
+        });
+        remove.setAttribute('aria-label',state.language==='nl'?`${person} verwijderen uit deze map`:`Remove ${person} from this map`);
+        row.append(remove);
+      }
+      members.append(row);
+    }
+    if(members.childElementCount)content.append(el('h4','',state.language==='nl'?'Leden':'Members'),members);
+    const mute=input('checkbox',mutedChatKeys().has(threadKey(true,map.id)));
+    mute.onchange=()=>setChatMuted(threadKey(true,map.id),mute.checked);
+    content.append(field(state.language==='nl'?'Meldingen dempen':'Mute this chat',mute));
+    if(owner){
+      const invite=el('select','group-settings-invite');
+      invite.add(new Option(state.language==='nl'?'Vriend toevoegen…':'Add a friend…',''));
+      state.socialFriends.filter(friend=>!(map.members||[]).some(member=>member.user_id===friend.profile.id)).forEach(friend=>invite.add(new Option(friend.profile.display_name||friend.profile.username,friend.profile.id)));
+      content.append(action(state.language==='nl'?'Persoon toevoegen':'Add person',async()=>{
+        if(!invite.value)return;
+        await checked(state.supabase.from('shared_map_members').insert({map_id:map.id,user_id:invite.value,added_by:state.socialUser.id}));
+        await loadSharedMaps();closeSheet();openGroupMapSettings();
+      }));
+      content.insertBefore(invite,content.lastChild);
+      const name=input('text',map.name),icon=input('text',map.icon||'📍');
+      name.maxLength=100;icon.maxLength=8;
+      const photoPreview=el('img','group-settings-photo-preview');
+      photoPreview.alt=state.language==='nl'?'Voorbeeld van de groepschatfoto':'Group chat photo preview';
+      photoPreview.hidden=!map.avatarUrl;
+      if(map.avatarUrl)photoPreview.src=map.avatarUrl;
+      const photoStatus=el('small','group-settings-photo-status',map.avatarUrl
+        ?(state.language==='nl'?'Huidige chatfoto':'Current chat photo')
+        :(state.language==='nl'?'Geen chatfoto ingesteld':'No chat photo set'));
+      photoStatus.setAttribute('role','status');
+      const photoPicker=imageField();
+      photoPicker.setAttribute('aria-label',state.language==='nl'?'Kies een chatfoto':'Choose a chat photo');
+      let pendingPhoto='',removePhoto=false;
+      photoPicker.onchange=async()=>{
+        const file=photoPicker.files?.[0];
+        if(!file)return;
+        try{
+          pendingPhoto=await compressChatPhoto(file);removePhoto=false;
+          photoPreview.src='data:image/jpeg;base64,'+pendingPhoto;photoPreview.hidden=false;
+          photoStatus.textContent=file.name;
+        }catch{
+          pendingPhoto='';photoPicker.value='';
+          photoStatus.textContent=state.language==='nl'?'Kies een afbeelding onder 20 MB.':'Choose an image smaller than 20 MB.';
+        }
+      };
+      content.append(field(state.language==='nl'?'Mapnaam':'Map name',name),field(state.language==='nl'?'Icoon':'Icon',icon),photoPreview,field(state.language==='nl'?'Chatfoto':'Chat photo',photoPicker),photoStatus);
+      if(map.avatar_path)content.append(action(state.language==='nl'?'Chatfoto verwijderen':'Remove chat photo',()=>{
+        pendingPhoto='';removePhoto=true;photoPicker.value='';photoPreview.hidden=true;
+        photoStatus.textContent=state.language==='nl'?'Chatfoto wordt verwijderd na opslaan.':'Chat photo will be removed when you save.';
+      }));
+      content.append(action(state.language==='nl'?'Wijzigingen opslaan':'Save changes',async()=>{
+        const nextName=name.value.trim(),nextIcon=icon.value.trim()||'📍';
+        if(!nextName){name.focus();return;}
+        let nextAvatarPath=removePhoto?null:map.avatar_path||null,uploadedPath='';
+        if(pendingPhoto){
+          const bytes=Uint8Array.from(atob(pendingPhoto),character=>character.charCodeAt(0));
+          const fileId=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          uploadedPath=`${map.id}/${state.socialUser.id}/${fileId}.jpg`;
+          const {error:uploadError}=await state.supabase.storage.from('shared-map-photos').upload(uploadedPath,new Blob([bytes],{type:'image/jpeg'}),{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
+          if(uploadError)throw uploadError;
+          nextAvatarPath=uploadedPath;
+        }
+        const changes={name:nextName,icon:nextIcon};
+        if(pendingPhoto||removePhoto||map.avatar_path!==undefined)changes.avatar_path=nextAvatarPath;
+        let data,error;
+        try{
+          ({data,error}=await state.supabase.from('shared_maps').update(changes)
+            .eq('id',map.id).eq('owner_id',state.socialUser.id).select('id').single());
+          if(error)throw error;
+          if(data?.id!==map.id)throw new Error(state.language==='nl'?'Wijzigingen zijn niet opgeslagen.':'Changes were not saved.');
+        }catch(saveError){
+          if(uploadedPath)try{await state.supabase.storage.from('shared-map-photos').remove([uploadedPath]);}catch(cleanupError){console.warn('Unused group photo could not be removed:',cleanupError.message);}
+          throw saveError;
+        }
+        if(map.avatar_path&&map.avatar_path!==nextAvatarPath){
+          const {error:removeError}=await state.supabase.storage.from('shared-map-photos').remove([map.avatar_path]);
+          if(removeError)console.warn('Previous group photo could not be removed:',removeError.message);
+        }
+        closeSheet();
+        await loadSharedMaps();
+        const refreshed=state.sharedMaps.find(item=>item.id===map.id);
+        if(refreshed)await enterChat({id:refreshed.id,name:refreshed.name,icon:refreshed.icon||'📍',group:true});
+      },'ss-action primary'));
+    }else content.append(el('p','',state.language==='nl'?'Alleen de eigenaar kan de naam of het icoon wijzigen.':'Only the owner can edit the name or icon.'));
+    content.append(action(state.language==='nl'?'Verwijder voor mezelf':'Remove for me',async()=>{
+      await hideMap(map.id,true);closeSheet();closeChat();
+    }));
+    if(owner)content.append(action(state.language==='nl'?'Verwijder voor iedereen':'Delete for everyone',()=>{closeSheet();confirmMapDeletion(map);},'ss-action'));
   }
   function persistFriends() {
     try {
@@ -3481,7 +3728,18 @@
   function renderSpinWheel(places=state.spinOptions) {
     const wheel=$('#activity-wheel'),labels=$('#activity-wheel-labels');
     if(!wheel||!labels)return;
-    const palette=['#b1c9df','#e3edf3','#a8cec9','#e4ded2','#acc1da','#d2e0eb','#a3c4c0','#e4e9ef'];
+    const palettes={
+      navy:['#d7e2f2','#a3b4d2','#e1e9f4','#b9c9e0','#8da4c5','#c6d3e6','#9aafcf','#dfe7f2'],
+      blue:['#b1c9df','#e3edf3','#a8cec9','#e4ded2','#acc1da','#d2e0eb','#a3c4c0','#e4e9ef'],
+      sage:['#d7eee6','#a8cfbf','#c5e1d4','#e5f2eb','#9fc6b2','#c0ddcd','#abd2be','#d5e9df'],
+      violet:['#e4dcf0','#c1aedb','#d9ccea','#eee9f5','#baa4d6','#d2c3e6','#c8b7e0','#e0d8ed'],
+      sunset:['#f5ddd5','#d9a89a','#f0c9bd','#fae9e3','#d69b8a','#edc0b3','#e5b4a5','#f4d8cf']
+    };
+    const palette=state.appStyle==='jubon'
+      ?document.body.dataset.mode==='light'
+        ?['#e1cf9f','#b8c5a9','#d2b88a','#a8b7a0','#e9dcb6','#bbc7b2','#d8c28e','#97a992']
+        :['#d7b875','#9eae8d','#c5ad72','#9aab8f','#e1ca91','#aab79c','#c7a86c','#91a184']
+      :palettes[state.appStyle]||palettes.navy;
     labels.replaceChildren();
     if(!places.length){
       wheel.style.background='';
@@ -4488,8 +4746,12 @@
     };
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){
-        stopLiveLocation();
+        if(state.locationWatchId!==null)navigator.geolocation?.clearWatch(state.locationWatchId);
+        state.locationWatchId=null;
+        syncLocationControls();
         if(state.stream||state.cameraStage==='loading'||state.cameraStage==='countdown')hideCamera();
+      }else if(readPreference('spotsave-live-location','off')==='on'){
+        startLiveLocation(false);
       }
     });
   }
@@ -4979,6 +5241,7 @@
       if(state.map)renderMapMarkers();
     },60000);
     await initSocial();
+    if(readPreference('spotsave-live-location','off')==='on')startLiveLocation(false);
     updateSelection();
     renderFriends();
     window.addEventListener('beforeunload',()=>{
@@ -5044,7 +5307,7 @@
   const localImage=file=>new Promise((resolve,reject)=>{
     const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
   });
-  const imageField=()=>{const f=input('file');f.accept='image/jpeg,image/png,image/webp';return f;};
+  const imageField=()=>{const f=input('file');f.accept='image/*';return f;};
   function renderLibraryTools(){
     const host=$('#library-tools'),current=$('#by-album')?.value||'';
     const group=options([['',msg('collections')],...library.collections.map(c=>[c.id,c.name])],()=>{library.limit=24;renderPlaces();});

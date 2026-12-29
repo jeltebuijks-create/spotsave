@@ -1,4 +1,19 @@
 /* Home and library */
+body[data-mode="light"]:not(.app-theme-jubon) #page-discover :is(.spin-center,#spin-discover-button){background:var(--theme-accent-dark,#19385f)!important;color:#fff!important;border-color:var(--theme-accent-dark,#19385f)!important}
+body[data-mode="dark"]:not(.app-theme-jubon) #page-discover :is(.spin-center,#spin-discover-button){background:var(--theme-accent,#a6c1ff)!important;color:#090a0f!important;border-color:var(--theme-accent,#a6c1ff)!important}
+body[data-mode]:not(.app-theme-jubon) #page-discover #spin-discover-button:disabled{opacity:.7}
+/* Baseline responsive spacing shared by each app page. */
+@media(max-width:600px){
+  :root{--edge:16px}
+  .app-shell :is(button,input,select,textarea){font-size:max(16px,1em)}
+  .app-shell :is(.button,.map-type-button,.icon-button,.chat-icon){min-height:44px}
+  .app-shell :is(.content-page,.page){padding-left:16px;padding-right:16px}
+  .app-shell .content-toolbar{gap:12px;align-items:flex-start;flex-direction:column}
+  .app-shell .toolbar-controls{width:100%;flex-wrap:wrap}
+  .app-shell .toolbar-controls input{width:100%;min-height:44px}
+  .app-shell :is(h1,h2,h3,h4,p,small,label){overflow-wrap:anywhere}
+  .app-shell .settings-card{padding:16px;border-radius:18px}
+}
 #page-home #atlas{width:100%;margin:0 auto 20px;max-width:1080px}
 .ss-home,.ss-section,.ss-tools,#ss-dialog{font-family:var(--ui-face);color:var(--ui-title);min-width:0}
 .ss-home>header{padding:10px 0 18px}
@@ -56,6 +71,250 @@ body .place-card>.ss-tools{padding:0 14px}
 #ss-filters .ss-field{flex-wrap:wrap}
 #selected-tools:not(:empty){position:sticky;z-index:4;top:70px;padding:10px;background:var(--ui-panel);border:1px solid var(--ui-rule);border-radius:12px}
 #page-home .live-location-strip{margin:10px 0}
+.shared-map-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--ui-tint,#f4f4f4);font-size:22px}
+.shared-map-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.group-settings-members{display:grid;gap:6px;margin:4px 0 10px}
+.group-settings-member{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--ui-rule);border-radius:12px}
+.group-settings-member button{width:36px;height:36px;border:0;border-radius:50%;background:var(--ui-tint);color:var(--ui-action);font-size:20px}
+.group-settings-invite{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--ui-rule);border-radius:12px;background:var(--ui-panel);color:var(--ui-title);font-size:16px}
+.group-settings-photo-preview{width:72px;height:72px;object-fit:cover;border-radius:18px;border:1px solid var(--ui-rule);background:var(--ui-tint)}
+.direct-chat-settings-photo-preview{width:88px;height:88px;object-fit:cover;border-radius:50%;border:1px solid var(--ui-rule);background:var(--ui-tint)}
+.direct-chat-settings-photo-preview[hidden]{display:none}
+.group-settings-photo-preview[hidden]{display:none}
+.group-settings-photo-status{font-size:13px;line-height:1.45;color:var(--ui-caption);overflow-wrap:anywhere}
+#chat-panel #social-chat-title[role="button"]{cursor:pointer;border-radius:12px;padding:4px 8px;transition:background .15s}
+#chat-panel #social-chat-title[role="button"]:focus-visible{outline:2px solid var(--ui-action);outline-offset:2px}
+#chat-panel #social-chat-title[role="button"]:active{background:var(--ui-tint)}
+#social-map-settings[hidden]{display:none!important}
+.group-settings-member>span{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.map-search-wrap{position:relative;z-index:500;width:min(100%,720px);margin:0 auto 12px}
+.map-search-wrap .search-wrap{width:100%;height:48px;border-radius:16px;background:var(--ui-panel,#fff);box-shadow:0 6px 24px #17203312}
+.map-search-wrap .search-wrap input{font-size:16px;min-height:46px}
+.map-search-wrap .search-results{top:52px;border-radius:14px}
+.app-shell .topbar .top-actions .search-wrap{display:none!important}
+
+/* Jubon visual system: deep forest, warm paper, muted brass and generous editorial spacing. */
+body.app-theme-jubon{
+  --jubon-ink:#f4f0e6;--jubon-paper:#111b17;--jubon-panel:#18231e;--jubon-panel-2:#202b24;
+  --jubon-line:#ffffff1f;--jubon-muted:#b8b8aa;--jubon-gold:#d7b875;--jubon-gold-soft:#d7b87522;
+  --theme-paper:var(--jubon-paper);--theme-accent:var(--jubon-gold);--theme-accent-dark:#b99552;
+  --theme-accent-soft:var(--jubon-gold-soft);--theme-accent-faint:#1d2922;
+  --ui-title:var(--jubon-ink);--ui-panel:var(--jubon-panel);--ui-rule:var(--jubon-line);
+  --ui-caption:var(--jubon-muted);--ui-tint:var(--jubon-panel-2);--ui-action:var(--jubon-gold);
+  --ink:var(--jubon-ink);--muted:var(--jubon-muted);--line:var(--jubon-line);--light:var(--jubon-gold);
+  --green:var(--jubon-gold);--green-dark:#b99552;--green-pale:var(--jubon-gold-soft);--profile-accent:var(--jubon-gold);
+  background:var(--jubon-paper);color:var(--jubon-ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif
+}
+body[data-mode].app-theme-jubon{color-scheme:dark;--ink:var(--jubon-ink);--muted:var(--jubon-muted);--line:var(--jubon-line);--light:var(--jubon-gold);--theme-paper:var(--jubon-paper);--theme-accent:var(--jubon-gold);--theme-accent-dark:#b99552;background:var(--jubon-paper);color:var(--jubon-ink)}
+body[data-mode="light"].app-theme-jubon{
+  color-scheme:light;--jubon-ink:#1d261f;--jubon-paper:#f5f3ed;--jubon-panel:#fffef9;--jubon-panel-2:#eceae1;
+  --jubon-line:#d8d5ca;--jubon-muted:#536155;--jubon-gold:#80692f;--jubon-gold-soft:#80692f18;
+  --ui-title:var(--jubon-ink);--ui-panel:var(--jubon-panel);--ui-rule:var(--jubon-line);
+  --ui-caption:var(--jubon-muted);--ui-tint:var(--jubon-panel-2);--ui-action:var(--jubon-gold);
+  --ink:var(--jubon-ink);--muted:var(--jubon-muted);--line:var(--jubon-line);--light:var(--jubon-gold);
+  --green:var(--jubon-gold);--green-dark:#685321;--green-pale:var(--jubon-gold-soft);--profile-accent:var(--jubon-gold);
+  background:var(--jubon-paper);color:var(--jubon-ink)
+}
+body[data-mode="light"].app-theme-jubon :is(.sidebar,.topbar,.mobile-nav){color:#f4f0e6}
+body[data-mode="light"].app-theme-jubon :is(.sidebar .brand,.sidebar .profile-chip strong,.topbar .page-heading h1,.topbar .mobile-brand-line){color:#f4f0e6}
+body[data-mode="light"].app-theme-jubon :is(.sidebar .sidebar-label,.sidebar .eyebrow,.sidebar .nav-item.active,.mobile-nav .nav-item.active,.topbar .location-button){color:#e5ca86}
+body[data-mode="light"].app-theme-jubon :is(.sidebar .nav-item,.mobile-nav .nav-item,.sidebar .profile-chip small,.sidebar .sidebar-note){color:#c4c6bc}
+body[data-mode="light"].app-theme-jubon :is(.sidebar .nav-item.active,.mobile-nav .nav-item.active){background:#d7b87522}
+body.app-theme-jubon .app-shell{background:var(--jubon-paper);color:var(--jubon-ink)}
+body.app-theme-jubon .sidebar{width:248px;flex-basis:248px;padding:28px 20px 20px;background:#111b17;border-right:1px solid var(--jubon-line)}
+body.app-theme-jubon .brand{color:var(--jubon-ink);font-size:23px;letter-spacing:-.06em;margin:0 0 62px 10px}
+body.app-theme-jubon .brand-mark{background:var(--jubon-gold);color:var(--jubon-paper)}
+body.app-theme-jubon .sidebar-label,body.app-theme-jubon .eyebrow{color:var(--jubon-gold);letter-spacing:.16em}
+body.app-theme-jubon .nav-item{border-radius:8px;color:var(--jubon-muted);padding:13px 14px;font-size:14px}
+body.app-theme-jubon .nav-item:hover,body.app-theme-jubon .nav-item.active{background:var(--jubon-gold-soft);color:var(--jubon-gold)}
+body.app-theme-jubon .nav-count{background:var(--jubon-gold);color:var(--jubon-paper)}
+body.app-theme-jubon .sidebar-note{color:#8e9b91;border-color:var(--jubon-line)}
+body.app-theme-jubon .profile-chip{border-color:var(--jubon-line)}
+body.app-theme-jubon .profile-chip strong{color:var(--jubon-ink)}
+body.app-theme-jubon .profile-chip small{color:var(--jubon-muted)}
+body.app-theme-jubon .topbar{height:68px;padding:9px 42px;border:1px solid var(--jubon-line);border-top:0;border-radius:0 0 20px 20px;background:#111b17!important;color:var(--jubon-ink)}
+body.app-theme-jubon .topbar .page-heading .eyebrow{display:none}
+body.app-theme-jubon .topbar .page-heading h1{font-size:23px;font-weight:550;letter-spacing:-.045em;color:var(--jubon-ink)}
+body.app-theme-jubon .topbar .mobile-brand-line{color:var(--jubon-ink)}
+body.app-theme-jubon .topbar .location-button{border:1px solid var(--jubon-line);background:var(--jubon-panel);color:var(--jubon-gold)}
+body.app-theme-jubon .content-page{max-width:1480px;padding:36px 48px 64px}
+body.app-theme-jubon .feed-welcome,body.app-theme-jubon .welcome-card{background:linear-gradient(135deg,#1d2b22,#162019);border:1px solid var(--jubon-line);box-shadow:none;border-radius:22px}
+body.app-theme-jubon :is(.feed-aside-card,.recent-section,.discover-teaser,.settings-card,.social-card,.shared-map-card,.shared-map-detail,.shared-map-subsection,.place-card,.outing-card,.event-card,.profile-section,.profile-settings,.profile-account-card){background:var(--jubon-panel);border-color:var(--jubon-line);box-shadow:0 10px 32px #00000014;border-radius:18px;color:var(--jubon-ink)}
+body.app-theme-jubon :is(h1,h2,h3,h4,h5,strong,.place-card-body h3,.outing-card h3){color:var(--jubon-ink)}
+body.app-theme-jubon :is(p,small,.content-toolbar p,.place-card-body p,.place-card-meta,.collection-summary,.settings-card p){color:var(--jubon-muted)}
+body.app-theme-jubon .button-primary,body.app-theme-jubon .ss-quick:first-child{background:var(--jubon-gold);color:#182018;border:0;box-shadow:none}
+body.app-theme-jubon .button-primary:hover{background:#e2c98e;color:#182018}
+body.app-theme-jubon .button-secondary{background:var(--jubon-panel-2);color:var(--jubon-ink);border:1px solid var(--jubon-line)}
+body.app-theme-jubon .text-link,body.app-theme-jubon .quiet-link{color:var(--jubon-gold)}
+body.app-theme-jubon :is(input,select,textarea,.search-wrap){background:var(--jubon-panel);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body.app-theme-jubon input::placeholder,body.app-theme-jubon textarea::placeholder{color:#919c91}
+body.app-theme-jubon .map-column{height:clamp(430px,calc(100vh - 230px),650px);min-height:0;max-height:none;background:#dfe3da;border-radius:4px;box-shadow:none}
+body.app-theme-jubon #map{background:#dfe3da}
+body.app-theme-jubon .map-label,body.app-theme-jubon .map-type-button,body.app-theme-jubon .map-legend,body.app-theme-jubon .map-nearby-status{background:#18231ee8;color:var(--jubon-ink);border:1px solid var(--jubon-line);box-shadow:none}
+body.app-theme-jubon .map-type-button{color:var(--jubon-ink)}
+body.app-theme-jubon .map-search-wrap .search-wrap{background:var(--jubon-panel);border-color:var(--jubon-line);box-shadow:none}
+body.app-theme-jubon .mobile-nav{background:#111b17;border-color:var(--jubon-line)}
+body.app-theme-jubon .mobile-nav .nav-item{color:var(--jubon-muted)}
+body.app-theme-jubon .mobile-nav .nav-item.active{color:var(--jubon-gold);background:var(--jubon-gold-soft)}
+body.app-theme-jubon :is(.legend-pin.saved-pin,.legend-pin.discover-pin,.custom-marker.saved,.custom-marker.discover){background:var(--jubon-gold)}
+body.app-theme-jubon :is(.legend-pin.selected-pin,.custom-marker.selected){background:#d28b62}
+body.app-theme-jubon .custom-marker.user{background:var(--jubon-gold)}
+body.app-theme-jubon .custom-marker.shared{background:#263b2d;border-color:var(--jubon-gold)}
+body.app-theme-jubon .custom-marker.event{background:#b68450}
+
+/* Apply the selected palette to discovery and every hard coded blue control. */
+body.app-theme-jubon #page-discover .discover-roulette{background:linear-gradient(145deg,#1c2922,#141f19 70%);border-color:var(--jubon-line);box-shadow:none;border-radius:22px;color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover .spin-intro :is(h3,p,.eyebrow),body.app-theme-jubon #page-discover .spin-location-status{color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover .spin-intro p,body.app-theme-jubon #page-discover .spin-candidate-count{color:var(--jubon-muted)}
+body.app-theme-jubon #page-discover .spin-pointer{color:var(--jubon-gold);text-shadow:0 2px 6px #0009}
+body.app-theme-jubon #page-discover .spin-wheel-wrap{filter:drop-shadow(0 10px 24px #0006)}
+body.app-theme-jubon #page-discover #activity-wheel{border-color:#f4f0e6;background:conic-gradient(#d7b875 0deg 45deg,#687b63 45deg 90deg,#bd9a5d 90deg 135deg,#51634f 135deg 180deg,#e1ca91 180deg 225deg,#73836b 225deg 270deg,#c7a86c 270deg 315deg,#425844 315deg 360deg);box-shadow:inset 0 0 0 1px #111b1780}
+body.app-theme-jubon #page-discover .wheel-place-label{color:#111b17;text-shadow:0 1px 2px #fff8}
+body.app-theme-jubon #page-discover .spin-center,body.app-theme-jubon #page-discover #spin-discover-button{background:#111b17!important;color:var(--jubon-gold)!important;border-color:var(--jubon-gold);box-shadow:0 5px 18px #0005}
+body.app-theme-jubon #page-discover .spin-result{background:var(--jubon-panel);border-color:var(--jubon-line);box-shadow:none;color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover .spin-result :is(h4,p,small,.eyebrow,.spin-result-credit,.spin-result-placeholder){color:var(--jubon-ink)!important}
+body.app-theme-jubon #page-discover .spin-result .spin-result-hours{background:var(--jubon-panel-2);color:var(--jubon-muted)!important}
+body.app-theme-jubon #page-discover :is(.discover-card,.event-card,.event-panel,.discover-feed-tools,.smart-plan-panel,.discover-empty-state){background:var(--jubon-panel);border-color:var(--jubon-line);box-shadow:none;color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover :is(.discover-card,.event-card,.event-panel,.smart-plan-panel) :is(h2,h3,h4,p,small,label,span){color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover :is(.discover-card,.event-card,.event-panel,.smart-plan-panel) :is(.discover-description,.event-venue,.card-source-link,.smart-plan-status){color:var(--jubon-muted)}
+body.app-theme-jubon #page-discover :is(.filter-pill,.interest-pill,.discover-view-button,.event-panel-toggle){background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover :is(.filter-pill.active,.interest-pill[aria-pressed="true"],.discover-view-button.active){background:var(--jubon-gold);border-color:var(--jubon-gold);color:#182018}
+body.app-theme-jubon #page-discover .event-live-status{background:var(--jubon-gold-soft);color:var(--jubon-gold)}
+body.app-theme-jubon #page-discover .event-live-status.is-live{background:#8b9d8330;color:#d4e4cb}
+body.app-theme-jubon #page-discover .discover-card .image-fallback,body.app-theme-jubon #page-discover .event-image-fallback{background:#26352c;color:var(--jubon-gold)}
+body.app-theme-jubon #page-discover .smart-plan-stop,body.app-theme-jubon #page-discover .smart-plan-stop-index{background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon #page-discover .smart-plan-stop-copy small{color:var(--jubon-muted)}
+body.app-theme-jubon #page-discover .event-live-status{color:var(--jubon-gold)!important}
+body.app-theme-jubon #page-discover .event-live-status.is-live{color:#d4e4cb!important}
+body.app-theme-jubon #page-discover .discover-search-wrap input,body.app-theme-jubon #page-discover .spin-location-form input{background:#111b17;border-color:var(--jubon-line);color:var(--jubon-ink)}
+body[data-mode="light"].app-theme-jubon #page-discover .discover-search-wrap input,body[data-mode="light"].app-theme-jubon #page-discover .spin-location-form input{background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body[data-mode].app-theme-jubon .app-shell :is(.button-primary,.ss-quick:first-child,.spin-center,#spin-discover-button,.filter-pill.active,.interest-pill[aria-pressed="true"],.discover-view-button.active){background:var(--jubon-gold)!important;color:#182018!important;border-color:var(--jubon-gold)!important;box-shadow:none!important}
+body[data-mode].app-theme-jubon .app-shell :is(.button-primary:hover,.spin-center:hover,#spin-discover-button:hover){background:#e2c98e!important;color:#182018!important}
+body[data-mode].app-theme-jubon .app-shell .home-save-icon{background:var(--jubon-gold-soft);color:var(--jubon-gold)}
+body[data-mode].app-theme-jubon .app-shell .feed-welcome{background:linear-gradient(135deg,#1d2b22,#162019);border-color:var(--jubon-line);box-shadow:none}
+body[data-mode].app-theme-jubon .app-shell :is(.feed-aside-card,.recent-section,.discover-teaser,.settings-card,.social-card,.friends-info,.shared-map-card,.shared-map-detail,.shared-map-subsection,.place-card,.outing-card,.event-card,.profile-section,.profile-settings,.profile-account-card,.social-person,.social-row,.shared-map-item,.shared-map-place,.shared-map-idea,.saved-card,.spin-result-card){background:var(--jubon-panel)!important;border-color:var(--jubon-line)!important;box-shadow:none!important;color:var(--jubon-ink)}
+body[data-mode].app-theme-jubon .app-shell :is(input:not([type=checkbox],[type=radio]),select,textarea,.search-wrap){background:var(--jubon-panel-2)!important;color:var(--jubon-ink)!important;border-color:var(--jubon-line)!important}
+body[data-mode].app-theme-jubon .app-shell .button-secondary{background:var(--jubon-panel-2)!important;color:var(--jubon-ink)!important;border:1px solid var(--jubon-line)!important}
+body[data-mode].app-theme-jubon .app-shell :is(.detail-body,.detail-content,.form-card,.event-panel,.event-card,.discover-card,.discover-empty-state,.smart-plan-panel,.discover-feed-tools,.spin-result-card){background:var(--jubon-panel);border-color:var(--jubon-line);color:var(--jubon-ink);box-shadow:none}
+body[data-mode].app-theme-jubon .app-shell :is(.detail-body,.detail-content,.form-card,.event-panel,.event-card,.discover-card,.discover-empty-state,.smart-plan-panel,.discover-feed-tools,.spin-result-card) :is(h1,h2,h3,h4,h5,p,small,label,strong,span){color:var(--jubon-ink)}
+body[data-mode].app-theme-jubon .app-shell :is(.detail-body,.detail-content,.form-card,.event-panel,.event-card,.discover-card,.discover-empty-state,.smart-plan-panel,.discover-feed-tools,.spin-result-card) :is(.detail-address,.detail-meta,.discover-description,.event-venue,.smart-plan-status,.photo-credit){color:var(--jubon-muted)}
+body.app-theme-jubon .app-shell :is(.map-recenter,.map-type-button,.map-label,.map-legend,.map-nearby-status,.view-toggle,.filter-pill,.interest-pill,.discover-view-button,.inline-status,.shared-map-connect,.search-results,.search-result,.event-panel-toggle){background:var(--jubon-panel);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon .app-shell :is(.social-message.own,.feed-comment,.feed-action,.data-chip,.category-chip,.detail-note,.detail-meta,.shared-map-place-card,.social-search-result,.friend-card,.social-post-comment,.event-card-body,.discover-card-body,.smart-plan-stop,.outing-stop){background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon .app-shell :is(.card-source-link,.event-search-link){background:var(--jubon-gold-soft);color:var(--jubon-gold);border-color:var(--jubon-line)}
+body.app-theme-jubon .app-shell .map-save-card{background:#18231ef2;border:1px solid var(--jubon-line);color:var(--jubon-ink);box-shadow:0 12px 32px #0006}
+body.app-theme-jubon .app-shell .map-save-card .save-copy :is(strong,span){color:var(--jubon-ink)}
+body[data-mode].app-theme-jubon #page-map .map-save-card{background:#18231ef2;border-color:var(--jubon-line);color:var(--jubon-ink);box-shadow:0 12px 32px #0006}
+body[data-mode].app-theme-jubon #page-map .map-save-card .save-copy :is(strong,span){color:var(--jubon-ink)}
+body.app-theme-jubon .app-shell .leaflet-bar a{background:var(--jubon-panel);border-color:var(--jubon-line);color:var(--jubon-gold)}
+body.app-theme-jubon .app-shell :is(.social-message,.social-message p,.social-message small,.social-message a,.shared-map-place-copy p,.shared-map-idea-copy p,.shared-map-idea-copy small,.detail-address,.detail-meta,.place-card-meta,.saved-card-actions>span,.profile-stats span,.setting-row small){color:var(--jubon-muted)}
+body.app-theme-jubon .app-shell input[type="checkbox"]{accent-color:var(--jubon-gold)}
+body.app-theme-jubon .app-shell :is(input,select,textarea):focus-visible{outline:2px solid var(--jubon-gold);outline-offset:2px;box-shadow:0 0 0 3px var(--jubon-gold-soft)}
+body.app-theme-jubon .app-shell :is(button,a,[role="button"]):focus-visible{outline:2px solid var(--jubon-gold);outline-offset:3px}
+body.app-theme-jubon .leaflet-tile-pane{filter:saturate(.78) sepia(.06) brightness(1.02)}
+body.app-theme-jubon .user-location-dot{filter:drop-shadow(0 1px 5px #111b1780)}
+body.app-theme-jubon #ss-dialog,body.app-theme-jubon #delete-map-dialog{background:var(--jubon-panel);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body[data-mode="light"].app-theme-jubon .app-shell :is(.button-primary,.ss-quick:first-child,.filter-pill.active,.interest-pill[aria-pressed="true"],.discover-view-button.active){background:#80692f!important;color:#fffdf6!important;border-color:#80692f!important}
+body[data-mode="light"].app-theme-jubon .app-shell :is(.button-primary:hover,.filter-pill.active:hover,.interest-pill[aria-pressed="true"]:hover,.discover-view-button.active:hover){background:#705723!important;color:#fffdf6!important}
+body[data-mode="light"].app-theme-jubon .app-shell :is(.spin-center,#spin-discover-button){background:#18231e!important;color:#f4f0e6!important;border-color:var(--jubon-gold)!important}
+body[data-mode="light"].app-theme-jubon #page-discover .event-live-status.is-live{background:#e4ecdf;color:#3e5942!important}
+body[data-mode="light"].app-theme-jubon .app-shell :is(.map-label,.map-legend,.map-nearby-status,.map-type-button,.map-recenter){color:#f4f0e6!important}
+body[data-mode="light"].app-theme-jubon .app-shell .map-save-card,
+body[data-mode="light"].app-theme-jubon .app-shell .map-save-card .save-copy :is(strong,span){color:#f4f0e6!important}
+body[data-mode="light"].app-theme-jubon .app-shell .map-save-card .button-secondary{background:#202b24!important;color:#f4f0e6!important;border-color:#ffffff30!important}
+body.app-theme-jubon #delete-map-confirm{background:#ad5146;color:#fff}
+body.app-theme-jubon .settings-entry{background:var(--jubon-panel);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon .settings-entry:hover{background:var(--jubon-panel-2)}
+body.app-theme-jubon .settings-entry .shield{background:var(--jubon-gold-soft);color:var(--jubon-gold)}
+body.app-theme-jubon .safe-box dialog{background:var(--jubon-panel);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body.app-theme-jubon .safe-box input[type="text"]{background:var(--jubon-panel-2);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body.app-theme-jubon .safe-box button:not(.danger){background:var(--jubon-gold);color:#182018}
+body.app-theme-jubon .safe-box .erase-help{color:var(--jubon-gold)}
+body.app-theme-jubon :is(.auth-gate-card,.auth-form-panel,.dialog,.generic-dialog,.camera-shell,.detail-body){background:var(--jubon-panel);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body.app-theme-jubon :is(.auth-gate-card,.auth-form-panel,.dialog,.generic-dialog,.camera-shell,.detail-body) :is(h1,h2,h3,h4,p,label,small,.auth-intro,.form-intro){color:var(--jubon-ink)}
+body.app-theme-jubon :is(.auth-gate-card,.auth-form-panel,.dialog,.generic-dialog,.camera-shell,.detail-body) :is(input,select,textarea){background:var(--jubon-panel-2);color:var(--jubon-ink);border-color:var(--jubon-line)}
+body.app-theme-jubon .auth-gate{background:radial-gradient(ellipse at 18% 0%,#26372d 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#2c3023 0,transparent 40%),#111b17}
+body[data-mode="light"].app-theme-jubon .auth-gate{background:radial-gradient(ellipse at 18% 0%,#e8e7dc 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#e4e9df 0,transparent 40%),#f5f3ed}
+body.app-theme-jubon .auth-mode-tab.active{background:var(--jubon-gold);border-color:var(--jubon-gold);color:#182018}
+body.app-theme-jubon .auth-divider:before,body.app-theme-jubon .auth-divider:after{background:var(--jubon-line)}
+body.app-theme-jubon #auth-gate .auth-layout{border-color:var(--jubon-line)}
+body.app-theme-jubon #auth-gate .auth-story{background:linear-gradient(150deg,#111b17,#26352c 75%,#35432f);color:var(--jubon-ink)}
+body.app-theme-jubon #auth-gate .auth-story .eyebrow{color:var(--jubon-gold)}
+body.app-theme-jubon #auth-gate :is(.auth-form-intro,.auth-switch-prompt,.auth-password-hint,.auth-divider){color:var(--jubon-muted)}
+body.app-theme-jubon #auth-gate .auth-mode-tabs{background:var(--jubon-panel-2)}
+body.app-theme-jubon #auth-gate .auth-mode-tab{color:var(--jubon-muted)}
+body.app-theme-jubon #auth-gate .button-google{background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon #auth-gate :is(.auth-switch-prompt button,.auth-back-link){color:var(--jubon-gold)}
+body.app-theme-jubon #auth-gate .auth-map-pin{background:var(--jubon-panel-2);color:var(--jubon-gold)}
+body.app-theme-jubon #auth-gate .auth-map-card{background:var(--jubon-panel-2);border-color:var(--jubon-line);color:var(--jubon-ink)}
+body.app-theme-jubon #auth-gate .auth-map-card small{color:var(--jubon-muted)}
+body.app-theme-jubon #auth-gate .auth-map-card>b{color:var(--jubon-gold)}
+body[data-mode="light"].app-theme-jubon #auth-gate :is(.auth-mode-tab.active,.button-primary){background:#80692f;color:#fffdf6;border-color:#80692f}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate{background:radial-gradient(ellipse at 18% 0%,#16213d99,transparent 42%),radial-gradient(ellipse at 100% 100%,#291d494f,transparent 40%),#090a0f;color:var(--ink)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-gate-card{background:linear-gradient(125deg,#1b1f2c,#11131d);border-color:var(--line);box-shadow:0 12px 38px #0005}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate :is(.auth-intro,.auth-footnote,.auth-form small){color:var(--muted)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-layout{border-color:var(--line)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-story{background:linear-gradient(150deg,#111623,#1b2740 75%,#202c46)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-story .eyebrow{color:var(--light)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate :is(.auth-form-intro,.auth-switch-prompt,.auth-password-hint,.auth-divider){color:var(--muted)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-mode-tabs{background:#ffffff0d}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-mode-tab{color:var(--muted)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-mode-tab.active{background:#1b1f2c;color:var(--ink)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .button-google{background:#1b1f2c;border-color:var(--line);color:var(--ink)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate :is(.auth-switch-prompt button,.auth-back-link){color:var(--light)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-form label{color:var(--ink)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-gate-card .eyebrow{color:var(--light)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-form input{background:#10131c;color:var(--ink);border-color:#ffffff26;outline-color:var(--light)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-form input:focus{border-color:var(--light);box-shadow:0 0 0 4px var(--theme-accent-soft)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .button-primary{background:var(--light);color:#090a0f;border-color:var(--light);box-shadow:none}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-status{color:var(--light)}
+body[data-mode="dark"]:not(.app-theme-jubon) #auth-gate .auth-status.is-error{color:#ffb4a9}
+body.app-theme-jubon .map-search-wrap{width:min(720px,calc(100% - 32px));margin:8px auto 10px}
+body.app-theme-jubon .map-search-wrap .search-wrap{height:46px;border-radius:14px;background:var(--jubon-panel);border-color:var(--jubon-line);box-shadow:none}
+body.app-theme-jubon .map-search-wrap .search-results{background:var(--jubon-panel);border-color:var(--jubon-line)}
+
+/* Keep the existing map canvas and controls. The search field is its only added row. */
+.map-mode #page-map{flex-direction:column}
+.map-mode #page-map .map-search-wrap{flex:none}
+.map-mode #page-map .workspace{flex:1;min-height:0;height:auto}
+.map-mode #page-map .map-column{height:100%;min-height:0}
+@media(max-width:600px){
+  .map-mode #page-map{height:100%;min-height:0}
+  .map-mode #page-map .map-search-wrap{margin:calc(env(safe-area-inset-top) + 8px) 12px 8px;width:auto}
+  .map-mode #page-map .workspace{height:auto;min-height:0}
+  .map-mode #page-map .map-column{height:100%;min-height:0}
+}
+
+@media(max-width:850px){
+  body.app-theme-jubon .sidebar{width:67px;flex-basis:67px;padding:23px 9px 15px}
+  body.app-theme-jubon .sidebar .nav-item{font-size:0;padding:12px 0;justify-content:center}
+  body.app-theme-jubon .sidebar .nav-icon{display:block}
+  body.app-theme-jubon .content-page{padding:30px 18px 78px}
+  body.app-theme-jubon .topbar{height:auto;min-height:62px;padding:8px 16px;border-radius:0 0 16px 16px}
+  body.app-theme-jubon .topbar .page-heading h1{font-size:20px}
+  body.app-theme-jubon .mobile-nav{border-radius:18px 18px 0 0}
+}
+@media(min-width:851px){
+  body.app-theme-jubon .app-shell{display:grid;grid-template-columns:minmax(0,1fr)}
+  body.app-theme-jubon .sidebar{position:sticky;top:0;z-index:20;grid-row:1;width:100%;height:72px;min-height:72px;flex:none;flex-direction:row;align-items:center;gap:clamp(18px,3vw,54px);padding:8px clamp(18px,3vw,52px);border:0;border-bottom:1px solid var(--jubon-line)}
+  body.app-theme-jubon .brand{flex:none;margin:0;font-size:26px}
+  body.app-theme-jubon .sidebar-label{display:none}
+  body.app-theme-jubon .primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.4vw,22px);min-width:0;flex:1}
+  body.app-theme-jubon .primary-nav .nav-item{flex:none;min-height:48px;padding:10px clamp(8px,1vw,16px);font-size:14px;white-space:nowrap}
+  body.app-theme-jubon .primary-nav .nav-icon{display:none}
+  body.app-theme-jubon .sidebar-bottom{flex:none;margin:0}
+  body.app-theme-jubon .sidebar-bottom .sidebar-note{display:none}
+  body.app-theme-jubon .profile-chip{min-width:0;margin:0;padding:0;border:0}
+  body.app-theme-jubon .profile-chip>div:nth-child(2){display:none}
+  body.app-theme-jubon .profile-chip .more-dots{display:none}
+  body.app-theme-jubon .main-area{grid-row:2;min-height:calc(100vh - 72px)}
+  body.app-theme-jubon .main-area>.topbar{display:none}
+  body.app-theme-jubon .main-area>.page{min-height:calc(100vh - 72px)}
+  body.app-theme-jubon .map-mode .main-area{height:calc(100vh - 72px);min-height:0}
+  body.app-theme-jubon .map-mode #page-map{height:100%;min-height:0}
+  body.app-theme-jubon .map-mode #page-map .workspace{height:auto}
+  body.app-theme-jubon .map-mode #page-map .map-column{height:100%;border-radius:0}
+}
+
 @media(max-width:600px){
   #ss-quick{gap:6px}
   .ss-quick{font-size:12px;padding:12px 1px;min-height:80px;border-radius:13px}
@@ -211,7 +470,7 @@ body .place-card>.ss-tools{padding:0 14px}
 #page-friends{max-width:760px;margin:0 auto}
 #page-friends:not([data-view="maps"]) #shared-maps-card,
 #page-friends:not([data-view="people"]) :is(#friend-admin,#social-requests),
-#page-friends:is([data-view="people"],[data-view="maps"]) :is(.circle-actions,#chat-panel,.friend-feed),
+#page-friends:is([data-view="people"],[data-view="maps"],[data-view="create"]) :is(.circle-actions,#chat-panel,.friend-feed),
 #page-friends :is(#map-admin,#friend-admin)>summary,
 .ss-badge[hidden]{display:none!important}
 #page-friends #friends-back{font-weight:550;padding:9px 0;margin-bottom:8px;min-height:40px}

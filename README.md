@@ -33,6 +33,10 @@ The map and place discovery use public services and need an internet connection.
    Get a Discovery API key from the [Ticketmaster Developer Portal](https://developer.ticketmaster.com/). Keep it in Supabase secrets; it is read only by the Edge Function and is never sent to the browser. The function is configured for authenticated event lookup, validates coordinates/radius, bounds result size and uses the schema's private database-backed rate limiter (20 requests per minute per caller and a 4,500-request rolling daily project cap). It uses the server-side Supabase secret key already injected into Edge Functions, never a key in browser code.
 6. Users can sign in or create an account with email/password (or Google, if configured), recover passwords, and choose a display name and username. Search for a friend's exact username and send a request; they must accept it before you can invite them to a map. Create a shared map, invite accepted friends, then add saved places or selected map pins, photos and ideas. Only places explicitly added to a shared map are uploaded; local places otherwise remain on the device.
 
+### Existing project: enable group chat photos
+
+If the project already has SpotSave tables, open Supabase Dashboard → SQL Editor → New query. Copy the complete contents of [`supabase/chat-photo-migration.sql`](supabase/chat-photo-migration.sql) into the editor and click **Run**. Then reload SpotSave with `Ctrl+Shift+R` (or close and reopen the iPhone browser tab). This adds the shared map icon/photo columns, storage bucket permissions and schema cache refresh. One-to-one chat photos are stored per signed-in account on the current device and do not need this SQL migration.
+
 Ticketmaster is optional: without its key/function, Discover still provides real OpenStreetMap places and external event-search links, but not Ticketmaster event cards.
 
 ## What's included

@@ -11,7 +11,7 @@ if(path==='app.js')return r.fulfill({contentType:'text/javascript',body:read(pat
 const user=location.search?{id:location.search.slice(1),email:'test@example.com'}:null;
 const query=new Proxy({data:[],error:null,maybeSingle:async()=>({data:{id:user.id,username:'testname',display_name:'Test'}})},{get:(target,key)=>key==='then'?undefined:key in target?target[key]:(()=>query)});
 window.calls=[];window.gps=[];Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){gps.push('gps')},watchPosition(){gps.push('watch');return 2},clearWatch(){gps.push('stopped')}}});window.supabase={createClient:()=>({auth:{...Object.fromEntries(['signInWithPassword','signInWithOAuth','resetPasswordForEmail','signUp'].map(k=>[k,async()=>{calls.push(k);return {data:{session:null}}}])),onAuthStateChange(fn){window.emit=fn;return {data:{subscription:{unsubscribe(){}}}}},getSession:async()=>({data:{session:user?{user}:null}}),getUser:async()=>({data:{user}})},from:()=>query,channel:()=>query})};
-if(user)localStorage.setItem("spotsave-tour-v2:"+user.id,"1");window.test={loadOverview,toggleFavorite,renderPlaces,applyLanguage,spinForDiscover,renderDiscover,profileLink,collectionEditor,openCollection,keepPlace,library,state,switchPage,renderSocialFeed,writeRecord,readRecords,PLACE_STORE,prepareSharedPhoto};init();`)});
+if(user)localStorage.setItem("spotsave-tour-v2:"+user.id,"1");window.test={loadOverview,toggleFavorite,renderPlaces,applyLanguage,applyAppStyle,applyDisplayMode,renderSpinWheel,spinForDiscover,renderDiscover,profileLink,collectionEditor,openCollection,keepPlace,library,state,switchPage,renderSocialFeed,writeRecord,readRecords,PLACE_STORE,prepareSharedPhoto};init();`)});
 return fs.existsSync(path)?r.fulfill({path}):r.abort()});
 for(const id of ['alice']){
 await p.goto('http://localhost:5517/?'+id);await p.waitForTimeout(1350);
@@ -30,6 +30,37 @@ return [document.body.className,rows.length,await rows[0]?.photo?.text(),state.s
 await p.waitForTimeout(3800);
 const snap=async()=>require('node:assert/strict').ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 await snap('phone');
+const themeAudit=await p.evaluate(()=>{
+ const contrast=(a,b)=>{const lum=color=>{const rgb=color.match(/\d+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const result=[];
+ for(const theme of ['navy','blue','sage','violet','sunset','jubon'])for(const mode of ['light','dark']){
+  test.applyAppStyle(theme);test.applyDisplayMode(mode);
+  const button=document.querySelector('#spin-discover-button');button.disabled=false;
+  const style=getComputedStyle(button),ratio=contrast(style.color,style.backgroundColor);
+  const searchStyle=getComputedStyle(document.querySelector('#discover-search-input'));
+  const searchRatio=contrast(searchStyle.color,searchStyle.backgroundColor);
+  const mapSearch=document.querySelector('#place-search'),mapSearchStyle=getComputedStyle(mapSearch);
+  const mapSearchBackground=mapSearchStyle.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(mapSearch.parentElement).backgroundColor:mapSearchStyle.backgroundColor;
+  const mapSearchRatio=contrast(mapSearchStyle.color,mapSearchBackground);
+  const authStyle=getComputedStyle(document.querySelector('#auth-email'));
+  const authRatio=contrast(authStyle.color,authStyle.backgroundColor);
+  test.renderSpinWheel(Array.from({length:8},(_,id)=>({id:String(id),name:'Spot '+id})));
+  result.push({theme,mode,ratio,searchRatio,mapSearchRatio,authRatio,background:style.backgroundColor,wheel:getComputedStyle(document.querySelector('#activity-wheel')).backgroundImage,themeColor:document.querySelector('meta[name="theme-color"]').content});
+ }
+ test.applyAppStyle('navy');test.applyDisplayMode('dark');
+ return result;
+});
+assert.equal(themeAudit.length,12);
+for(const theme of themeAudit)assert.ok(theme.ratio>=4.5,`${theme.theme}/${theme.mode} button contrast ${theme.ratio}`);
+for(const theme of themeAudit)assert.ok(theme.searchRatio>=4.5,`${theme.theme}/${theme.mode} Discover search contrast ${theme.searchRatio}`);
+for(const theme of themeAudit)assert.ok(theme.mapSearchRatio>=4.5,`${theme.theme}/${theme.mode} map search contrast ${theme.mapSearchRatio}`);
+for(const theme of themeAudit)assert.ok(theme.authRatio>=4.5,`${theme.theme}/${theme.mode} sign-in input contrast ${theme.authRatio}`);
+for(const theme of themeAudit)assert.match(theme.wheel,/conic-gradient/);
+assert.equal(themeAudit.find(x=>x.theme==='jubon'&&x.mode==='light').themeColor,'#f5f3ed');
+assert.equal(themeAudit.find(x=>x.theme==='jubon'&&x.mode==='dark').themeColor,'#111b17');
+assert.equal(themeAudit.find(x=>x.theme==='jubon'&&x.mode==='dark').background,'rgb(215, 184, 117)');
+assert.equal(themeAudit.find(x=>x.theme==='jubon'&&x.mode==='light').background,'rgb(24, 35, 30)');
+assert.match(await p.evaluate(()=>getComputedStyle(document.querySelector('#activity-wheel')).backgroundImage),/conic-gradient/);
 await p.evaluate(async()=>{
 const {state,keepPlace,switchPage,library}=test;
 for(let i=0;i<4;i++)await keepPlace({id:'location-'+i,name:'Walk '+i,address:'Utrecht',category:'Park',lat:52+i*.0001,lng:5});
@@ -82,7 +113,7 @@ await p.evaluate(()=>{
 
  const profile={id:'bob',display_name:'Bob',username:'bob'};
  state.socialFriends=[{id:'ab',profile}];
- state.sharedMaps=[{id:'map',name:'Trip',members:[{user_id:'bob',profile}]}];
+ state.sharedMaps=[{id:'map',owner_id:'alice',name:'Trip',icon:'📍',members:[{user_id:'alice',profile:{id:'alice',display_name:'Alice',username:'alice'}},{user_id:'bob',profile}]}];
  const original=state.supabase.from;
  window.rows={direct_messages:[{sender_id:'bob',id:'dm',body:'Only us'}],shared_map_ideas:[],shared_map_places:[{id:'spot',added_by:'bob',place_name:'Utrecht',latitude:52,longitude:5}],posts:[]};
  state.supabase.from=table=>{
@@ -96,7 +127,8 @@ assert.ok(await p.isVisible('#social-search-username'));
 assert.equal(await p.isVisible('#chat-panel'),false);await p.click('#friends-back');
 await p.click('#make-map');
 assert.ok(await p.isVisible('#shared-map-name'));
-assert.ok(await p.isVisible('#map-admin'));await p.click('#friends-back');
+assert.equal(await p.locator('#map-admin').evaluate(node=>node.open),false);
+assert.equal(await p.isVisible('#shared-maps-card'),false);await p.click('#friends-back');
 assert.equal(await p.locator('#page-friends [data-friend-panel],#inbox-tools').count(),0);
 await p.evaluate(()=>{test.state.language='nl';test.applyLanguage()});
 await p.setViewportSize({width:320,height:680});
@@ -115,6 +147,11 @@ assert.equal(await p.locator(navBadge).first().textContent(),'2');
 await p.click('#chat-list button:has-text("Bob")',{timeout:2500});
 await p.waitForSelector('#social-messages .social-message');
 assert.match(await p.innerText('#social-messages'),/Only us/);
+assert.ok(await p.isVisible('#social-map-settings'));
+await p.click('#social-map-settings');
+assert.equal(await p.locator('#ss-dialog input[type=file][accept="image/*"]').count(),1);
+assert.equal(await p.locator('#ss-dialog input[type=checkbox]').count(),1);
+await p.click('#ss-dialog .ss-head button');
 await p.waitForFunction(()=>pending.bob===0);
 assert.equal(await p.locator(navBadge).first().textContent(),'1');
 await p.evaluate(()=>{
@@ -157,6 +194,19 @@ await p.click('#chat-list button:has-text("Trip")');
 assert.equal(await p.inputValue('#social-message-input'),'');
 assert.doesNotMatch(await p.innerText('#social-messages'),/Only us|Privé test/);
 await p.waitForFunction(()=>pending.map===0);
+assert.ok(await p.isVisible('#social-map-settings'));
+await p.click('#social-map-settings');
+assert.equal(await p.locator('#ss-dialog input[type=text]').count(),2);
+assert.equal(await p.locator('#ss-dialog input[type=file][accept="image/*"]').count(),1);
+assert.equal(await p.locator('#ss-dialog input[type=checkbox]').count(),1);
+assert.ok(await p.locator('#ss-dialog .ss-action:has-text("Verwijder voor mezelf")').count());
+assert.ok(await p.locator('#ss-dialog .ss-action:has-text("Verwijder voor iedereen")').count());
+await p.locator('#ss-dialog input[type=checkbox]').check();
+await p.click('#ss-dialog .ss-head button');
+assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('spotsave-muted-chats:alice')).includes('room:map')),true);
+await p.click('#social-map-settings');
+assert.equal(await p.locator('#ss-dialog input[type=checkbox]').isChecked(),true);
+await p.click('#ss-dialog .ss-head button');
 await p.waitForFunction(()=>Array.from(document.querySelectorAll('.nav-item[data-page="friends"] .ss-badge')).every(b=>b.hidden&&!b.textContent));
 await p.click('#social-messages .chat-buttons .reply-tool',{timeout:2500});
 await p.fill('#social-message-input','Nice!');

@@ -248,6 +248,19 @@ end $$;
 -- friends.sql
 -- After chat.sql. All conversation queries run with the signed-in user's RLS.
 
+alter table public.shared_maps add column if not exists icon text not null default '📍';
+alter table public.shared_maps add column if not exists avatar_path text;
+grant update (name,icon,avatar_path) on public.shared_maps to authenticated;
+create or replace function public.can_read_shared_map_photo_storage(object_name text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.shared_map_places p
+    where p.photo_path = object_name and public.is_shared_map_member(p.map_id)
+  ) or exists (
+    select 1 from public.shared_maps m
+    where m.avatar_path = object_name and public.is_shared_map_member(m.id)
+  );
+$$;
 create table if not exists public.chat_images(
  id uuid primary key default gen_random_uuid(),
  dm uuid unique references public.direct_messages on delete cascade,
