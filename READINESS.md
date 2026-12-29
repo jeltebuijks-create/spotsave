@@ -72,3 +72,5 @@ Voer node tests/expansion.cjs uit vanuit de projectmap met dezelfde WebKit- en L
 Voer na social.sql ook supabase/chat.sql uit vóór publicatie van de chatinterface. Controleer privéchats en kaartchats met drie accounts. Het verwijderen uit je eigen overzicht beëindigt je lidmaatschap niet.
 
 Voer supabase/friends.sql na chat.sql uit en vóór het publiceren van de nieuwe Friends-interface. De migratie voegt chatfoto’s, optionele chatprofielen en leesstatus toe. Controleer Realtime en het ontvangen van foto’s met twee apparaten. Losse chatfoto’s worden verkleind en samen met het bericht in de database opgeslagen. Ze tellen mee voor de databaseopslag.
+
+Voor een bestaande installatie met privacy.sql kun je nu supabase/chat-setup.sql in één keer uitvoeren. Dit bundelt social.sql, chat.sql en friends.sql en vernieuwt de API-schemacache. Na veranderingen aan die drie bestanden opnieuw genereren met node supabase/build-chat.cjs.

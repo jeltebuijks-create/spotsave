@@ -1,5 +1,5 @@
 const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8').replaceAll('\r\n','\n');
-const {PGlite}=require('@electric-sql/pglite');(async()=>{const db=new PGlite(),run=q=>db.exec(q);await run("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated; create schema storage;create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security; grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated; create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;"); await run(read('supabase/schema.sql').replace(/create extension if not exists pgcrypto[^;]*;/i,'')); await run(read('supabase/security.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/social.sql'));await run(read('supabase/social.sql'));await run(read('supabase/chat.sql'));await run(read('supabase/chat.sql'));await run(read('supabase/friends.sql'));await run(read('supabase/friends.sql'));console.log('schema OK');const a="11111111-1111-4111-8111-111111111111",b=a.replaceAll("1","2"),c=a.replaceAll("1","3"),login=id=>run("set role authenticated;set request.jwt.claim.sub='"+id+"'"),check=async(table,n)=>{const actual=(await db.query('select * from '+table)).rows.length;if(actual!==n)throw Error(table+' '+actual+' expected '+n);console.log(table,n)};
+const {PGlite}=require('@electric-sql/pglite');(async()=>{const db=new PGlite(),run=q=>db.exec(q);await run("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated; create schema storage;create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security; grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated; create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;"); await run(read('supabase/schema.sql').replace(/create extension if not exists pgcrypto[^;]*;/i,'')); await run(read('supabase/security.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/privacy.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/retention.sql'));await run(read('supabase/social.sql'));await run(read('supabase/social.sql'));await run(read('supabase/chat.sql'));await run(read('supabase/chat.sql'));await run(read('supabase/friends.sql'));await run(read('supabase/friends.sql'));await run(read('supabase/chat-setup.sql'));console.log('schema OK');const a="11111111-1111-4111-8111-111111111111",b=a.replaceAll("1","2"),c=a.replaceAll("1","3"),login=id=>run("set role authenticated;set request.jwt.claim.sub='"+id+"'"),check=async(table,n)=>{const actual=(await db.query('select * from '+table)).rows.length;if(actual!==n)throw Error(table+' '+actual+' expected '+n);console.log(table,n)};
 await run("insert into auth.users(id) values ('"+a+"'),('"+b+"'),('"+c+"')");await login(a);
 await run(`insert into public.friendships(requester_id,addressee_id,status) values ('${a}','${b}','pending')`);await login(b);await run("update friendships set status='accepted'");await login(a);
 const m=(await db.query(`insert into shared_maps(owner_id,name) values ('${a}','Test') returning id`)).rows[0].id;
@@ -84,9 +84,26 @@ await login(b);await check("shared_map_ideas where chat",2);
 await login(c);await check("shared_map_ideas where chat",0);
 await login(a);await run(`insert into friendships(requester_id,addressee_id) values ('${a}','${c}')`);await login(c);await run("update friendships set status='accepted'");
 await login(a);await run(`insert into shared_map_members(map_id,user_id,added_by) values ('${m}','${c}','${a}')`);
+// Map and Discover send only the selected point. A map member is not a DM participant.
+await run(`insert into posts(author_id,direct_to,place_name,place_address,latitude,longitude,caption,photo_path)
+ values ('${a}','${b}','Pin AB','',52.123456,5.234567,'',null);
+ insert into shared_map_places(map_id,added_by,place_name,place_address,latitude,longitude,caption,photo_path)
+ values ('${m}','${a}','Canal ABC','',52.12,5.23,'',null)`);
+await login(b);await check("posts where place_name='Pin AB' and direct_to=auth.uid()",1);
+await check("shared_map_places where place_name='Canal ABC'",1);
+await login(c);await check("posts where place_name='Pin AB'",0);
+await check("shared_map_places where place_name='Canal ABC'",1);
+await check("chat_overview() where not is_room",0);
+await check("chat_overview() where is_room and preview like '%Canal ABC'",1);
+
 await login(c);await check("shared_map_ideas where chat",2);await check("direct_messages",0);
 await login(a);await run(`delete from shared_map_members where user_id='${c}' and map_id='${m}'`);
 await login(c);await check("shared_map_ideas where chat",0);
+await check("shared_map_places where place_name='Canal ABC'",0);
+await check("chat_overview() where is_room",0);
+await rejectWrite(`insert into shared_map_places(map_id,added_by,place_name,latitude,longitude) values ('${m}','${c}','Gone',52,5)`);
+await login(a);await run("delete from posts where place_name='Pin AB';delete from shared_map_places where place_name='Canal ABC'");
+
 await login(a);await run(`delete from friendships where addressee_id='${c}'`);
 await login(b);
 const photo=Buffer.from([255,216,255,...Array(24).fill(0),255,217]).toString('base64');
@@ -94,6 +111,13 @@ await run(`select chat_photo('${a}',false,'${photo}');select chat_photo('${m}',t
 await login(a);await check('chat_images',2);await check('friend_cards where active_at is not null',1);
 await check('chat_overview() where unread>0',2);
 await run(`select read_chat('${m}',true,now());select read_chat('${b}',false,now())`);await check('chat_overview() where unread>0',0);
+await check("inbox where not seen and kind in ('map','message')",0);
+await login(b);
+await run(`insert into direct_messages(sender_id,recipient_id,body) values ('${b}','${a}','New DM');insert into shared_map_ideas(map_id,author_id,chat,body) values ('${m}','${b}',true,'New group message')`);
+await login(a);await check("chat_overview() where unread=1",2);
+await run(`select read_chat('${b}',false,now())`);await check("inbox where not seen and kind='message'",0);await check("inbox where not seen and kind='map'",1);
+await check("chat_overview() where unread>0",1);
+await run(`select read_chat('${m}',true,now())`);await check("chat_overview() where unread>0",0);
 await login(c);await check('chat_images',0);await check('chat_overview()',0);await check('friend_cards',0);
 await rejectWrite(`select chat_photo('${m}',true,'${photo}')`);
 await login(b);

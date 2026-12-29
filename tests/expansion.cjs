@@ -11,7 +11,7 @@ if(path==='app.js')return r.fulfill({contentType:'text/javascript',body:read(pat
 const user=location.search?{id:location.search.slice(1),email:'test@example.com'}:null;
 const query=new Proxy({data:[],error:null,maybeSingle:async()=>({data:{id:user.id,username:'testname',display_name:'Test'}})},{get:(target,key)=>key==='then'?undefined:key in target?target[key]:(()=>query)});
 window.calls=[];window.gps=[];Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){gps.push('gps')},watchPosition(){gps.push('watch');return 2},clearWatch(){gps.push('stopped')}}});window.supabase={createClient:()=>({auth:{...Object.fromEntries(['signInWithPassword','signInWithOAuth','resetPasswordForEmail','signUp'].map(k=>[k,async()=>{calls.push(k);return {data:{session:null}}}])),onAuthStateChange(fn){window.emit=fn;return {data:{subscription:{unsubscribe(){}}}}},getSession:async()=>({data:{session:user?{user}:null}}),getUser:async()=>({data:{user}})},from:()=>query,channel:()=>query})};
-if(user)localStorage.setItem("spotsave-tour-v2:"+user.id,"1");window.test={toggleFavorite,renderPlaces,applyLanguage,spinForDiscover,renderDiscover,profileLink,collectionEditor,openCollection,keepPlace,library,state,switchPage,renderSocialFeed,writeRecord,readRecords,PLACE_STORE,prepareSharedPhoto};init();`)});
+if(user)localStorage.setItem("spotsave-tour-v2:"+user.id,"1");window.test={loadOverview,toggleFavorite,renderPlaces,applyLanguage,spinForDiscover,renderDiscover,profileLink,collectionEditor,openCollection,keepPlace,library,state,switchPage,renderSocialFeed,writeRecord,readRecords,PLACE_STORE,prepareSharedPhoto};init();`)});
 return fs.existsSync(path)?r.fulfill({path}):r.abort()});
 for(const id of ['alice']){
 await p.goto('http://localhost:5517/?'+id);await p.waitForTimeout(1350);
@@ -93,15 +93,49 @@ await p.evaluate(()=>{
 });
 await p.click('#find-person');
 assert.ok(await p.isVisible('#social-search-username'));
+assert.equal(await p.isVisible('#chat-panel'),false);await p.click('#friends-back');
 await p.click('#make-map');
 assert.ok(await p.isVisible('#shared-map-name'));
-await p.click('#make-map');
+assert.ok(await p.isVisible('#map-admin'));await p.click('#friends-back');
 assert.equal(await p.locator('#page-friends [data-friend-panel],#inbox-tools').count(),0);
 await p.evaluate(()=>{test.state.language='nl';test.applyLanguage()});
 await p.setViewportSize({width:320,height:680});
 await p.fill('#chat-filter','Bob');assert.equal(await p.locator('.thread-open').count(),1);await p.fill('#chat-filter','');
+await p.evaluate(async()=>{
+ const db=test.state.supabase;
+ window.pending={bob:1,map:1};
+ db.rpc=async(name,args)=>{
+   if(name==='read_chat')pending[args.destination]=0;
+   return {data:name==='chat_overview'?Object.entries(pending).map(([destination,unread])=>({destination,unread,is_room:destination==='map',preview:'Text',last_at:new Date().toISOString()})):[]};
+ };
+ await test.loadOverview();
+});
+const navBadge='.nav-item[data-page="friends"] .ss-badge';
+assert.equal(await p.locator(navBadge).first().textContent(),'2');
 await p.click('#chat-list button:has-text("Bob")',{timeout:2500});
+await p.waitForSelector('#social-messages .social-message');
 assert.match(await p.innerText('#social-messages'),/Only us/);
+await p.waitForFunction(()=>pending.bob===0);
+assert.equal(await p.locator(navBadge).first().textContent(),'1');
+await p.evaluate(()=>{
+ const db=test.state.supabase,from=db.from;
+ db.from=table=>{
+  const q=from(table);
+  if(table==='direct_messages'&&window.failOnce){
+    q.insert=()=>{window.failOnce=false;return {error:{code:'PGRST204'}}};
+  }
+  return q;
+ };
+ window.failOnce=true;
+});
+await p.fill('#social-message-input','Privé test');
+await p.click('#social-message-form button[type=submit]');
+assert.match(await p.innerText('#send-status'),/chat-setup.sql/);
+assert.equal(await p.inputValue('#social-message-input'),'Privé test');
+await p.click('#social-message-form button[type=submit]');
+await p.waitForSelector('#social-messages .own');
+assert.match(await p.innerText('#social-messages'),/Privé test/);
+assert.equal(await p.inputValue('#social-message-input'),'');
 const addIdea=async text=>{
  assert.equal(await p.locator('#social-chat .thread-map,#shared-maps-card:visible,#ideas-inline').count(),0);
  await p.click('#chat-tools .chat-idea');
@@ -113,7 +147,7 @@ const addIdea=async text=>{
  await p.click('#ss-dialog .shared-entry:has-text("'+text+'")');
 };
 await addIdea('Picnic Bob');
-assert.equal(await p.evaluate(()=>rows.direct_messages[1].recipient_id),'bob');
+assert.equal(await p.evaluate(()=>rows.direct_messages[2].recipient_id),'bob');
 await p.click('.chat-spot');
 assert.ok(await p.isVisible('#ss-dialog'));
 await p.click('#ss-dialog .ss-head button');
@@ -121,15 +155,17 @@ await p.fill('#social-message-input','draft');
 await p.click('#social-close-chat');
 await p.click('#chat-list button:has-text("Trip")');
 assert.equal(await p.inputValue('#social-message-input'),'');
-assert.doesNotMatch(await p.innerText('#social-messages'),/Only us/);
-await p.click('#social-messages .chat-buttons button:first-child',{timeout:2500});
+assert.doesNotMatch(await p.innerText('#social-messages'),/Only us|Privé test/);
+await p.waitForFunction(()=>pending.map===0);
+await p.waitForFunction(()=>Array.from(document.querySelectorAll('.nav-item[data-page="friends"] .ss-badge')).every(b=>b.hidden&&!b.textContent));
+await p.click('#social-messages .chat-buttons .reply-tool',{timeout:2500});
 await p.fill('#social-message-input','Nice!');
 await p.click('#social-message-form button[type=submit]');
 await p.waitForSelector('#social-messages .own',{timeout:2500});
 assert.equal(await p.evaluate(()=>rows.shared_map_ideas[0].place_ref),'spot');
-await p.click('#social-messages [data-item=spot] .chat-buttons > button[aria-label]');
+await p.click('#social-messages [data-item=spot] .chat-buttons .heart-tool');
 assert.equal(await p.evaluate(()=>rows.shared_map_ideas[1].heart),true);
-assert.equal(await p.evaluate(()=>rows.direct_messages.length),2);
+assert.equal(await p.evaluate(()=>rows.direct_messages.length),3);
 await addIdea('Museum Trip');
 assert.doesNotMatch(await p.innerText('#social-messages'),/Picnic Bob/);
 assert.equal(await p.evaluate(()=>rows.shared_map_ideas[2].map_id),'map');
@@ -152,7 +188,9 @@ await p.evaluate(()=>{
 await p.waitForTimeout(250);
 assert.ok(await p.evaluate(()=>{
  const button=document.querySelector('#social-message-form button[type=submit]').getBoundingClientRect();
- return button.bottom<innerHeight-65&&button.right<=innerWidth;
+ const chat=document.querySelector('#social-chat').getBoundingClientRect();
+ const header=document.querySelector('#social-close-chat').getBoundingClientRect();
+ return button.bottom<=innerHeight&&button.bottom>innerHeight-30&&button.right<=innerWidth&&header.top<25&&chat.width===innerWidth&&chat.height===innerHeight;
 }));
 await p.click('#chat-camera');
 const bytes=await p.evaluate(()=>document.createElement('canvas').toDataURL('image/png').split(',')[1]);
@@ -160,8 +198,57 @@ await p.setInputFiles('#ss-dialog input[type=file]',{name:'photo.png',mimeType:'
 await p.click('#ss-dialog .primary');
 await p.waitForSelector('.chat-media img');
 assert.ok(await p.evaluate(()=>pic.is_room&&pic.destination==='map'&&pic.picture.startsWith('/9j/')));
+
+// The message list owns scrolling, including while the available height shrinks.
+await p.evaluate(()=>{
+ for(let i=0;i<24;i++)rows.shared_map_ideas.push({id:'extra'+i,author_id:'bob',body:'Message '+i,chat:true});
+});
+await p.click('#social-refresh-messages');
+await p.waitForSelector('[data-item="extra23"]');
+await p.locator('#social-messages').evaluate(list=>list.scrollTop=0);
+await p.waitForSelector('#jump-chat');
+assert.ok(await p.isHidden('.mobile-nav'));
+await p.click('#jump-chat');
+await p.waitForFunction(()=>{const list=document.querySelector('#social-messages');return list.scrollHeight-list.scrollTop-list.clientHeight<20});
+await p.focus('#social-message-input');
+for(const [width,height] of [[320,390],[1200,820],[320,680]]){
+ await p.setViewportSize({width,height});
+ await p.waitForFunction(()=>{const list=document.querySelector('#social-messages');return document.querySelector('#social-chat').clientHeight===innerHeight&&list.scrollHeight-list.clientHeight-list.scrollTop<2;});
+ assert.ok(await p.evaluate(()=>{
+   const r=id=>document.querySelector(id).getBoundingClientRect();
+   return r('#social-close-chat').top>=0&&r('#social-message-form').bottom<=innerHeight&&r('#social-messages').height>70&&r('#social-chat').width===innerWidth;
+ }));
+}
+console.log('Full-screen chat OK');
 await p.click('#social-close-chat');
 console.log('Chats OK');
+// A map tap and a discovery can be sent without creating a local record.
+const count=await p.evaluate(()=>{
+ test.switchPage('map');
+ test.state.map.fire('click',{latlng:{lat:52.123456,lng:5.234567}});
+ return test.state.places.length;
+});
+await p.click('#map-send-point');
+assert.ok(await p.isDisabled('#ss-dialog .send-point'));
+await p.fill('#ss-dialog input[type=text]','Pin');
+await p.click('.recipient:has-text("Bob")');
+await p.click('.send-point');
+await p.waitForSelector('#ss-dialog',{state:'hidden'});
+assert.deepEqual(await p.evaluate(()=>{const r=rows.posts.at(-1);return [r.direct_to,r.latitude,r.longitude,r.place_name,r.caption,r.photo_path]}),['bob',52.123456,5.234567,'Pin','',null]);
+await p.evaluate(()=>{
+ test.switchPage('discover');
+ Object.assign(test.state,{discoverLoading:false,discoverKind:'all',discoverView:'nearby',discover:[{id:'p',name:'Canal',lat:52,lng:5,category:'Park',kind:'park',note:'Private note',imageUrl:'https://example.com/image.jpg'}]});
+ test.renderDiscover();
+});
+await p.click('#discover-grid .send-spot');
+await p.click('.recipient:has-text("Trip")');
+assert.match(await p.innerText('.point-notice'),/toekomstige/);
+await p.click('.send-point');
+await p.waitForSelector('#ss-dialog',{state:'hidden'});
+assert.deepEqual(await p.evaluate(()=>{const r=rows.shared_map_places.at(-1);return [r.map_id,r.latitude,r.longitude,r.place_name,r.caption,r.photo_path]}),['map',52,5,'Canal','',null]);
+assert.equal(await p.evaluate(()=>test.state.places.length),count);
+console.log('Map and Discover sharing OK');
+
 await p.evaluate(()=>{test.switchPage('account');test.profileLink()});
 assert.ok(await p.isVisible('#ss-dialog img'));console.log('QR OK');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;})

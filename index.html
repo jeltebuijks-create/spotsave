@@ -171,7 +171,7 @@
             <div class="map-legend"><span><i class="legend-pin saved-pin"></i><span data-i18n="map.saved">Saved</span></span><span><i class="legend-pin selected-pin"></i><span data-i18n="map.selected">Selected</span></span><span><i class="legend-pin discover-pin"></i><span data-i18n="map.nearby">Nearby things to do</span></span></div>
             <div class="map-nearby-status" id="map-nearby-status" aria-live="polite">Load nearby activities to see their pins on the map.</div>
             <div class="map-error hidden" id="map-error"><strong>Map tiles couldn't load.</strong><span>You can still save places from your current location or search.</span></div>
-            <div class="map-save-card hidden"><div class="save-copy"><span class="save-kicker" id="map-target">A PLACE WORTH REMEMBERING?</span><strong id="selection-title">Save where you are</strong><span id="selection-subtitle">We'll add the photo and details to your collection.</span></div><button class="button button-primary hidden" id="map-add-shared-place" type="button" data-i18n="trip.add">Add selected place to trip</button><button class="button button-primary save-button" id="save-location"><span class="camera-glyph">◉</span> <span data-i18n="home.save">Save location</span> <span class="button-arrow">→</span></button></div>
+            <div class="map-save-card hidden"><div class="save-copy"><span class="save-kicker" id="map-target">A PLACE WORTH REMEMBERING?</span><strong id="selection-title">Save where you are</strong><span id="selection-subtitle">We'll add the photo and details to your collection.</span></div><button class="button button-secondary" id="map-send-point" type="button" data-i18n="extra.sendSpot">Send place</button><button class="button button-primary hidden" id="map-add-shared-place" type="button" data-i18n="trip.add">Add selected place to trip</button><button class="button button-primary save-button" id="save-location"><span class="camera-glyph">◉</span> <span data-i18n="home.save">Save location</span> <span class="button-arrow">→</span></button></div>
           </div>
           <aside class="home-aside">
             <section class="welcome-card"><div class="welcome-top"><span class="sun-icon">✳</span><span class="tag">YOUR PERSONAL MAP</span></div><h2>Little places.<br><em>Big memories.</em></h2><p>Save a spot before the moment slips away. Your photo, place and notes, all in one place.</p><button class="button button-primary" id="home-save-location">Save location</button><button class="text-link" data-page="saved">Your collection <span>→</span></button><div class="scribble" aria-hidden="true">⌁</div></section>
@@ -273,10 +273,10 @@
         <div class="discover-meta"><span id="discover-freshness">Nearby results haven’t been checked yet.</span><span>Hours and “open now” aren’t verified by this map data.</span></div>
         <div id="discover-grid" class="discover-grid"></div>
       </section>
-      <section id="page-friends" class="page content-page hidden">
-        <div class="content-toolbar"><div><span class="eyebrow">SpotSave</span><h2 data-i18n="trip.people">Friends</h2></div>
+      <section id="page-friends" data-view="list" class="page content-page hidden"><button id="friends-back" class="text-link" type="button" data-i18n="extra.backChats" hidden>Back</button>
+        <div class="content-toolbar"><div><span class="eyebrow">SpotSave</span><h2 id="friends-heading">Chats</h2></div>
           <div class="circle-actions">
-            <button type="button" class="ss-action" id="find-person" data-i18n="extra.newFriend">+ Friend</button>
+            <button type="button" class="ss-action" id="find-person" ><span data-i18n="extra.newFriend">+ Friend</span><span id="friend-invites"></span></button>
             <button type="button" class="ss-action primary" id="make-map" data-i18n="extra.newMap">+ Map</button>
           </div>
         </div>
@@ -300,10 +300,26 @@
               <input id="chat-filter" type="search" data-i18n-placeholder="extra.findChat" aria-label="Search chats">
               <div id="chat-list"></div>
             </div>
-            <section id="social-chat" class="social-chat hidden">
-              <div class="social-section-title"><h4 id="social-chat-title">Messages</h4><div class="social-chat-controls"><button class="button button-secondary" id="social-refresh-messages" data-i18n="trip.refresh" type="button">Refresh</button><button class="button button-secondary" id="social-close-chat" data-i18n="friends.close" type="button">Close</button></div></div>
-              <div id="chat-tools"></div><div id="social-messages" class="social-messages"></div>
-              <div id="chat-reply"></div><form id="social-message-form" class="social-form-row"><button type="button" id="chat-camera" class="ss-action" aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="22" height="22" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><input id="social-message-input" maxlength="2000" required data-i18n-placeholder="simple.message" placeholder="Write a message…" aria-label="Write a message"><button class="button button-primary" type="submit" data-i18n="simple.send">Send</button></form>
+            <section id="social-chat" class="social-chat hidden" aria-labelledby="social-chat-title">
+              <header class="social-section-title">
+                <button id="social-close-chat" type="button" class="chat-icon"></button>
+                <h4 id="social-chat-title"></h4>
+                <button id="social-refresh-messages" type="button" class="chat-icon"></button>
+              </header>
+              <div id="chat-audience"></div>
+              <div id="chat-warning" role="status"></div>
+              <div id="social-messages" class="social-messages" tabindex="0"></div>
+              <button type="button" hidden id="jump-chat" class="chat-icon"></button>
+              <footer class="chat-compose">
+                <div id="chat-tools"></div>
+                <div id="chat-reply"></div>
+                <form id="social-message-form" class="social-form-row">
+                  <button type="button" id="chat-camera" class="chat-icon"></button>
+                  <input id="social-message-input" maxlength="1000" required data-i18n-placeholder="simple.message" enterkeyhint="send" autocomplete="off">
+                  <button class="button button-primary" type="submit"></button>
+                </form>
+                <div role="status" id="send-status"></div>
+              </footer>
             </section>
           </section>
           <details id="friend-admin" class="friends-fold"><summary data-i18n="extra.manageFriends">Manage friends</summary>

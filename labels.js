@@ -400,12 +400,12 @@ window.SpotSaveLabels = {
     "Vriendschapsverzoeken toestaan"
   ],
   "share_feed": [
-    "Show group posts to friends",
-    "Groepsberichten tonen aan vrienden"
+    "Show general posts to friends",
+    "Algemene berichten aan vrienden tonen"
   ],
   "activity": [
-    "Show my likes and comments",
-    "Mijn likes en reacties tonen"
+    "Show likes and comments on place posts",
+    "Likes en reacties op plekberichten tonen"
   ],
   "audience": [
     "Sharing and visibility",
@@ -416,8 +416,8 @@ window.SpotSaveLabels = {
     "Kies welke nieuwe meldingen je in de app ontvangt."
   ],
   "audienceHint": [
-    "Saved places stay private. Direct sends remain visible to recipients. Map contributions are for members. Turning off activity hides your reactions from others.",
-    "Bewaarde plekken blijven privé. Directe berichten blijven zichtbaar voor ontvangers. Kaartbijdragen zijn voor leden. Schakel activiteit uit om je reacties voor anderen te verbergen."
+    "Saved places are private until shared. These switches do not hide messages or reactions in map groups. Place reactions include those on directly sent places.",
+    "Bewaarde plekken blijven privé tot je ze deelt. Deze keuzes verbergen geen chatberichten of bijdragen aan kaartgroepen. Reacties op plekberichten omvatten ook die op rechtstreeks gestuurde plekken."
   ],
   "savePlace": [
     "Save place",
@@ -1240,8 +1240,8 @@ window.SpotSaveLabels = {
     "Toon aan vrienden wanneer ik online ben"
   ],
   "presenceHint": [
-    "Only accepted friends can see your photo and recent activity. Status may lag by two minutes.",
-    "Alleen geaccepteerde vrienden zien je gedeelde foto en online status. De status kan twee minuten achterlopen."
+    "Only accepted friends see the profile picture you share and your last activity time. The online indicator may lag by two minutes. Turn sharing off here to remove the shared copy or timestamp.",
+    "Alleen geaccepteerde vrienden zien je gedeelde profielfoto en het tijdstip van je laatste activiteit. De online status kan twee minuten achterlopen. Zet delen hier uit om de gedeelde kopie of het tijdstip te wissen."
   ],
   "picture": [
     "Photo",
@@ -1318,5 +1318,57 @@ window.SpotSaveLabels = {
   "spotLabel": [
     "Place",
     "Plek"
+  ],
+  "chatSetup": [
+    "Chat setup is incomplete. Run supabase/chat-setup.sql in Supabase.",
+    "Chat is nog niet ingesteld. Voer supabase/chat-setup.sql uit in Supabase."
+  ],
+  "chatFailed": [
+    "Something went wrong. Please try again.",
+    "Er ging iets mis. Probeer het opnieuw."
+  ],
+  "sendingNow": [
+    "Sending…",
+    "Versturen…"
+  ],
+  "sentRefresh": [
+    "Sent. Refresh the conversation to see your message.",
+    "Verstuurd. Vernieuw het gesprek om je bericht te zien."
+  ],
+  "contentRejected": [
+    "Check the content or length of your message.",
+    "Controleer de inhoud of lengte van je bericht."
+  ],
+  "backChats": [
+    "‹ Back to chats",
+    "‹ Terug naar chats"
+  ],
+  "friendsMain": [
+    "Chats",
+    "Chats"
+  ],
+  "peoplePage": [
+    "Add & manage friends",
+    "Vrienden toevoegen en beheren"
+  ],
+  "mapsPage": [
+    "Shared maps",
+    "Gedeelde kaarten"
+  ],
+  "sendSpot": [
+    "Send place",
+    "Stuur plek"
+  ],
+  "pointOnly": [
+    "Choose a friend or a map. Only the name, address and exact coordinates will be sent.",
+    "Kies een vriend of kaart. Je deelt alleen de naam, het adres en de exacte coördinaten."
+  ],
+  "pointGroup": [
+    "All current and future members will see this name, address and exact location on the map and in the group chat.",
+    "Alle huidige en toekomstige leden zien de naam, het adres en de exacte locatie op de kaart en in de groepschat."
+  ],
+  "pointPrivate": [
+    "Send the name, address and exact location to this friend in a private chat.",
+    "Je stuurt de naam, het adres en de exacte locatie alleen naar deze vriend in de privéchat."
   ]
 };

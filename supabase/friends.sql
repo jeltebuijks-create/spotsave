@@ -78,6 +78,13 @@ begin
  insert into public.chat_reads(peer,seen_at) values(destination,least(until_time,now()))
  on conflict(reader,peer) do update set seen_at=greatest(chat_reads.seen_at,excluded.seen_at);
  end if;
+ update public.inbox n set seen=true
+ where n.user_id=auth.uid() and not n.seen and n.created_at<=least(until_time,now()) and
+ ((is_room and n.kind='map' and n.target=destination)
+ or (not is_room and n.kind='message' and n.actor=destination)
+ or (not is_room and n.kind in ('place','comment','reply','like') and exists(
+   select from public.posts p where p.id=n.target and
+    ((p.author_id=destination and p.direct_to=auth.uid()) or (p.direct_to=destination and p.author_id=auth.uid())))));
 end $$;
 create or replace function public.chat_overview()
 returns table(destination uuid,is_room boolean,preview text,last_at timestamptz,unread bigint)
